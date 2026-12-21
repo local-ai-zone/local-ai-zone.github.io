@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jynuu Architecture Deep Dive: One 27.5 MB Rust App, Seven Crates, One Engine - Local AI Zone</title>
+    <link rel="stylesheet" href="../css/premium-styles.css">
+    <link rel="stylesheet" href="../css/custom.css">
+    <link rel="stylesheet" href="../css/blog-article.css">
+    <link rel="stylesheet" href="../css/theme.css">
+    <link rel="stylesheet" href="../css/theme-overrides.css">
+    <link rel="stylesheet" href="../css/contact-form.css">
+    <link rel="icon" href="../logo.svg" type="image/svg+xml">
+
+    <!-- Meta tags for SEO -->
+    <meta name="description" content="A source-level architecture deep dive into Jynuu 0.1.0, written by its developer. The process tree, seven Rust crates, WebSocket wire protocol, model-led agent loop, 46 tools behind four gates, context budget and compaction, acceptance probes and verification ladder, durable tasks, workspace memory, OOXML and PDF writers, stock llama-server runtime, and the six measured gaps.">
+    <meta name="keywords" content="Jynuu architecture, Jynuu, local AI agent architecture, Rust agent, llama-server, llama.cpp, Leptos, Tauri, OOXML writer, docx xlsx pptx, agent loop, tool gating, context budget, acceptance probes, local AI, Qwen4 35B A3B">
+    <meta name="author" content="Local AI Zone">
+    <meta name="creator" content="Local AI Zone">
+    <meta name="publisher" content="Local AI Zone">
+    <meta name="rating" content="general">
+    <meta name="revisit-after" content="7 days">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+    <meta name="googlebot" content="index, follow">
+    <meta name="bingbot" content="index, follow">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:title" content="Jynuu Architecture Deep Dive: One 27.5 MB Rust App, Seven Crates, One Engine">
+    <meta property="og:description" content="How a local-first desktop agent is put together: three processes, seven crates, a JSON WebSocket, a model-led loop bounded against getting stuck, 46 tools behind four gates, an OOXML writer with no third-party library, and the measured limits left in v0.1.0.">
+    <meta property="og:image" content="https://local-ai-zone.github.io/blog/jynuu-architecture-deep-dive-hero.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Jynuu architecture deep dive: one 27.5 MB app, seven crates, one engine">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://local-ai-zone.github.io/blog/jynuu-architecture-deep-dive.html">
+    <meta property="og:site_name" content="Local AI Zone">
+    <meta property="og:locale" content="en_US">
+    <meta property="article:author" content="Hussain Nazary">
+    <meta property="article:published_time" content="2026-12-21T00:00:00Z">
+    <meta property="article:modified_time" content="2026-12-21T00:00:00Z">
+    <meta property="article:section" content="Engineering Deep Dive">
+    <meta property="article:tag" content="Jynuu">
+    <meta property="article:tag" content="architecture">
+    <meta property="article:tag" content="Rust">
+    <meta property="article:tag" content="local AI">
+    <meta property="article:tag" content="llama.cpp">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://local-ai-zone.github.io/blog/jynuu-architecture-deep-dive.html">
+    <meta name="twitter:title" content="Jynuu Architecture Deep Dive: One 27.5 MB Rust App, Seven Crates, One Engine">
+    <meta name="twitter:description" content="A source-level tour of a local-first desktop agent: processes, crates, wire protocol, agent loop, tool gates, context budget, verification ladder, OOXML writers, and the six gaps left in v0.1.0.">
+    <meta name="twitter:creator" content="@localaizone">
+    <meta name="twitter:site" content="@localaizone">
+    <meta name="twitter:image" content="https://local-ai-zone.github.io/blog/jynuu-architecture-deep-dive-hero.png">
+    <meta name="twitter:image:alt" content="Jynuu architecture deep dive: one 27.5 MB app, seven crates, one engine">
+
+    <!-- Additional AEO/GEO Meta Tags -->
+    <meta name="application-name" content="Local AI Zone">
+    <meta name="msapplication-TileColor" content="#2563eb">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="article-publisher" content="https://local-ai-zone.github.io">
+    <meta name="article-content-ttl" content="P1Y">
+
+    <!-- Canonical URL -->
+    <link rel="canonical" href="https://local-ai-zone.github.io/blog/jynuu-architecture-deep-dive.html">
+
+    <!-- Alternate language versions -->
+    <link rel="alternate" hreflang="en" href="https://local-ai-zone.github.io/blog/jynuu-architecture-deep-dive.html">
+    <link rel="alternate" hreflang="x-default" href="https://local-ai-zone.github.io/blog/jynuu-architecture-deep-dive.html">
+
+    <!-- Structured Data - TechArticle Schema -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "Jynuu Architecture Deep Dive: One 27.5 MB Rust App, Seven Crates, One Engine",
+        "alternativeHeadline": "A source-level tour of Jynuu 0.1.0 by its developer: processes, crates, wire protocol, agent loop, tool gates, context budget, verification, documents and runtime",
+        "description": "A source-level architecture deep dive into Jynuu 0.1.0, written by its developer. The process tree, seven Rust crates, WebSocket wire protocol, model-led agent loop, 46 tools behind four gates, context budget and compaction, acceptance probes and verification ladder, durable tasks, workspace memory, OOXML and PDF writers, stock llama-server runtime, and the six measured gaps.",
+        "image": "https://local-ai-zone.github.io/blog/jynuu-architecture-deep-dive-hero.png",
+        "author": {
+            "@type": "Person",
+            "name": "Hussain Nazary",
+            "url": "https://github.com/haal-lab"
+        },
+        "publisher": {
+            "@type": "Organization",
+            "name": "Local AI Zone",
+            "url": "https://local-ai-zone.github.io",
+            "logo": {
+                "@type": "ImageObject",
+                "url": "https://local-ai-zone.github.io/logo.svg"
+            }
+        },
+        "datePublished": "2026-12-21T00:00:00Z",
+        "dateModified": "2026-12-21T00:00:00Z",
+        "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://local-ai-zone.github.io/blog/jynuu-architecture-deep-dive.html"
+        },
+        "keywords": "Jynuu architecture, local AI agent, Rust, llama-server, Leptos, Tauri, OOXML, agent loop, tool gating, context budget, acceptance probes",
+        "articleSection": "Engineering Deep Dive",
+        "wordCount": 4500,
+        "inLanguage": "en-US",
+        "isAccessibleForFree": true,
+        "speakable": {
+            "@type": "SpeakableSpecification",
+            "cssSelector": ["h1"]
+        }
+    }
+    </script>
+
+    <!-- Structured Data - FAQPage Schema -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {"@type": "Question", "name": "What is Jynuu built with?", "acceptedAnswer": {"@type": "Answer", "text": "Rust end to end: an axum server, a Leptos 0.8 interface compiled to WebAssembly and shown in a Tauri 2 window, an agent crate, a document-writing crate, and a stock llama-server child process for inference. The workspace has seven crates: jynuu-protocol, jynuu-core, jynuu-llm, jynuu-store, jynuu-agent, jynuu-office and jynuu-api."}},
+            {"@type": "Question", "name": "Why does Jynuu run only one model?", "acceptedAnswer": {"@type": "Answer", "text": "The shipped catalogue has one entry, Qwen4 35B A3B in Unsloth's UD-Q4_K_M build (32.77 GiB over two shards). Supporting one model properly means the planner, the KV cache estimate, the context budget and the tool loop can be tuned to that model instead of guessing across a catalogue. A second model is a code change, not a settings change."}},
+            {"@type": "Question", "name": "How does Jynuu decide a task is finished?", "acceptedAnswer": {"@type": "Answer", "text": "Every step carries an acceptance probe derived from the tool and its parameters, never authored by the model. Finish runs a four-level verification ladder: execution, content, functional (a .docx, .xlsx or .pptx is reopened as its own format) and task-level verification. The final report is computed from the plan's own steps, and a missing declared deliverable fails the run."}},
+            {"@type": "Question", "name": "How are Jynuu's 46 tools gated?", "acceptedAnswer": {"@type": "Answer", "text": "Four ways. Defaults make seven read-only tools always on and record the other 39 per workspace with a version. Presets can only narrow activation, never widen it. The UI's active_tools list decides what the user has switched on for this workspace. Approvals stop shell commands, mutating git and deletions, with a diff preview on the card; delete_file always asks and backs the file up first."}},
+            {"@type": "Question", "name": "How does Jynuu write .docx, .xlsx and .pptx files?", "acceptedAnswer": {"@type": "Answer", "text": "The jynuu-office crate builds OOXML packages directly in Rust with no third-party document library. It runs its own package validator the way a viewer would, then reopens the result as its own format to verify it. A separate LibreOffice render check converts every Office file in a folder and fails on an empty one. PDF export is deliberately narrow: it turns a .docx or .xlsx into a PDF using standard Helvetica faces and refuses text those faces cannot draw."}},
+            {"@type": "Question", "name": "What are Jynuu's known limits in v0.1.0?", "acceptedAnswer": {"@type": "Answer", "text": "The project lists six measured limits in BENCHMARKS.md: the app clamps context at 262,144 tokens though the model supports 1M, it never sends -ctk or -ctv so KV quantization is not selectable, its KV constant is 49,152 bytes per token against the model's real 20,480, the planner has no RAM fallback for the KV cache, it always prefers the GPU even where CPU-only is faster past roughly 300k, and the CPU-only plan disables MTP drafting."}}
+        ]
+    }
+    </script>
+
+    <!-- BreadcrumbList Schema -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://local-ai-zone.github.io/"},
+            {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://local-ai-zone.github.io/blog.html"},
+            {"@type": "ListItem", "position": 3, "name": "Jynuu Architecture Deep Dive: One 27.5 MB Rust App, Seven Crates, One Engine", "item": "https://local-ai-zone.github.io/blog/jynuu-architecture-deep-dive.html"}
+        ]
+    }
+    </script>
+    <link rel="stylesheet" href="../css/blog-post.css">
+</head>
+<body class="blog-article-page has-site-header">
+
+    <header class="premium-header blog-header">
+        <div class="container">
+            <div class="header-content">
+                <div class="header-left">
+                    <div class="header-brand">
+                        <div class="header-logo-section">
+                            <div class="header-logo" onclick="window.location.href='../index.html'">
+                                <img src="../logo.svg" alt="Local AI Zone Logo" class="logo-image" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                                <div class="logo-fallback" style="display: none;">
+                                    <svg class="logo-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="brand-text">
+                                <div class="brand-title">GGUF Discovery</div>
+                                <p class="brand-subtitle">Blog &amp; Guides</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <nav class="blog-nav" aria-label="Main navigation">
+                        <a href="../index.html">Home</a>
+                        <a href="../about.html">About</a>
+                        <a href="../services.html">Need Help?</a>
+                        <a href="../blog.html" class="active">Blog</a>
+                    </nav>
+                    <button id="theme-toggle-button" class="theme-switcher-btn" aria-label="Toggle dark mode">
+                        <span class="theme-icon sun-icon" aria-hidden="true">☀️</span>
+                        <span class="theme-icon moon-icon" aria-hidden="true">🌙</span>
+                        <span class="theme-label light-label">Light</span>
+                        <span class="theme-label dark-label">Dark</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <article>
+        <header class="article-header">
+            <div class="container">
+                <a href="../blog.html" class="back-to-blog">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.41z"/>
+                    </svg>
+                    Back to All Articles
+                </a>
+                <h1 class="article-title">Jynuu Architecture Deep Dive: One 27.5 MB Rust App, Seven Crates, One Engine</h1>
+                <div class="article-meta">
+                    <span class="article-date">December 21, 2026</span>
+                    <span class="article-author">By Hussain Nazary</span>
+                    <span class="article-category">Engineering Deep Dive</span>
+                    <span class="article-read-time">📖 32 min read</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="article-content">
+            <p><strong>ENGINEERING DEEP DIVE</strong></p>
+
+            <p><em>Jynuu 0.1.0 is a local-first desktop agent that runs one model, Qwen4 35B A3B, works inside one folder, and writes real .docx, .xlsx and .pptx files. This paper walks through its architecture from the v0.1.0 source tree: the processes, the crates, the wire, the agent loop, the tool gates, the context budget, the verification ladder, the document writers and the runtime. It ends with the six measured gaps the project still has.</em></p>
+
+            <div style="background:#eef2ff; border-left:4px solid #4f46e5; padding:16px 20px; border-radius:8px; margin:20px 0;">
+                <p style="margin:0;"><strong>Disclosure.</strong> I built Jynuu and I write here. This is a tour of the source written from the inside, not an independent review. Every claim below traces to the repository at v0.1.0 (README, <code>docs/ARCHITECTURE.md</code>, <code>docs/AGENT.md</code>, <code>docs/PROTOCOL.md</code>, <code>BENCHMARKS.md</code>), the release artifacts, or tests in the tree. Where a number is derived rather than quoted, the arithmetic is shown. The gaps section is as long as the rest.</p>
+            </div>
+
+            <p><strong>Subject:</strong> Jynuu 0.1.0 (MIT, Copyright 2026 Hussain Nazary) · <strong>Stack:</strong> Rust 1.85+, axum, Leptos 0.8 (WASM), Tauri 2, SQLite · <strong>Model:</strong> Qwen4 35B A3B <code>UD-Q4_K_M</code>, two shards, 35,184,587,040 bytes · <strong>Installers:</strong> Windows CPU 27.5 MiB, Windows CUDA 414.6 MiB, Linux .deb/.rpm 13.9 MiB, AppImage 87.6 MiB · <strong>Source:</strong> <a href="https://github.com/GGUFloader/jynuu" target="_blank" rel="noopener">GGUFloader/jynuu</a></p>
+
+            <h2>The short version</h2>
+
+            <ul>
+                <li><strong>Three processes at most.</strong> A thin Tauri 2 window starts an axum server and points a webview at it; a stock <code>llama-server</code> child is the only engine, supervised over HTTP and SSE.</li>
+                <li><strong>Seven crates, one language.</strong> Protocol, core, llm, store, agent, office and api. The Leptos UI is its own workspace; the Tauri shell is a frame. There is no second runtime to install or keep in sync.</li>
+                <li><strong>Model-led loop, not plan-first.</strong> A normal turn is one constrained action call at a time: the model picks one tool call or a finish, the result becomes an observation, and the next call sees it. Plans are kept for direct questions and deterministic fan-out.</li>
+                <li><strong>46 tools, gated four ways.</strong> Seven read-only tools are always on; 39 more are on by default and switchable per folder. Defaults, presets, the UI's active list and approvals each stand between a tool and the model.</li>
+                <li><strong>The environment has the last word.</strong> Every step carries an acceptance probe derived from the tool and its parameters, never from the model. Finish runs a four-level verification ladder and computes the report from the plan's own steps.</li>
+                <li><strong>Documents are written from scratch.</strong> <code>jynuu-office</code> emits OOXML and PDF in Rust with no third-party document library, validates each package like a viewer, and reopens it as its own format to verify.</li>
+                <li><strong>The limits are in the repository.</strong> Six measured gaps sit in <code>BENCHMARKS.md</code>: a 256k context clamp, no <code>-ctk</code>/<code>-ctv</code>, a KV constant 2.4 times too high, no RAM fallback, a GPU preference that is wrong past about 300k, and CPU-only mode disabling MTP drafting.</li>
+            </ul>
+
+            <figure style="margin: 24px 0; text-align: center;">
+                <img src="jynuu-architecture-deep-dive-hero.png" alt="Jynuu architecture deep dive: one 27.5 MB app, seven crates, one engine" style="max-width: 100%; height: auto; border-radius: 8px;">
+            </figure>
+
+            <h2>1. The problem the architecture answers</h2>
+
+            <p>To get an agent doing work on your own machine today, the usual setup is two applications. First a model runner to download weights and serve them locally. Then a separate coworker app on top to read files, run commands and produce documents. Each ships its own runtime, its own updater and its own disk footprint, and each is large before you have pulled a model.</p>
+
+            <p>Jynuu's bet is that the two jobs share almost everything they need: a process to own the model, an HTTP surface, a tool loop, a sandbox and a UI. So it ships as one native app, and two decisions follow from that which explain most of its size:</p>
+
+            <ul>
+                <li><strong>The interface renders in the operating system's webview.</strong> Tauri 2 shows the Leptos UI through WebView2 on Windows or WebKitGTK on Linux, so the installer does not carry a second rendering engine. The trade-off is visible on Linux: building the desktop window needs Tauri's prerequisites, while a browser tab at the server's address needs none of them.</li>
+                <li><strong>One language end to end.</strong> The server, the agent, the document writers and the interface are Rust; the model runs in a native <code>llama-server</code> child. The CPU runtime is bundled in the Windows installer under <code>bin-cpu\</code>; the Linux packages carry the window and UI, and <code>llama-server</code> is fetched into <code>bin/</code> on first run or taken from <code>PATH</code>.</li>
+            </ul>
+
+            <figure style="margin: 24px 0; text-align: center;">
+                <img src="jynuu-installer-sizes.png" alt="Jynuu installer sizes: Windows CPU 27.5 MiB, Windows CUDA 414.6 MiB, Linux .deb and .rpm 13.9 MiB, AppImage 87.6 MiB, and the 32.77 GiB model that is not bundled" style="max-width: 100%; height: auto; border-radius: 8px;">
+            </figure>
+
+            <p>The model is the one large thing, and it stays out of the installer: 32.77 GiB of weights is not something a 27.5 MiB download should try to carry. The weights are about 1,219 times the CPU installer. The part you run once (the engine, the agent, the UI) is small; the part that is genuinely large is the model.</p>
+
+            <h2>2. The process tree: one window, one server, one engine</h2>
+
+            <figure style="margin: 24px 0; text-align: center;">
+                <img src="jynuu-architecture-process-tree.png" alt="Jynuu's process tree: the Tauri window starts the axum server; llama-server is a managed child; seven crates and the on-disk state of a session" style="max-width: 100%; height: auto; border-radius: 8px;">
+            </figure>
+
+            <table style="width:100%; border-collapse:collapse; margin:20px 0;">
+                <thead>
+                    <tr>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Process</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Role</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">How it talks</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>jynuu-desktop</code> (Tauri 2)</td><td style="border:1px solid #ddd; padding:10px;">Thin frame: starts the server, opens a 1440x940 window (minimum 960x640), points it at the server</td><td style="border:1px solid #ddd; padding:10px;">Reads the port from <code>JYNUU_SERVER_LISTENING=</code>, loads the URL, sends <code>POST /api/shutdown</code> on exit</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>jynuu-server</code> (axum)</td><td style="border:1px solid #ddd; padding:10px;">The whole backend: static UI and SPA fallback, REST <code>/api/*</code>, WebSocket <code>/ws</code>, agent loop, tool registry, SQLite store</td><td style="border:1px solid #ddd; padding:10px;">Binds <code>127.0.0.1:8731</code> by default; the desktop picks an ephemeral port with 8731 as fallback</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>llama-server</code> (stock llama.cpp)</td><td style="border:1px solid #ddd; padding:10px;">The inference engine, one model at a time</td><td style="border:1px solid #ddd; padding:10px;">HTTP and SSE over localhost; <code>llama-server.pid</code> is the recovery path</td></tr>
+                </tbody>
+            </table>
+
+            <p>Three details make this robust in practice. The child outlives neither parent nor a crash silently: <code>reap_orphan</code> kills only a <code>llama-server</code> whose parent is gone, and the desktop's exit hook stops it by pid without waiting on a manager lock. There is never a second engine: <code>ModelManager</code> owns one lock and one <code>Arc&lt;dyn InferenceEngine&gt;</code>, and downloads, loads and unloads serialize through it. And tests need no model: with <code>JYNUU_MOCK_MODEL=1</code> a <code>MockEngine</code> implements the same trait with canned answers, so the real loop, tools and protocol run headless with no GGUF, no network and no UI.</p>
+
+            <p>The desktop shell is deliberately thin. It does not embed business logic; it starts a server and shows a page. That is why a browser tab at <code>http://127.0.0.1:8731</code> is the same application, and why <code>launch.bat browser</code> or <code>./launch.sh browser</code> works without any Tauri dependency at all.</p>
+
+            <h2>3. The seven crates</h2>
+
+            <table style="width:100%; border-collapse:collapse; margin:20px 0;">
+                <thead>
+                    <tr>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Crate</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">What it owns</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Notable modules</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>jynuu-protocol</code></td><td style="border:1px solid #ddd; padding:10px;">The wire contract: <code>ClientEvent</code>, <code>ServerEvent</code>, <code>Plan</code>, <code>PlanStep</code>, <code>ToolInfo</code>, <code>TaskView</code></td><td style="border:1px solid #ddd; padding:10px;">One crate both sides depend on, so a field cannot be renamed on one side without the other failing to compile</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>jynuu-core</code></td><td style="border:1px solid #ddd; padding:10px;">Config and caps, the model catalogue, presets, mode resolution, token cleaner, GGUF header reader, GPU probe</td><td style="border:1px solid #ddd; padding:10px;"><code>config.rs</code> holds every budget (126 <code>pub const</code>s); <code>catalog.rs</code>, <code>presets.rs</code>, <code>modes.rs</code>, <code>profile.rs</code>, <code>gguf.rs</code>, <code>triage.rs</code></td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>jynuu-llm</code></td><td style="border:1px solid #ddd; padding:10px;"><code>InferenceEngine</code>, the <code>llama-server</code> child, mock engine, hardware sizing, resource planner</td><td style="border:1px solid #ddd; padding:10px;"><code>llama_server.rs</code>, <code>manager.rs</code>, <code>hardware.rs</code>, <code>mock.rs</code>, <code>resource_planner.rs</code>, <code>budget.rs</code>, <code>recorder.rs</code></td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>jynuu-store</code></td><td style="border:1px solid #ddd; padding:10px;">SQLite sessions, messages, plans, activity</td><td style="border:1px solid #ddd; padding:10px;">Conversations only; a run is not a conversation</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>jynuu-agent</code></td><td style="border:1px solid #ddd; padding:10px;">The turn loop, the planned path, tools, context, bounds, rollback, durable tasks, workspace memory</td><td style="border:1px solid #ddd; padding:10px;"><code>turn.rs</code>, <code>agent.rs</code>, <code>orchestrator.rs</code>, <code>registry.rs</code>, <code>context/</code>, <code>task/</code>, <code>workspace_memory/</code>, <code>loopguard.rs</code>, <code>rollback.rs</code>, <code>report.rs</code></td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>jynuu-office</code></td><td style="border:1px solid #ddd; padding:10px;"><code>.pptx</code>, <code>.docx</code>, <code>.xlsx</code> and PDF writers, readers, the package validator</td><td style="border:1px solid #ddd; padding:10px;"><code>deck.rs</code> (59 KB), <code>document.rs</code> (56 KB), <code>workbook.rs</code> (51 KB), <code>ooxml.rs</code> (25 KB), <code>pdf.rs</code> (23 KB), <code>lib.rs</code> (30 KB)</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>jynuu-api</code></td><td style="border:1px solid #ddd; padding:10px;">axum routes, <code>/ws</code>, static UI, SPA fallback, downloads, feedback, context control</td><td style="border:1px solid #ddd; padding:10px;"><code>routes.rs</code>, <code>ws.rs</code>, <code>state.rs</code>, <code>recorder.rs</code>, <code>download.rs</code>, <code>guard.rs</code>, <code>context_control.rs</code></td></tr>
+                </tbody>
+            </table>
+
+            <p>Outside the workspace, <code>ui/</code> is its own Cargo workspace (<code>jynuu-ui</code>), a Leptos 0.8 client-side app built by <code>trunk</code>; <code>src-tauri/</code> is the desktop shell; <code>scripts/</code> holds the <code>.ps1</code> and <code>.sh</code> fetch, dev and packaging scripts.</p>
+
+            <h2>4. The wire: one JSON WebSocket, pinned names</h2>
+
+            <p>The UI and server share <code>jynuu-protocol</code>, and the live channel is a JSON WebSocket at <code>/ws</code>: text frames, internally tagged enums, every message an object with <code>"type": "&lt;snake_case&gt;"</code> plus its fields, empty options omitted. The stability rule is explicit: add variants and optional fields, do not rename or repurpose existing ones. Wire names are pinned by tests. Legacy client names still parse as serde aliases: <code>chat</code> and <code>chat_message</code> for <code>agent_start</code>, <code>agent_stop</code> for <code>stop</code>, <code>approve</code> for <code>approval_response</code>.</p>
+
+            <p>The client sends a small vocabulary: <code>agent_start</code> (message, workspace, session, preset, active tools, effort, <code>full_access</code>, <code>resume</code>), <code>stop</code>, <code>approval_response</code>, <code>document_focus</code>, <code>task_control</code> (<code>pause</code>/<code>resume</code>/<code>cancel</code>/<code>reload</code>), <code>compact_context</code>, <code>memory_action</code> (<code>pin</code>/<code>unpin</code>/<code>forget</code>/<code>supersede</code>), <code>annotate_context</code> and <code>ping</code>. The server sends tokens, reasoning, tool calls and results, progress rows, phases, plan updates, approvals with diff previews, model status and download progress, task updates, context usage and memory events, and ends every turn with <code>message_complete</code>.</p>
+
+            <p>One turn on the socket looks like this:</p>
+
+            <pre style="background:#1e293b; color:#e2e8f0; padding:16px; border-radius:8px; overflow-x:auto;"><code>client → agent_start
+server → agent_started
+server → agent_phase / agent_call_started
+server → reasoning*, token* (thinking and the action call)
+server → agent_call_ended
+server → progress_tool_call
+server → tool_approval (only when the call needs approval)
+client → approval_response
+server → tool_result / progress_tool_result
+server → progress_step_complete
+... one action per iteration ...
+server → agent_plan_update
+server → agent_complete
+server → message_complete (terminal; content is the reply)</code></pre>
+
+            <p><code>full_access</code> deserves a note: it is not a setting. It rides one <code>agent_start</code> message, grants that turn unasked access to the workspace folder, is shown in red while on, and resets on a folder change.</p>
+
+            <h2>5. What a session keeps on disk</h2>
+
+            <table style="width:100%; border-collapse:collapse; margin:20px 0;">
+                <thead>
+                    <tr>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Path</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">What it holds</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Rule</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>&lt;data_dir&gt;/sessions.db</code></td><td style="border:1px solid #ddd; padding:10px;">SQLite: sessions, messages, plans, activity</td><td style="border:1px solid #ddd; padding:10px;">Conversations</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>runs/&lt;run_id&gt;/state.json</code></td><td style="border:1px solid #ddd; padding:10px;">Message, goal, steps, stop reason</td><td style="border:1px solid #ddd; padding:10px;">Written to <code>.tmp</code>, flushed and renamed, so a crash leaves the last complete picture</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>runs/&lt;run_id&gt;/events.jsonl</code></td><td style="border:1px solid #ddd; padding:10px;">One line per settled job, append-only</td><td style="border:1px solid #ddd; padding:10px;">Rotated at 1 MiB; 20 finished runs kept; unfinished runs never pruned</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>tasks/&lt;id&gt;/task.json</code> + <code>events.jsonl</code></td><td style="border:1px solid #ddd; padding:10px;">Durable tasks, jobs, claims, checkpoints</td><td style="border:1px solid #ddd; padding:10px;">Atomic replace; 40 finished tasks, 8 checkpoints each</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>workspace-memory/&lt;id&gt;/index.json</code></td><td style="border:1px solid #ddd; padding:10px;">Derived lexical index of what earlier tasks learned about a folder</td><td style="border:1px solid #ddd; padding:10px;">Derived data; the workspace is never touched; a corrupt index is moved aside and rebuilt</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>llama-server.pid</code></td><td style="border:1px solid #ddd; padding:10px;">The engine child's pid</td><td style="border:1px solid #ddd; padding:10px;">The recovery path when the parent dies</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>&lt;workspace&gt;/.jynuu-tools.json</code></td><td style="border:1px solid #ddd; padding:10px;">Per-workspace tool activation</td><td style="border:1px solid #ddd; padding:10px;">Versioned (<code>TOOLS_DEFAULTS_VERSION</code> 17)</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>&lt;workspace&gt;/.jynuu/shell-output/</code></td><td style="border:1px solid #ddd; padding:10px;">Full output of background commands</td><td style="border:1px solid #ddd; padding:10px;">20 files, 64 MiB cap</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>&lt;workspace&gt;/_backups/</code></td><td style="border:1px solid #ddd; padding:10px;">Copies every write keeps</td><td style="border:1px solid #ddd; padding:10px;">Powers <code>restore_file</code> and rollback</td></tr>
+                </tbody>
+            </table>
+
+            <h2>6. The agent loop</h2>
+
+            <figure style="margin: 24px 0; text-align: center;">
+                <img src="jynuu-turn-loop-diagram.png" alt="One turn of the Jynuu agent loop: agent_start, one constrained action call, orchestrator gates, the tool runs, acceptance probes, observation, and a loop back to the next call, with a finish branch into report and verification" style="max-width: 100%; height: auto; border-radius: 8px;">
+            </figure>
+
+            <h3>Two paths, one agent</h3>
+
+            <p>There are two ways a turn can run, and the choice is deliberate. The live path (<code>Agent::run_loop</code> in <code>turn.rs</code>) is a model-led tool loop: one constrained action call chooses one tool call or a finish, the result is appended as an observation, and the next call sees it. No plan is written before the work. This is the path almost every conversation takes.</p>
+
+            <p>The planned path (<code>Agent::run</code> in <code>agent.rs</code>) is used for direct questions and deterministic fan-out. A plan is a tree of <code>Call</code> (one tool call), <code>Branch</code> (a task whose children are drafted when the run reaches it) and <code>Loop</code> (expanded in code over a resolved list). A later task is drafted with that task alone in view, and <code>branch::graft</code> inserts its children immediately after the branch, so no earlier step is renumbered and a <code>STEP_&lt;n&gt;.result</code> binding keeps its meaning.</p>
+
+            <p>Why keep both? A plan written before any evidence exists is expensive and often wrong, while some work is genuinely deterministic. If the request is "append this line to every file in this list", expanding 256 files into 256 idempotent steps is something code can do: <code>FANOUT_MAX_ITEMS</code> is 256 and the expansion costs no model call.</p>
+
+            <h3>One turn, step by step</h3>
+
+            <ol>
+                <li><strong>Resolve the turn.</strong> Mode and preset come from the message, conversation memory, workspace files or the default. The tool surface is merged from defaults, preset policy and the UI's <code>active_tools</code>.</li>
+                <li><strong>Restore.</strong> Resumable jobs are restored and re-probed against the workspace.</li>
+                <li><strong>Meter.</strong> Every model call goes through <code>MeteredEngine</code> / <code>AdmittingEngine</code>, which count calls, tokens and wall clock and decide whether a call fits.</li>
+                <li><strong>Compact if needed.</strong> History is folded or summarised before the call.</li>
+                <li><strong>One action call.</strong> <code>ask_action</code> under <code>Purpose::Act</code> asks for exactly one tool call or a finish, as constrained JSON. A truncated reply is continued at most twice, then the turn stops as <code>OutputTruncated</code>.</li>
+                <li><strong>Loop guard.</strong> Before the call runs, three counters check whether this is the same call failing the same way, a look-only streak, or a round that produced nothing.</li>
+                <li><strong>Orchestrate.</strong> The orchestrator resolves every path against the workspace root (escapes are refused), checks approvals, takes backups, dedupes and executes.</li>
+                <li><strong>Acceptance.</strong> <code>acceptance::apply</code> probes the environment for the step's acceptance condition and records up to 240 characters of evidence.</li>
+                <li><strong>Rollback check.</strong> If a previously passing check now fails, that is a regression; three consecutive regressions restore the affected paths from backups and the turn says what it ruled out.</li>
+                <li><strong>Clip.</strong> A tool result is stored up to 8,000 characters; the full text is kept as an artifact. Observations are capped at 64,000 characters.</li>
+                <li><strong>Finish.</strong> <code>report::render</code> builds the report from the plan's own steps; <code>report::missing_deliverables</code> fails the run if a declared deliverable is absent; <code>Contract::from_plan</code> derives what must be true; <code>verify_task</code> checks it; <code>finish_run</code> settles the status.</li>
+            </ol>
+
+            <p>A run ends in one of five states: <code>Running</code>, <code>Done</code>, <code>Failed</code>, <code>Cancelled</code>, <code>Stopped</code>. <code>Stopped</code> is the important one: it means a ceiling was reached (calls or wall clock) and the run is resumable without redoing finished work.</p>
+
+            <h2>7. The 46 tools and their four gates</h2>
+
+            <p>The registry ships 46 tools: seven read-only tools that are always on, and 39 that are on by default in a fresh workspace and switchable per folder.</p>
+
+            <table style="width:100%; border-collapse:collapse; margin:20px 0;">
+                <thead>
+                    <tr>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Group</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Tools</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">Reading (always on)</td><td style="border:1px solid #ddd; padding:10px;"><code>read</code>, <code>list_directory</code>, <code>grep</code>, <code>glob</code>, <code>find_in_document</code>, <code>find_file</code>, <code>open_document</code></td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">Files</td><td style="border:1px solid #ddd; padding:10px;"><code>write</code>, <code>edit</code>, <code>append_line</code>, <code>move_file</code>, <code>patch</code>, <code>delete_file</code>, <code>code_outline</code>, <code>restore_file</code>, <code>list_backups</code>, <code>save_a_copy</code>, <code>reveal_file</code></td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">Shell and tests</td><td style="border:1px solid #ddd; padding:10px;"><code>shell</code>, <code>run_tests</code>, <code>git</code>, <code>wait</code>, <code>cancel</code></td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">Web and delegation</td><td style="border:1px solid #ddd; padding:10px;"><code>webfetch</code>, <code>websearch</code>, <code>subagent</code>, <code>question</code>, <code>classify</code>, <code>skill</code>, <code>todowrite</code>, <code>cd</code></td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">Folders</td><td style="border:1px solid #ddd; padding:10px;"><code>folder_read</code>, <code>folder_replace</code>, <code>merge_folder</code>, <code>daily_report</code>, <code>file_inventory</code></td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">Office</td><td style="border:1px solid #ddd; padding:10px;"><code>create_presentation</code>, <code>revise_presentation</code>, <code>create_document</code>, <code>read_document</code>, <code>revise_document</code>, <code>create_spreadsheet</code>, <code>edit_workbook</code>, <code>read_workbook</code>, <code>export_pdf</code>, <code>save_style_guide</code></td></tr>
+                </tbody>
+            </table>
+
+            <p>Many are 1:1 Rust ports of the OpenCode tool set: <code>read</code> pages 2,000 lines or 50 KiB at a time with a read ledger, <code>edit</code> requires a unique <code>oldString</code>, <code>patch</code> applies a multi-file diff. <code>RETIRED_TOOLS</code> names legacy tools that are skipped, and <code>UNPORTED_TOOLS</code> is empty: every tool listed in <code>/api/tools</code> is implemented by this build.</p>
+
+            <p>Four gates stand between a tool and the model:</p>
+
+            <ol>
+                <li><strong>Defaults.</strong> The seven reading tools are forced on. The 39 others are in <code>ON_BY_DEFAULT_TOOLS</code>, recorded per workspace in <code>.jynuu-tools.json</code> with a version, so a later release adding a tool does not silently switch it on in an old workspace.</li>
+                <li><strong>Presets.</strong> A preset may only narrow activation, never widen it. Office presets block the shell; a code preset blocks deck tools. A workspace holding source code resolves to <code>code</code> rather than an Office preset, because "make a deck from this repo" is one turn of a session that also compiles, and <code>presets::blocked_for</code> lifts the shell block when an Office mode is named in a code workspace.</li>
+                <li><strong>The UI's <code>active_tools</code>.</strong> What the user has switched on in Settings for this workspace.</li>
+                <li><strong>Approvals.</strong> Writes are auto-approved; <code>shell</code>, mutating <code>git</code> and deletions ask, and the card carries a diff preview. <code>delete_file</code> is the one write that always asks, because a deletion has no diff to read, and it backs the file into <code>_backups/</code> first so <code>restore_file</code> can undo it.</li>
+            </ol>
+
+            <p>The registry tests named <code>*_reach_the_model_through_all_four_gates</code> are the reference: a tool that bypasses any gate is a failing build.</p>
+
+            <h3>Presets and step budgets</h3>
+
+            <table style="width:100%; border-collapse:collapse; margin:20px 0;">
+                <thead>
+                    <tr>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Preset</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Step budget</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">What it is for</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>presentation</code></td><td style="border:1px solid #ddd; padding:10px;">12</td><td style="border:1px solid #ddd; padding:10px;">Idea, document or folder of notes to slide deck</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>document</code></td><td style="border:1px solid #ddd; padding:10px;">12</td><td style="border:1px solid #ddd; padding:10px;">Write or revise a document someone will read</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>spreadsheet</code></td><td style="border:1px solid #ddd; padding:10px;">12</td><td style="border:1px solid #ddd; padding:10px;">Build or edit a workbook the user will keep</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>general</code></td><td style="border:1px solid #ddd; padding:10px;">12</td><td style="border:1px solid #ddd; padding:10px;">The mode that narrows nothing</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>research</code></td><td style="border:1px solid #ddd; padding:10px;">12</td><td style="border:1px solid #ddd; padding:10px;">Read, search and gather before answering</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>code_review</code></td><td style="border:1px solid #ddd; padding:10px;">10</td><td style="border:1px solid #ddd; padding:10px;">Review a change</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>code</code></td><td style="border:1px solid #ddd; padding:10px;">16</td><td style="border:1px solid #ddd; padding:10px;">Change code and run it</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>refactor</code></td><td style="border:1px solid #ddd; padding:10px;">15</td><td style="border:1px solid #ddd; padding:10px;">Restructure without changing behaviour</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>debug</code></td><td style="border:1px solid #ddd; padding:10px;">12</td><td style="border:1px solid #ddd; padding:10px;">Reproduce, isolate, fix</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>full_stack</code></td><td style="border:1px solid #ddd; padding:10px;">20</td><td style="border:1px solid #ddd; padding:10px;">The largest budget</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>quick_fix</code></td><td style="border:1px solid #ddd; padding:10px;">4</td><td style="border:1px solid #ddd; padding:10px;">A small, targeted change</td></tr>
+                </tbody>
+            </table>
+
+            <p>A plan is one batch, not the whole job: work that did not fit goes into <code>Plan.remaining</code> and the next batch is planned from it, growth bounded at 3 times the preset's step budget (<code>REPLAN_MAX_GROWTH</code>), with at most 64 tool steps across a turn (<code>TURN_STEP_CEILING</code>). A plan step that names a path outside the declared <code>Plan.scope</code> is refused before it runs. Mode resolution walks four sources in order: the words of the message, conversation memory, the workspace files, then <code>general</code>. Office entries are recognised up to 800 characters in (<code>OFFICE_ENTRIES</code>), conversation memory remembers up to 256 recent entries, and a workspace whose files look like source code resolves to <code>code</code>.</p>
+
+            <h2>8. Bounds against a stuck run</h2>
+
+            <p>A local 35B model can loop. The app is built around that assumption, and every bound is a constant in <code>config.rs</code> with a test.</p>
+
+            <table style="width:100%; border-collapse:collapse; margin:20px 0;">
+                <thead>
+                    <tr>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Guard</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Rule</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">Meter</td><td style="border:1px solid #ddd; padding:10px;">A turn is bounded by model calls and wall clock, not by steps. Both are unlimited by default; <code>JYNUU_MAX_CALLS_PER_TURN</code>, <code>JYNUU_TURN_WALL_CLOCK_SECS</code> or <code>AgentRun::call_ceiling</code> sets a cap. One call is reserved for the answer (<code>work_room</code>). A ceiling ends the turn <code>Stopped</code></td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">Loop guard</td><td style="border:1px solid #ddd; padding:10px;">Same call failing the same way: advise at 2, refuse before running at 3. Look-only streak (reads with no decision): 5. A round that produced nothing: 2 stalls</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">Progress review</td><td style="border:1px solid #ddd; padding:10px;">When a round finishes no step, a short non-thinking <code>Purpose::Assess</code> call (300 tokens, 12 rows) says whether the round made progress; any failure falls back to the structural verdict</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">Truncation</td><td style="border:1px solid #ddd; padding:10px;">A truncated action reply is continued at most twice</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">Retries</td><td style="border:1px solid #ddd; padding:10px;">A job is attempted at most 3 times; a failed call is rewritten once by <code>planner::repair_after_failure</code> rather than re-run with the same arguments; a shared budget of 2 parameter repairs per turn</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">Drafting</td><td style="border:1px solid #ddd; padding:10px;">A tool whose body is drafted at execution (<code>write</code>'s content, <code>edit</code>'s <code>newString</code>) is planned without it and drafted against 12,000 tokens, at most 6 drafts per turn, shown 12,000 characters of the file being rewritten. A reply that still hits the ceiling is rejected as a fragment rather than written</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">Rollback</td><td style="border:1px solid #ddd; padding:10px;">A passing check is a fact about a file. 3 consecutive regressions restore the run's own paths from backups. Only paths this run wrote are tracked; a file whose mtime is newer than the run's last write belongs to someone else and is reported, not overwritten</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">Report</td><td style="border:1px solid #ddd; padding:10px;">Computed from the plan's steps, never from the model's sentence. Names up to 8 failures before "and N more", reports attempts above one, declared paths, missing deliverables and scope violations</td></tr>
+                </tbody>
+            </table>
+
+            <p>The design principle behind the loop guard is worth stating plainly: the three failure shapes cost differently. Repeating an identical failing call wastes a whole model call; looking without deciding wastes steps but no environment change; a stalled round wastes everything. So they have different thresholds and different responses: advise first, refuse only after a warning.</p>
+
+            <h2>9. Context: what one call may see</h2>
+
+            <p>On a 35B model with a 32k default window, context is the budget the whole design is built around. One call sees four layers, always in order A to D, so the stable prefix stays the engine's cache prefix:</p>
+
+            <table style="width:100%; border-collapse:collapse; margin:20px 0;">
+                <thead>
+                    <tr>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Layer</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Content</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Lifetime</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">A: identity</td><td style="border:1px solid #ddd; padding:10px;">System prompt and tool catalogue</td><td style="border:1px solid #ddd; padding:10px;">Stable, cacheable</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">B: run state</td><td style="border:1px solid #ddd; padding:10px;">The request, the goal, what the answer must cover</td><td style="border:1px solid #ddd; padding:10px;">Per run</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">C: observations</td><td style="border:1px solid #ddd; padding:10px;">The evidence page: tool results, masked, in epochs</td><td style="border:1px solid #ddd; padding:10px;">Per run</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">D: notices</td><td style="border:1px solid #ddd; padding:10px;">The recitation (400 chars) and this call's instruction</td><td style="border:1px solid #ddd; padding:10px;">Built per call, never stored</td></tr>
+                </tbody>
+            </table>
+
+            <p>The evidence page is packed by token cost to a target of 1,500 tokens with a hard ceiling of 3,000. Required content (failures, exact anchors, named dependencies) may exceed the target but never the ceiling; past it the call gate refuses the request rather than silently cutting it. Blocks are 2,500, 1,500 and 400 characters for the newest step, the one before it and older steps, with a pointer for what was cut, and the file-target index may spend 240 tokens.</p>
+
+            <p>Scoping keeps a call inside its task: it sees that task's results, the results its parameters name, every failure from any task, and one digest line per other task. The masking window moves only at a node boundary, at most once per 10 steps or early when the page reaches 60% of the call's budget, and never hides a failure.</p>
+
+            <p>Pressure and compaction have three stages:</p>
+
+            <ol>
+                <li><strong>Below 85% of the window</strong> the prompt is left alone. Above it, optional context is compressed toward 65%, keeping at most <code>min(3,072, max_input/6)</code> recent verbatim tokens. A folded history message becomes a stub of at most 240 characters that keeps role, omitted size, failure lines and explicit constraints; <code>fold_in_place</code> does this without moving indices, so the read ledger and checkpoint references stay valid.</li>
+                <li><strong>At the ceiling</strong>, summary compaction follows the OpenCode 2.6.4 rule: ceiling <code>W - max(15%, 16k)</code>, keep <code>min(15k, 40% of ceiling)</code>, clip 2,000, tool output 1,250, retry at 0.85, 0.7, 0.5 and 0.35 of the ceiling.</li>
+                <li><strong>A call that still does not fit</strong> is refused by the call gate, never silently cut.</li>
+            </ol>
+
+            <p>Other pieces make long sessions work. The working-file block and read ledger: when a read page is folded out of the transcript, its text is restored verbatim into a working-file block on the next call (upper bound 96,000 characters, window-scaled). A repeated read of a visible page is answered with "already in view"; a sub-range of an evicted page is redirected; an exact request for a hidden page runs and brings it back. A checkpoint is derived from durable records, never from a model call: 600 tokens, at most 64 entries, 200 characters a line. The first user request is pinned through history fetch when it fits in a third of the history budget; otherwise the newest messages that fit 24,000 characters are replayed. Manual actions (<code>pin</code>, <code>unpin</code>, <code>forget</code>, <code>supersede</code>) never edit the transcript; they change the derived view. A result cut for storage keeps its full text as an artifact: 256 KiB per result, 4 MiB per run, 64 MiB overall, 16 KiB per <code>read_slice</code>, and a handle goes stale when its revision changes. There is no background inference: semantic notes are an experiment, off by default, bounded and explanatory only; they cannot grant permissions or change plan status.</p>
+
+            <h2>10. Durable tasks and workspace memory</h2>
+
+            <p>A conversation holds tasks; a task holds jobs; a job holds claims on the paths it touches while it runs.</p>
+
+            <pre style="background:#1e293b; color:#e2e8f0; padding:16px; border-radius:8px; overflow-x:auto;"><code>conversation
+ └── task    durable; has requirements, a budget and an outcome
+ └── job     one executable operation with an id that never changes
+ └── claim   the paths it touches while it runs</code></pre>
+
+            <ul>
+                <li>A job id is minted once, never derived from a step number or display order.</li>
+                <li>The scheduler runs independent tool jobs up to 4 at a time (<code>TASK_WORKERS</code>), with path claims so two writes of one file cannot overlap and one <code>Inference</code> claim that serializes every decode. A job never starts a second engine.</li>
+                <li>Caps: 500 jobs per task, 3,600 seconds per segment outside a turn, 2,000 ms cancel grace before a cancelled job is recorded <code>Interrupted</code> (outcome unknown) rather than <code>Failed</code>, 4,000 characters before a result becomes an artifact.</li>
+                <li>A task has its own cumulative budget that a resume never resets, and <code>tests/crash.rs</code> plus the <code>task-crash</code> binary abort a process mid-job on purpose to test what the store recovers.</li>
+                <li>The window never drives the scheduler. It sends <code>task_control</code> (<code>pause</code>/<code>resume</code>/<code>cancel</code>/<code>reload</code>); the server decides. <code>TaskView</code> has no method that mutates anything.</li>
+            </ul>
+
+            <p>Workspace memory is separate from any task: it is what earlier tasks learned about a folder. The index lives under <code>&lt;data_dir&gt;/workspace-memory/</code>; the workspace itself is never touched. Chunks carry the file, anchor and content hash they were read from, and knowledge items carry the sources they were derived from: a changed file makes the items naming it stale, and <code>recheck</code> clears staleness, not the passage of time. Retrieval is lexical: BM25 plus exact matches, and is never called semantic; no embedding model is loaded beside the engine. Scanning skips secret-bearing names and private-key bodies, and inventories unsupported files without pretending to have read them. Caps: 4,000 files, 2 MiB per file, 30,000 chunks, 400 knowledge items, 96 files per first sync, 64 rehashes per fast sync, 8 hits and 2,400 characters of evidence per query.</p>
+
+            <h2>11. The document writers</h2>
+
+            <p>This is where Jynuu is most unusual among local agents: it writes OOXML and PDF itself, in Rust, with no third-party document library, so producing a deck, a report or a workbook does not depend on another tool being installed. The <code>jynuu-office</code> crate is about 250 KB of source across a dozen files: <code>deck.rs</code> (59 KB) for <code>.pptx</code>, <code>document.rs</code> (56 KB) for <code>.docx</code>, <code>workbook.rs</code> (51 KB) for <code>.xlsx</code>, <code>ooxml.rs</code> (25 KB) for the shared package machinery and validator, <code>pdf.rs</code> (23 KB), <code>lib.rs</code> (30 KB), plus readers and editors (<code>docx_edit.rs</code>, <code>docx_read.rs</code>, <code>deck_read.rs</code>, <code>workbook_read.rs</code>) and helpers (<code>props.rs</code>, <code>text.rs</code>).</p>
+
+            <p>Three properties make the output trustworthy:</p>
+
+            <ol>
+                <li><strong>The writers emit real packages.</strong> OOXML is a ZIP of XML parts with content types and relationships. The crate builds them directly and then runs its own validator, <code>jynuu_office::ooxml::problems</code>, which checks the package the way a viewer would; the writer deletes what a viewer would repair rather than shipping a file that opens with a warning.</li>
+                <li><strong>Verification reopens the file as its own format.</strong> The four-level ladder is L1 execution (did the tool run), L2 content (is the expected content there), L3 functional (a <code>.docx</code>, <code>.xlsx</code> or <code>.pptx</code> is reopened as that format; a PDF's header and trailer are checked; plain text has no behaviour and the verifier says so), and L4 task-level <code>verify_task</code>. A deliverable can still be reported <code>Unverified</code>; the app would rather say so than pretend.</li>
+                <li><strong>Two independent checks.</strong> Package validation proves a file is self-consistent, not that a viewer draws it. <code>scripts/render-check.ps1</code> and <code>.sh</code> convert every Office file in a folder with LibreOffice and fail on an empty one; without LibreOffice they print a skip and exit 0. The <code>eval</code> binary runs each task against a fresh fixture workspace through the real agent, checks the answer, the plan steps and the files on disk, and requires Office outputs to pass the package validator.</li>
+            </ol>
+
+            <p>The PDF writer has a narrow, honest scope: it turns a <code>.docx</code> or <code>.xlsx</code> the app already wrote into a PDF. It reads the document model back out and lays it out (a deck is refused) using the standard Helvetica faces with WinAnsi encoding. Text in a script those faces cannot draw is refused with the characters named, rather than rendered as empty boxes. The text is real, searchable and copyable: blocks are headings, paragraphs, bullets, tables and spaces on Letter or A4. Nothing here pretends to be a full typesetting engine.</p>
+
+            <p>The Office tools exposed to the model are <code>create_presentation</code>, <code>revise_presentation</code>, <code>create_document</code>, <code>read_document</code>, <code>revise_document</code>, <code>create_spreadsheet</code>, <code>edit_workbook</code>, <code>read_workbook</code>, <code>export_pdf</code> and <code>save_style_guide</code>. The three Office presets (<code>presentation</code>, <code>document</code>, <code>spreadsheet</code>) allow the matching tools and block the shell, so a deck turn cannot wander into arbitrary commands.</p>
+
+            <h2>12. The runtime and the model</h2>
+
+            <h3>One model in the catalogue</h3>
+
+            <p>The shipped catalogue has one model: <code>qwen4-35b-a3b</code>, architecture <code>qwen4exp</code>, Unsloth's <code>UD-Q4_K_M</code> build in two shards, <code>Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf</code> (23,664,328,800 bytes) and the matching <code>00002-of-00002</code> file (11,520,258,240 bytes). Together: 35,184,587,040 bytes, or 32.77 GiB.</p>
+
+            <p><code>catalog.rs</code> owns what may be loaded, downloaded and sized. A file belongs to a family, which is what the gate accepts; a model is a set of files, because a 35B GGUF ships in shards and llama.cpp opens only the first. The gate refuses any shard but the first, the picker shows one row per model, and a model counts as present only when every file is. Downloads write <code>.part</code> and rename when the body is whole.</p>
+
+            <h3>Stock llama-server, never a fork</h3>
+
+            <p>Jynuu does not fork or patch llama.cpp and does not build it from source at install time. <code>llama-server</code> is a stock binary (b12977 in the benchmark runs, b13562 in the Linux test) started as a child and spoken to over HTTP and SSE. The engine flags the app passes are a short list: <code>--host</code>, <code>--port</code>, <code>-c</code> (context), <code>-fa</code>, <code>--jinja</code>, <code>-ngl</code>, <code>-t</code>, plus optional speculative-decoding flags (<code>--spec-type draft-simple</code> with <code>--spec-draft-model</code>, or <code>--spec-type draft-mtp</code> with <code>--spec-draft-n-max 2</code>).</p>
+
+            <p>The engine is sized before it starts. <code>hardware::fit_context</code> gives the KV cache a share of the RAM left after the weights; the smaller of that and <code>JYNUU_CONTEXT</code> (default 32,768, clamped at 262,144) is what <code>-c</code> gets. Weights that do not fit are refused with the shortfall rather than paged. Threads are the physical core count capped at 8, and a typed count wins. <code>warm.rs</code> warms the shared system prefix so the first real call hits the cache.</p>
+
+            <p>The model says what it can be asked for. <code>profile::profile_for</code> walks the GGUF header (<code>gguf::read_header</code>) and reads the chat template: a template that never mentions <code>reasoning_effort</code> ignores the setting, so <code>/api/thinking</code> offers only the rungs the model can tell apart. The profile also carries the size tier.</p>
+
+            <h3>Thinking control and sampling</h3>
+
+            <p><code>ReasoningEffort</code> has four levels, each a fixed thinking budget: <code>off</code> 0, <code>low</code> 256, <code>medium</code> 768, <code>xhigh</code> 2,048 tokens. The level is chosen per message in the composer and applies to every call the turn makes: plan, repairs, step notes and answer alike. <code>off</code> is sent as <code>enable_thinking: false</code>, because the template rejects it in <code>reasoning_effort</code>. The engine starts with <code>THINK_BUDGET_CEILING</code>, so no call thinks past it, and a call that exhausts its budget is told to commit and answer.</p>
+
+            <table style="width:100%; border-collapse:collapse; margin:20px 0;">
+                <thead>
+                    <tr>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Purpose</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">temperature</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">top_p</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">top_k</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">min_p</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">presence</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">repeat</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">Thinking and answer</td><td style="border:1px solid #ddd; padding:10px;">1.0</td><td style="border:1px solid #ddd; padding:10px;">0.95</td><td style="border:1px solid #ddd; padding:10px;">20</td><td style="border:1px solid #ddd; padding:10px;">0</td><td style="border:1px solid #ddd; padding:10px;">0</td><td style="border:1px solid #ddd; padding:10px;">1.0</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">Instruct</td><td style="border:1px solid #ddd; padding:10px;">0.7</td><td style="border:1px solid #ddd; padding:10px;">0.80</td><td style="border:1px solid #ddd; padding:10px;">20</td><td style="border:1px solid #ddd; padding:10px;">0</td><td style="border:1px solid #ddd; padding:10px;">1.5</td><td style="border:1px solid #ddd; padding:10px;">1.0</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">Agent JSON</td><td style="border:1px solid #ddd; padding:10px;">0.6</td><td style="border:1px solid #ddd; padding:10px;">0.95</td><td style="border:1px solid #ddd; padding:10px;">20</td><td style="border:1px solid #ddd; padding:10px;">0</td><td style="border:1px solid #ddd; padding:10px;">0</td><td style="border:1px solid #ddd; padding:10px;">1.05</td></tr>
+                </tbody>
+            </table>
+
+            <p><code>min_p</code> is passed explicitly as 0 because llama.cpp defaults it to 0.05; leaving it out would silently change the model card's sampling.</p>
+
+            <h2>13. Measured on the reference machine</h2>
+
+            <p>Everything in this section is from <code>BENCHMARKS.md</code>: a Qwen4 35B A3B <code>UD-Q4_K_M</code> (32.77 GiB, two shards) on llama.cpp b12977, on an RTX 4060 with 8188 MiB of VRAM, an i5-13400 (6P + 4E, 16 threads) and 31.7 GiB of DDR5-5600. Each row is three or four warm generations of one fixed prompt after the model reports loaded, at position ~30, so the tables price the context allocation, not attention at depth. The machine is deliberately awkward: the weights are 32.77 GiB and the RAM is 31.7 GiB, so the model does not fit in RAM on either path and experts and the KV cache compete for whatever is left.</p>
+
+            <table style="width:100%; border-collapse:collapse; margin:20px 0;">
+                <thead>
+                    <tr>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Context</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">GPU best (KV type)</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">CPU-only best (KV type)</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Winner</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">4k</td><td style="border:1px solid #ddd; padding:10px;">40.5 tok/s (f16)</td><td style="border:1px solid #ddd; padding:10px;">15.4 tok/s (f16)</td><td style="border:1px solid #ddd; padding:10px;">GPU, 2.6 times</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">32k</td><td style="border:1px solid #ddd; padding:10px;">30.7 tok/s (f16)</td><td style="border:1px solid #ddd; padding:10px;">15.1 tok/s (q8_0)</td><td style="border:1px solid #ddd; padding:10px;">GPU, 2.1 times</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">100k</td><td style="border:1px solid #ddd; padding:10px;">30.2 tok/s (q8_0)</td><td style="border:1px solid #ddd; padding:10px;">15.3 tok/s (q8_0)</td><td style="border:1px solid #ddd; padding:10px;">GPU, 2.0 times</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">200k</td><td style="border:1px solid #ddd; padding:10px;">29.3 tok/s (q4_0)</td><td style="border:1px solid #ddd; padding:10px;">15.0 tok/s (f16)</td><td style="border:1px solid #ddd; padding:10px;">GPU, 1.8 times</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">500k</td><td style="border:1px solid #ddd; padding:10px;">16.1 tok/s (q4_0)</td><td style="border:1px solid #ddd; padding:10px;">16.1 tok/s (q4_0)</td><td style="border:1px solid #ddd; padding:10px;">tie</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">1M</td><td style="border:1px solid #ddd; padding:10px;">3.28 tok/s (q4_0)</td><td style="border:1px solid #ddd; padding:10px;">15.0 tok/s (q4_0)</td><td style="border:1px solid #ddd; padding:10px;">CPU, 4.6 times</td></tr>
+                </tbody>
+            </table>
+
+            <p>Two conclusions follow, and both are counter-intuitive. On the CPU, context is free: 4k to 1M is 15.4 down to 14.8 tok/s, a 4% difference across a 256-fold change in context, with 20 GiB of KV cache allocated on a 31.7 GiB machine. A depth test confirmed it: a 31,201-token prompt prefilled once and re-sent with <code>cache_prompt: true</code> gave medians of 14.46 (f16), 14.41 (q8_0) and 14.70 (q4_0) tok/s, within 2% of each other and 6% below depth 0. A bandwidth-bound path would have had to move 36% more bytes per token; it moved 6%, so CPU decode here is bound by per-token overhead and gathering 8 of 256 experts, not by bytes. Prefill is the real cost: 38 to 41 tok/s, or about 13 minutes for 31k tokens.</p>
+
+            <p>On the card, context costs twice. Three probes at a fixed 4k context separate the causes: the expert cache is worth 26% (46.3 to 36.6 tok/s with <code>--moe-cache-mib 0</code>), the KV location is worth 41% (46.3 to 27.3 with the KV in RAM), and both together 48% (to 23.9). A 640 MiB allocation instead of 80 MiB costs another 36% at 32k. The reason is that <code>--no-kv-offload</code> turns "free the VRAM" into "stream the cache over PCIe every token": implied bandwidth is 30 GB/s at 1M f16 (680 ms for 20 GiB), and every MiB of KV is a MiB of experts that now comes from RAM. Quantizing the KV is the fix, not offloading it. So past roughly 300k tokens on an 8 GB card, the CPU-only run is faster (3.2 times at 200k f16, 5.0 times at 500k f16, 10.1 times at 1M f16), and below that the card still leads by 1.7 to 2.6 times.</p>
+
+            <h3>The six things the app does not do yet</h3>
+
+            <table style="width:100%; border-collapse:collapse; margin:20px 0;">
+                <thead>
+                    <tr>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Gap</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">What it costs</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">No request above 256k</td><td style="border:1px solid #ddd; padding:10px;"><code>MAX_CONTEXT = 262_144</code> clamps every request, though the model reports 1M. 500k and 1M silently become 256k</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">Never sends <code>-ctk</code>/<code>-ctv</code></td><td style="border:1px solid #ddd; padding:10px;">KV quantization is not selectable, so every q8_0 and q4_0 win above is unreachable through the app</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">KV constant 2.4 times too high</td><td style="border:1px solid #ddd; padding:10px;"><code>KV_BYTES_PER_TOKEN = 49_152</code> is a dense-model figure; this model costs 20,480, so <code>fit_context</code> narrows contexts far more than the machine needs</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">No RAM fallback</td><td style="border:1px solid #ddd; padding:10px;">The planner checks the dense part against VRAM but not the chosen KV, so a 200k request can plan an over-committed card and the engine never finishes loading</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">Always prefers the card</td><td style="border:1px solid #ddd; padding:10px;"><code>plan()</code> returns a GPU plan whenever one exists, but above about 300k the CPU-only plan is 3 to 10 times faster. It needs a floor on the expert cache</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">CPU-only disables drafting</td><td style="border:1px solid #ddd; padding:10px;"><code>ExecutionPlan::cpu_only</code> sets <code>draft_mtp: false</code>; measured to cost 13% at 4k (15.4 with the MTP head against 13.6 without) and 6% at 100k (14.8 against 13.9). The head is in the file either way</td></tr>
+                </tbody>
+            </table>
+
+            <p>What Jynuu's default does with this today is simple: 32,768 context, f16 KV, GPU if one is present. On the reference machine that lands in the ~30 tok/s row. What it does not yet do is the part the six gaps describe: let you quantize the KV, request past 256k, or hand long contexts to the CPU. Those are the next round of work.</p>
+
+            <h2>14. The window</h2>
+
+            <p>The UI is a Leptos 0.8 client-side app in its own Cargo workspace, built by <code>trunk</code>, with a release profile of <code>opt-level = "s"</code> and LTO. The reducer and the markdown rules are plain functions, so <code>cargo test</code> in <code>ui/</code> runs natively with no browser and no wasm runtime.</p>
+
+            <p>The window was redesigned around one idea: a deep navy conversation rail beside a light, silk-wave workspace, with one primary blue for accent, focus and the send button. All colours are custom properties on <code>:root</code>; the dark scheme is a second <code>:root</code> block under <code>@media (prefers-color-scheme: dark)</code> that restates the tokens rather than overriding rules, so any component that uses a token follows the setting for free. The light palette is <code>#eef4fe</code> background, <code>#0b1f4d</code> text and <code>#1f6ff0</code> accent, with contrast ratios checked at 4.5:1 or better for body text. In dark mode <code>--wave-opacity</code> becomes 0 so the light ribbons do not turn into bright bands.</p>
+
+            <p>Two details say a lot about how it is built. The call phase is <code>working</code> on the wire, but the disclosure title reads "Thinking": a reader waiting on the model is watching it think, and <code>phase_label</code> maps every call phase (<code>planning</code>, <code>working</code>, <code>drafting</code>, <code>repairing</code>, <code>replanning</code>, <code>answering</code>) and falls back to "Thinking". And a thought body is not raw text: both live and stored thoughts render through the same renderer, with hard line breaks, fenced blocks as framed code panels with a language label, inline code that names a file as a file chip, and raw HTML in model output escaped to text, never executed. One gotcha is documented so nobody reintroduces it: do not put <code>backdrop-filter</code> on <code>.composer</code>. A filtered element becomes the containing block for <code>position: fixed</code> descendants, and the mode and thinking menus use a fixed backdrop; the menus stopped closing on an outside click until the filter was removed.</p>
+
+            <h2>15. What the architecture is good for, and what it is not</h2>
+
+            <p>The shape that falls out of all this is a small, conservative worker. It has one engine, one model, one folder and one user. It keeps its state on disk in forms a crash cannot corrupt, and it treats the environment as the authority on whether work is done. It is built for the case where a 35B model runs on a desktop with a 32k window and the user needs a real document at the end, not a transcript.</p>
+
+            <p>What it is not: it is not a multi-model platform, not a research agent with a citation table, not a distributed scheduler. The single-model choice keeps the planner and the context budget honest; it also means a second model is a code change, not a settings change. The six gaps above are the price of a v0.1.0 release, and they are written down in the repository rather than discovered by users.</p>
+
+            <p>If you want to read the code, start with <code>docs/ARCHITECTURE.md</code> for the process tree and storage, <code>docs/AGENT.md</code> for the loop and the bounds, <code>docs/PROTOCOL.md</code> for the wire, and <code>BENCHMARKS.md</code> for the measurements. The repository is at <a href="https://github.com/GGUFloader/jynuu" target="_blank" rel="noopener">GGUFloader/jynuu</a> under MIT, and the release page has every installer with its SHA-256 digest.</p>
+
+            <h2>Frequently asked questions</h2>
+
+            <h3>What is Jynuu built with?</h3>
+            <p>Rust end to end: an axum server, a Leptos 0.8 interface compiled to WebAssembly and shown in a Tauri 2 window, an agent crate, a document-writing crate, and a stock llama-server child process for inference. The workspace has seven crates: jynuu-protocol, jynuu-core, jynuu-llm, jynuu-store, jynuu-agent, jynuu-office and jynuu-api.</p>
+
+            <h3>Why does Jynuu run only one model?</h3>
+            <p>The shipped catalogue has one entry, Qwen4 35B A3B in Unsloth's UD-Q4_K_M build (32.77 GiB over two shards). Supporting one model properly means the planner, the KV cache estimate, the context budget and the tool loop can be tuned to that model instead of guessing across a catalogue. A second model is a code change, not a settings change.</p>
+
+            <h3>How does Jynuu decide a task is finished?</h3>
+            <p>Every step carries an acceptance probe derived from the tool and its parameters, never authored by the model. Finish runs a four-level verification ladder: execution, content, functional (a .docx, .xlsx or .pptx is reopened as its own format) and task-level verification. The final report is computed from the plan's own steps, and a missing declared deliverable fails the run.</p>
+
+            <h3>How are Jynuu's 46 tools gated?</h3>
+            <p>Four ways. Defaults make seven read-only tools always on and record the other 39 per workspace with a version. Presets can only narrow activation, never widen it. The UI's active_tools list decides what the user has switched on for this workspace. Approvals stop shell commands, mutating git and deletions, with a diff preview on the card; delete_file always asks and backs the file up first.</p>
+
+            <h3>How does Jynuu write .docx, .xlsx and .pptx files?</h3>
+            <p>The jynuu-office crate builds OOXML packages directly in Rust with no third-party document library. It runs its own package validator the way a viewer would, then reopens the result as its own format to verify it. A separate LibreOffice render check converts every Office file in a folder and fails on an empty one. PDF export is deliberately narrow: it turns a .docx or .xlsx into a PDF using standard Helvetica faces and refuses text those faces cannot draw.</p>
+
+            <h3>What are Jynuu's known limits in v0.1.0?</h3>
+            <p>The project lists six measured limits in BENCHMARKS.md: the app clamps context at 262,144 tokens though the model supports 1M, it never sends -ctk or -ctv so KV quantization is not selectable, its KV constant is 49,152 bytes per token against the model's real 20,480, the planner has no RAM fallback for the KV cache, it always prefers the GPU even where CPU-only is faster past roughly 300k, and the CPU-only plan disables MTP drafting.</p>
+
+            <p><em>Sources: Jynuu 0.1.0 source tree (<code>README.md</code>, <code>docs/ARCHITECTURE.md</code>, <code>docs/AGENT.md</code>, <code>docs/PROTOCOL.md</code>, <code>docs/UI.md</code>, <code>BENCHMARKS.md</code>), release artifacts in <code>dist/</code> and <code>dist/linux/</code>, and the crate modules named above. All throughput figures were measured by the project on the reference machine; installer sizes were read from the release files.</em></p>
+
+            <h2 class="section-title">Related Reading</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin: 24px 0;">
+                <a href="qwen-4-deep-dive.html" style="display: block; padding: 24px; background: var(--card-background, #f8fafc); border: 1px solid var(--border-color, #e2e8f0); border-radius: 12px; text-decoration: none; color: inherit;">
+                    <h3 style="margin: 0 0 8px 0; color: var(--primary-600, #2563eb); font-size: 1.1em;">Qwen 4: The Complete Deep Dive</h3>
+                    <p style="margin: 0 0 8px 0; color: var(--text-secondary, #6b7280); font-size: 0.9em;">The model family Jynuu's catalogue is built around, and where the 35B A3B build fits.</p>
+                    <span style="color: var(--primary-500, #3b82f6); font-weight: 600; font-size: 0.85em;">Read more &rarr;</span>
+                </a>
+                <a href="deepseek-kv-cache-optimization-research-paper.html" style="display: block; padding: 24px; background: var(--card-background, #f8fafc); border: 1px solid var(--border-color, #e2e8f0); border-radius: 12px; text-decoration: none; color: inherit;">
+                    <h3 style="margin: 0 0 8px 0; color: var(--primary-600, #2563eb); font-size: 1.1em;">DeepSeek's KV Cache: From 390 KB to 890 Bytes</h3>
+                    <p style="margin: 0 0 8px 0; color: var(--text-secondary, #6b7280); font-size: 0.9em;">The longer history of KV compression and why it decides what long context costs.</p>
+                    <span style="color: var(--primary-500, #3b82f6); font-weight: 600; font-size: 0.85em;">Read more &rarr;</span>
+                </a>
+                <a href="inkling-2-mini-looped-transformer-deep-dive.html" style="display: block; padding: 24px; background: var(--card-background, #f8fafc); border: 1px solid var(--border-color, #e2e8f0); border-radius: 12px; text-decoration: none; color: inherit;">
+                    <h3 style="margin: 0 0 8px 0; color: var(--primary-600, #2563eb); font-size: 1.1em;">Inkling 2 Mini: A 26B Looped MoE That Runs on a Laptop</h3>
+                    <p style="margin: 0 0 8px 0; color: var(--text-secondary, #6b7280); font-size: 0.9em;">Another small-footprint architecture, compared against Qwen3.8-27B.</p>
+                    <span style="color: var(--primary-500, #3b82f6); font-weight: 600; font-size: 0.85em;">Read more &rarr;</span>
+                </a>
+            </div>
+
+            <h2 class="section-title">About the Author</h2>
+            <p><strong>Hussain Nazary</strong> is the developer of Jynuu and of <a href="https://github.com/GGUFloader/gguf-loader" target="_blank">GGUF Loader</a>, an open-source tool for running GGUF models locally. This architecture deep dive is part of Local AI Zone's coverage of local inference, agents and deployment. Jynuu 0.1.0 is MIT licensed; the author is the project's maintainer.</p>
+            <p><strong>Contact:</strong> <a href="https://github.com/hussainnazary2" target="_blank">GitHub</a> | <a href="../services.html">Consulting Services</a></p>
+            <p style="margin-top: 30px;"><em>Last Updated: December 21, 2026 | Version 1.0</em></p>
+        </div>
+<!-- Need help with this post? -->
+    <section class="post-help" aria-labelledby="post-help-title">
+        <div class="post-help-inner">
+            <h2 class="post-help-title" id="post-help-title">Need help with this?</h2>
+            <p class="post-help-text">Tell me what you&rsquo;re working on and I&rsquo;ll help you work
+            through it: where you got stuck, what you&rsquo;re trying to build, which model to
+            pick. Your message arrives with this article attached, so I&rsquo;ll know exactly what
+            you&rsquo;re reading.</p>
+            <button type="button" class="post-help-btn" data-contact-open data-contact-subject="Help with: Jynuu architecture deep dive">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+                <span>Ask me about this post</span>
+            </button>
+        </div>
+    </section>
+
+</article>
+
+    <script src="../js/theme-switcher.js"></script>
+<script src="/js/goatcounter.js" defer></script>
+    <!-- Contact Form Tab Button -->
+    <button id="contact-tab-button" 
+            class="contact-tab-button" 
+            aria-label="Open contact form"
+            aria-expanded="false"
+            aria-controls="contact-form-panel"
+            type="button">
+        <svg class="contact-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+            <polyline points="22,6 12,13 2,6" />
+        </svg>
+        <span class="contact-text">Contact</span>
+    </button>
+
+    <!-- Contact Form Panel -->
+    <div id="contact-form-panel" 
+         class="contact-form-panel" 
+         role="dialog" 
+         aria-labelledby="contact-form-title"
+         aria-modal="true"
+         aria-hidden="true">
+        <div class="contact-form-header">
+            <h2 id="contact-form-title">Contact Us</h2>
+            <button class="contact-form-close" 
+                    aria-label="Close contact form"
+                    type="button">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+            </button>
+        </div>
+
+        <form id="contact-form" class="contact-form" novalidate aria-label="Contact form">
+            <div class="form-group">
+                <label for="contact-name" class="form-label">
+                    Name <span class="required-indicator" aria-label="required">*</span>
+                </label>
+                <input type="text" 
+                       id="contact-name" 
+                       name="name"
+                       class="form-input"
+                       placeholder="Your name"
+                       required
+                       aria-required="true"
+                       aria-describedby="contact-name-error">
+                <div id="contact-name-error" 
+                     class="form-error" 
+                     role="alert"
+                     aria-live="polite"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="contact-email" class="form-label">
+                    Email <span class="required-indicator" aria-label="required">*</span>
+                </label>
+                <input type="email" 
+                       id="contact-email" 
+                       name="email"
+                       class="form-input"
+                       placeholder="your.email@example.com"
+                       required
+                       aria-required="true"
+                       aria-describedby="contact-email-error">
+                <div id="contact-email-error" 
+                     class="form-error" 
+                     role="alert"
+                     aria-live="polite"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="contact-subject" class="form-label">
+                    Subject <span class="required-indicator" aria-label="required">*</span>
+                </label>
+                <input type="text" 
+                       id="contact-subject" 
+                       name="subject"
+                       class="form-input"
+                       placeholder="What is this about?"
+                       required
+                       aria-required="true"
+                       aria-describedby="contact-subject-error">
+                <div id="contact-subject-error" 
+                     class="form-error" 
+                     role="alert"
+                     aria-live="polite"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="contact-message" class="form-label">
+                    Message <span class="required-indicator" aria-label="required">*</span>
+                </label>
+                <textarea id="contact-message" 
+                          name="message"
+                          class="form-input form-textarea"
+                          rows="6"
+                          placeholder="Your message..."
+                          required
+                          aria-required="true"
+                          aria-describedby="contact-message-error"></textarea>
+                <div id="contact-message-error" 
+                     class="form-error" 
+                     role="alert"
+                     aria-live="polite"></div>
+            </div>
+
+            <button type="submit" class="form-submit" aria-label="Send message">
+                <span class="btn-text">Send Message</span>
+                <svg class="btn-spinner" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="display: none;">
+                    <circle cx="12" cy="12" r="10" opacity="0.25" />
+                    <path d="M12 2a10 10 0 0 1 10 10" opacity="0.75" />
+                </svg>
+            </button>
+        </form>
+
+        <div class="contact-form-status" role="status" aria-live="polite" aria-atomic="true"></div>
+    </div>
+
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+<script src="../js/components/contact-form.js"></script>
+    <script>
+        // Initialize contact form
+        document.addEventListener('DOMContentLoaded', () => {
+            new ContactForm();
+        });
+    </script>
+
+    <!-- Floating Instagram Button - Always Visible -->
+    <a href="https://www.instagram.com/nazary.ai" class="floating-instagram-btn" rel="noopener" target="_blank" aria-label="Connect with me on Instagram" title="Connect with me on Instagram" style="position: fixed; bottom: 24px; right: 24px; display: flex; align-items: center; gap: 12px; padding: 14px 24px; background: linear-gradient(135deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); color: white; text-decoration: none; border-radius: 50px; font-size: 0.9rem; font-weight: 600; box-shadow: 0 8px 24px rgba(225, 48, 108, 0.4); z-index: 1000; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); border: 2px solid rgba(255, 255, 255, 0.2);">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+        </svg>
+        <span style="color: white; font-weight: 600; white-space: nowrap;">Connect with me on Instagram</span>
+    </a>
+</body>
+</html>
