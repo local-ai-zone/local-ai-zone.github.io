@@ -213,6 +213,10 @@
 
             <h2>The short version</h2>
 
+            <div style="background:#f0fdf4; border-left:4px solid #16a34a; padding:16px 20px; border-radius:8px; margin:20px 0;">
+                <p style="margin:0;"><strong>Want to run it first?</strong> The practical side — installers, <code>launch.bat</code> / <code>launch.sh</code> flags, loading Qwen4 35B A3B, a tour of the window, approvals, real documents, measured speed and troubleshooting — is in the companion guide: <a href="jynuu-getting-started.html">Jynuu Getting Started: Run a Local AI Agent on Qwen4 35B A3B</a>.</p>
+            </div>
+
             <ul>
                 <li><strong>Three processes at most.</strong> A thin Tauri 2 window starts an axum server and points a webview at it; a stock <code>llama-server</code> child is the only engine, supervised over HTTP and SSE.</li>
                 <li><strong>Seven crates, one language.</strong> Protocol, core, llm, store, agent, office and api. The Leptos UI is its own workspace; the Tauri shell is a frame. There is no second runtime to install or keep in sync.</li>

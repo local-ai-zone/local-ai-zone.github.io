@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jynuu Getting Started: Run a Local AI Agent on Qwen4 35B A3B - Local AI Zone</title>
+    <link rel="stylesheet" href="../css/premium-styles.css">
+    <link rel="stylesheet" href="../css/custom.css">
+    <link rel="stylesheet" href="../css/blog-article.css">
+    <link rel="stylesheet" href="../css/theme.css">
+    <link rel="stylesheet" href="../css/theme-overrides.css">
+    <link rel="stylesheet" href="../css/contact-form.css">
+    <link rel="icon" href="../logo.svg" type="image/svg+xml">
+
+    <!-- Meta tags for SEO -->
+    <meta name="description" content="Hands-on guide to Jynuu 0.1.0: install on Windows or Linux, launch from source, load Qwen4 35B A3B, write and debug code, run tests, approve commands, and build .docx, .xlsx and .pptx files locally.">
+    <meta name="keywords" content="Jynuu getting started, Jynuu tutorial, Jynuu install, Jynuu Qwen4 35B A3B, local AI agent, desktop AI agent, llama-server, launch.bat, launch.sh, local .docx .xlsx .pptx, offline AI agent, Rust agent, GGUF agent">
+    <meta name="author" content="Local AI Zone">
+    <meta name="creator" content="Local AI Zone">
+    <meta name="publisher" content="Local AI Zone">
+    <meta name="rating" content="general">
+    <meta name="revisit-after" content="7 days">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+    <meta name="googlebot" content="index, follow">
+    <meta name="bingbot" content="index, follow">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:title" content="Jynuu Getting Started: Run a Local AI Agent on Qwen4 35B A3B">
+    <meta property="og:description" content="Install Jynuu 0.1.0, load Qwen4 35B A3B, and write code or build real documents offline. A step-by-step guide to the window, coding modes, approval gates, presets, measured speed and the known snags.">
+    <meta property="og:image" content="https://local-ai-zone.github.io/blog/jynuu-app-screenshot.jpg">
+    <meta property="og:image:width" content="1919">
+    <meta property="og:image:height" content="1020">
+    <meta property="og:image:alt" content="The Jynuu desktop app running Qwen4 35B A3B, writing invoice.html and running a verification command">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://local-ai-zone.github.io/blog/jynuu-getting-started.html">
+    <meta property="og:site_name" content="Local AI Zone">
+    <meta property="og:locale" content="en_US">
+    <meta property="article:author" content="Hussain Nazary">
+    <meta property="article:published_time" content="2026-12-21T00:00:00Z">
+    <meta property="article:modified_time" content="2026-12-21T00:00:00Z">
+    <meta property="article:section" content="Hands-On Guide">
+    <meta property="article:tag" content="Jynuu">
+    <meta property="article:tag" content="local AI agent">
+    <meta property="article:tag" content="Qwen4 35B A3B">
+    <meta property="article:tag" content="tutorial">
+    <meta property="article:tag" content="llama.cpp">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://local-ai-zone.github.io/blog/jynuu-getting-started.html">
+    <meta name="twitter:title" content="Jynuu Getting Started: Run a Local AI Agent on Qwen4 35B A3B">
+    <meta name="twitter:description" content="Install, launch, load the model and ship real code or documents: a practical walkthrough of Jynuu 0.1.0 with coding modes, approvals, presets, speed numbers and troubleshooting.">
+    <meta name="twitter:creator" content="@localaizone">
+    <meta name="twitter:site" content="@localaizone">
+    <meta name="twitter:image" content="https://local-ai-zone.github.io/blog/jynuu-app-screenshot.jpg">
+    <meta name="twitter:image:alt" content="The Jynuu desktop app running Qwen4 35B A3B">
+
+    <!-- Additional AEO/GEO Meta Tags -->
+    <meta name="application-name" content="Local AI Zone">
+    <meta name="msapplication-TileColor" content="#2563eb">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="article-publisher" content="https://local-ai-zone.github.io">
+    <meta name="article-content-ttl" content="P1Y">
+
+    <!-- Canonical URL -->
+    <link rel="canonical" href="https://local-ai-zone.github.io/blog/jynuu-getting-started.html">
+
+    <!-- Alternate language versions -->
+    <link rel="alternate" hreflang="en" href="https://local-ai-zone.github.io/blog/jynuu-getting-started.html">
+    <link rel="alternate" hreflang="x-default" href="https://local-ai-zone.github.io/blog/jynuu-getting-started.html">
+
+    <!-- Structured Data - TechArticle Schema -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "Jynuu Getting Started: Run a Local AI Agent on Qwen4 35B A3B",
+        "alternativeHeadline": "A hands-on guide to Jynuu 0.1.0: install, launch, load the model, approve commands, and build real documents offline",
+        "description": "A step-by-step getting-started guide to Jynuu 0.1.0 written by its developer: installers for Windows and Linux, the launch.bat and launch.sh flags, loading Qwen4 35B A3B, the window tour, coding modes and tools, the approval gates, presets and thinking levels, Office document generation, measured speed on the reference machine, the six known limits, environment variables and troubleshooting.",
+        "image": "https://local-ai-zone.github.io/blog/jynuu-app-screenshot.jpg",
+        "author": {
+            "@type": "Person",
+            "name": "Hussain Nazary",
+            "url": "https://github.com/hussainnazary2"
+        },
+        "publisher": {
+            "@type": "Organization",
+            "name": "Local AI Zone",
+            "url": "https://local-ai-zone.github.io",
+            "logo": {
+                "@type": "ImageObject",
+                "url": "https://local-ai-zone.github.io/logo.svg"
+            }
+        },
+        "datePublished": "2026-12-21T00:00:00Z",
+        "dateModified": "2026-12-21T00:00:00Z",
+        "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://local-ai-zone.github.io/blog/jynuu-getting-started.html"
+        },
+        "keywords": "Jynuu getting started, Jynuu install, Jynuu tutorial, Qwen4 35B A3B, local AI agent, local coding agent, llama-server, launch.bat, launch.sh, docx xlsx pptx, offline AI agent",
+        "articleSection": "Hands-On Guide",
+        "wordCount": 7000,
+        "inLanguage": "en-US",
+        "isAccessibleForFree": true,
+        "speakable": {
+            "@type": "SpeakableSpecification",
+            "cssSelector": ["h1"]
+        }
+    }
+    </script>
+
+    <!-- Structured Data - FAQPage Schema -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {"@type": "Question", "name": "Can Jynuu write, refactor and debug code?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Jynuu reads, edits, patches, outlines and runs code inside the workspace: edit requires an exact single match, code_outline lists functions and types with line numbers, run_tests detects Cargo, pytest/unittest, npm or go and runs the project's own tests without an approval card, git runs read-only commands directly and asks for mutating ones, and the code, refactor, debug, full_stack, quick_fix and code_review presets tune the step budget and prompt for coding work. A folder holding source code or a manifest resolves to the code preset automatically."}},
+            {"@type": "Question", "name": "Is Jynuu free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Jynuu 0.1.0 is MIT licensed and the full source is on GitHub at GGUFloader/jynuu. The model is separate: Qwen4 35B A3B in Unsloth's UD-Q4_K_M build is about 32.77 GiB and is not bundled with the installer."}},
+            {"@type": "Question", "name": "Can I run Jynuu without a GPU?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. CPU-only is a first-class mode: launch.bat cpu on Windows or ./launch.sh cpu on Linux fetches a CPU-only llama-server into bin-cpu and starts the app with JYNUU_CPU_ONLY=1. The Windows CPU installer bundles the complete CPU runtime. On the reference machine (i5-13400) CPU-only decode was about 15 tokens per second at 32k context."}},
+            {"@type": "Question", "name": "Does Jynuu need Python or Ollama?", "acceptedAnswer": {"@type": "Answer", "text": "No. There is no Python anywhere in the build or the app, and no Ollama. The backend, agent, document writers and UI are Rust, the UI runs in a Tauri window, and the model runs in a stock llama-server child process. On Windows the CPU or CUDA runtime ships inside the installer; on Linux llama-server is fetched into bin/ on first run."}},
+            {"@type": "Question", "name": "Can I use a different model with Jynuu?", "acceptedAnswer": {"@type": "Answer", "text": "Not through settings. The shipped catalogue has one entry, Qwen4 35B A3B UD-Q4_K_M over two shards. JYNUU_ALLOW_ANY_MODEL skips the pinned-model gate but is a development escape hatch and is not supported for normal use."}},
+            {"@type": "Question", "name": "Where does Jynuu store my files and conversations?", "acceptedAnswer": {"@type": "Answer", "text": "Your work stays in the workspace folder you pick, with .jynuu/ for runtime scratch, _backups/ for previous file contents and .jynuu-tools.json for tool activation. Sessions, runs, durable tasks and the workspace-memory index live in the OS data directory under /jynuu. The model weights live in models/ or a folder you choose."}},
+            {"@type": "Question", "name": "What happens when a command needs approval?", "acceptedAnswer": {"@type": "Answer", "text": "The run waits on an approval card until you answer; nothing runs while it waits. Reads and edits run without asking, while shell commands, mutating git calls and delete_file ask. A short allowlist of plain test and build commands such as cargo test, cargo check, pytest and npm test runs without a card. Full access is a per-message grant that runs commands in the folder without cards, is shown in red while on, and resets when you change folders."}},
+            {"@type": "Question", "name": "Why is the model download so large compared with the installer?", "acceptedAnswer": {"@type": "Answer", "text": "The Windows CPU installer is 27.5 MiB because it carries the app and the CPU llama-server runtime, not the weights. Qwen4 35B A3B UD-Q4_K_M is 32.77 GiB over two shards, about 1,219 times the installer. The app downloads it from the model menu on first launch, resuming from a .part file, or finds it in models/."}}
+        ]
+    }
+    </script>
+
+    <!-- BreadcrumbList Schema -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://local-ai-zone.github.io/"},
+            {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://local-ai-zone.github.io/blog.html"},
+            {"@type": "ListItem", "position": 3, "name": "Jynuu Getting Started: Run a Local AI Agent on Qwen4 35B A3B", "item": "https://local-ai-zone.github.io/blog/jynuu-getting-started.html"}
+        ]
+    }
+    </script>
+    <link rel="stylesheet" href="../css/blog-post.css">
+</head>
+<body class="blog-article-page has-site-header">
+
+    <header class="premium-header blog-header">
+        <div class="container">
+            <div class="header-content">
+                <div class="header-left">
+                    <div class="header-brand">
+                        <div class="header-logo-section">
+                            <div class="header-logo" onclick="window.location.href='../index.html'">
+                                <img src="../logo.svg" alt="Local AI Zone Logo" class="logo-image" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                                <div class="logo-fallback" style="display: none;">
+                                    <svg class="logo-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="brand-text">
+                                <div class="brand-title">GGUF Discovery</div>
+                                <p class="brand-subtitle">Blog &amp; Guides</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <nav class="blog-nav" aria-label="Main navigation">
+                        <a href="../index.html">Home</a>
+                        <a href="../about.html">About</a>
+                        <a href="../services.html">Need Help?</a>
+                        <a href="../blog.html" class="active">Blog</a>
+                    </nav>
+                    <button id="theme-toggle-button" class="theme-switcher-btn" aria-label="Toggle dark mode">
+                        <span class="theme-icon sun-icon" aria-hidden="true">☀️</span>
+                        <span class="theme-icon moon-icon" aria-hidden="true">🌙</span>
+                        <span class="theme-label light-label">Light</span>
+                        <span class="theme-label dark-label">Dark</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <article>
+        <header class="article-header">
+            <div class="container">
+                <a href="../blog.html" class="back-to-blog">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.41z"/>
+                    </svg>
+                    Back to All Articles
+                </a>
+                <h1 class="article-title">Jynuu Getting Started: Run a Local AI Agent on Qwen4 35B A3B</h1>
+                <div class="article-meta">
+                    <span class="article-date">December 21, 2026</span>
+                    <span class="article-author">By Hussain Nazary</span>
+                    <span class="article-category">Hands-On Guide</span>
+                    <span class="article-read-time">📖 22 min read</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="article-content">
+            <p><strong>HANDS-ON GUIDE</strong></p>
+
+            <p><em>Jynuu 0.1.0 is a local-first desktop agent built around exactly one model: Qwen4 35B A3B. It works inside one folder you choose, reads and edits code and documents there, runs commands and tests behind approval, and writes real .pptx, .docx and .xlsx files. Nothing leaves the machine. This guide is the practical half of the story: install it, load the model, learn the window, and get a real deliverable out the other side. The architecture (processes, crates, the agent loop, the measured limits) is in the companion piece, <a href="jynuu-architecture-deep-dive.html">Jynuu Architecture: Seven Rust Crates, One 27.5 MB App</a>.</em></p>
+
+            <div style="background:#eef2ff; border-left:4px solid #4f46e5; padding:16px 20px; border-radius:8px; margin:20px 0;">
+                <p style="margin:0;"><strong>Disclosure.</strong> I built Jynuu and I write here. Every command, path, flag and number below comes from the 0.1.0 source tree, its <code>docs/</code> folder, <code>BENCHMARKS.md</code> and the published release notes. Where the app does not do something yet, this guide says so instead of working around it.</p>
+            </div>
+
+            <div style="background:#f0fdf4; border-left:4px solid #16a34a; padding:16px 20px; border-radius:8px; margin:20px 0;">
+                <p style="margin:0 0 8px 0;"><strong>Quick answer.</strong> Install Jynuu 0.1.0 with the Windows setup (27.5 MiB CPU or 414.6 MiB CUDA) or run <code>launch.bat</code> / <code>./launch.sh</code> from a checkout. Let the window download Qwen4 35B A3B (~33 GB), pick a workspace folder, and type your task. Reads and edits run; shell commands ask for approval unless you switch on <strong>Full access</strong> for that message. A 6-slide deck, a .docx report or a .xlsx workbook is written locally by the app's own Rust writers. It is just as much a coding agent: it edits source, runs the project's own tests (Cargo, pytest, npm, go), uses git, and ships dedicated <code>code</code>, <code>refactor</code>, <code>debug</code> and <code>full_stack</code> modes.</p>
+                <p style="margin:0;"><strong>Time:</strong> about 10 minutes plus the model download. <strong>You need:</strong> Windows 10/11 x64 or Linux x64, ~33 GB free disk, and a GPU if you want the ~30 tok/s path instead of ~15 tok/s on CPU.</p>
+            </div>
+
+            <p><strong>By the end of this guide you will have:</strong></p>
+            <ul>
+                <li><strong>A running Jynuu window</strong> on Windows or Linux, from the installer or from source.</li>
+                <li><strong>Qwen4 35B A3B loaded</strong>, or the mock engine running if you want to see the UI before downloading 33 GB.</li>
+                <li><strong>A workspace folder picked</strong>, with the sandbox, backup and approval rules understood.</li>
+                <li><strong>Four real deliverables</strong>: an HTML file verified on disk, a bug fix that passes the project's own tests, a .docx, and a .pptx, each with every step shown beside the answer.</li>
+            </ul>
+
+            <p><strong>In this guide:</strong> <a href="#requirements">1. What you need</a> · <a href="#route-a">2. Install the app</a> · <a href="#route-b">3. Run from source</a> · <a href="#first-launch">4. Load the model</a> · <a href="#window">5. Tour the window</a> · <a href="#first-tasks">6. First tasks</a> · <a href="#approvals">7. Approvals &amp; sandbox</a> · <a href="#modes">8. Modes &amp; thinking</a> · <a href="#documents">9. Real documents</a> · <a href="#coding">10. Coding with Jynuu</a> · <a href="#performance">11. Speed &amp; limits</a> · <a href="#configuration">12. Configuration</a> · <a href="#troubleshooting">13. Troubleshooting</a> · <a href="#developers">14. For developers</a> · <a href="#faq">FAQ</a></p>
+
+            <h2 id="requirements">1. What you need before you start</h2>
+
+            <table style="width:100%; border-collapse:collapse; margin:20px 0;">
+                <thead>
+                    <tr>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Requirement</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">What you need</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><strong>Operating system</strong></td><td style="border:1px solid #ddd; padding:10px;">Windows 10/11 x64 or Linux x64</td><td style="border:1px solid #ddd; padding:10px;">Prebuilt installers for both. The <code>.sh</code> scripts also cover macOS via source, in browser mode.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><strong>Disk</strong></td><td style="border:1px solid #ddd; padding:10px;">About 33 GB free</td><td style="border:1px solid #ddd; padding:10px;">Qwen4 35B A3B <code>UD-Q4_K_M</code> is 32.77 GiB over two shards. It is not bundled in the installer.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><strong>GPU</strong></td><td style="border:1px solid #ddd; padding:10px;">Optional</td><td style="border:1px solid #ddd; padding:10px;">CUDA installer for NVIDIA; Vulkan on Linux when a Vulkan loader and ICD are present; CPU-only is a first-class mode.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><strong>RAM</strong></td><td style="border:1px solid #ddd; padding:10px;">32 GB class recommended</td><td style="border:1px solid #ddd; padding:10px;">Reference machine: 31.7 GiB RAM + RTX 4060 8 GB. The weights are memory-mapped, so smaller machines run but page from disk.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><strong>Rust 1.85+</strong></td><td style="border:1px solid #ddd; padding:10px;">Source route only</td><td style="border:1px solid #ddd; padding:10px;">Installer users need nothing. <code>launch.bat</code> / <code>launch.sh</code> add the wasm32 target and <code>trunk</code> for you.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><strong>Python</strong></td><td style="border:1px solid #ddd; padding:10px;">Not needed</td><td style="border:1px solid #ddd; padding:10px;">No interpreter, no pip package, no Python source in the build or the app. A test enforces it.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><strong>Internet</strong></td><td style="border:1px solid #ddd; padding:10px;">First run only</td><td style="border:1px solid #ddd; padding:10px;">To download the runtime (source route), the model, and the Linux packages. After that the app works offline.</td></tr>
+                </tbody>
+            </table>
+
+            <div style="background:#fff7ed; border-left:4px solid #ea580c; padding:16px 20px; border-radius:8px; margin:20px 0;">
+                <p style="margin:0 0 8px 0;"><strong>The 33 GB question.</strong> The Windows CPU installer is 27.5 MiB. The model is 32.77 GiB, roughly 1,219 times larger, and it is the one thing Jynuu deliberately does not ship inside the installer. The part you run once is small; the weights are downloaded separately from the model menu (resumable from a <code>.part</code> file) or placed in <code>models/</code> yourself.</p>
+                <p style="margin:0;">The CUDA installer is larger (414.6 MiB) because it bundles the complete CUDA 12 <code>llama-server</code> runtime: <code>ggml-cuda.dll</code>, cudart, cuBLAS and cuBLASLt.</p>
+            </div>
+
+            <h2 id="route-a">2. Route A — Install the prebuilt app</h2>
+
+            <p>Pick this route if you want the app, not the build. The installers are published on the <a href="https://github.com/GGUFloader/jynuu/releases" target="_blank" rel="noopener">GitHub releases page</a>.</p>
+
+            <h3>Windows 10/11 x64</h3>
+            <ol>
+                <li><strong>Download the right setup.</strong> <code>Jynuu-0.1.0-CPU-x64-setup.exe</code> for any machine, or <code>Jynuu-0.1.0-CUDA-x64-setup.exe</code> for an NVIDIA card. They install under different names and identifiers ("Jynuu CPU" and "Jynuu CUDA") so both can sit side by side.</li>
+                <li><strong>Verify the hash</strong> before running it (PowerShell):
+                    <pre style="background:#1e293b; color:#e2e8f0; padding:16px; border-radius:8px; overflow-x:auto;"><code>certutil -hashfile Jynuu-0.1.0-CPU-x64-setup.exe SHA256</code></pre>
+                </li>
+                <li><strong>Run the setup</strong> and launch <strong>Jynuu CPU</strong> (or <strong>Jynuu CUDA</strong>) from the Start menu. The CPU build carries its complete CPU runtime in <code>bin-cpu\</code>; the CUDA build carries its runtime in <code>bin-cuda\</code>. No separate llama.cpp install, no CUDA toolkit, no Visual Studio build tools.</li>
+                <li><strong>On first launch</strong>, let the window download Qwen4 35B A3B (about 33 GB), or drop the two GGUF shards into <code>models\</code> beside the executable and pick that folder from the model menu.</li>
+                <li><strong>Pick a workspace folder</strong> and start a conversation.</li>
+            </ol>
+
+            <h3>Linux x64</h3>
+            <ol>
+                <li><strong>Download one package</strong>: the <code>.deb</code>, the <code>.rpm</code>, or the AppImage.</li>
+                <li><strong>Install it</strong> (or make the AppImage executable):
+                    <pre style="background:#1e293b; color:#e2e8f0; padding:16px; border-radius:8px; overflow-x:auto;"><code>sudo apt install ./Jynuu_0.1.0_amd64.deb
+# or
+sudo dnf install ./Jynuu-0.1.0-1.x86_64.rpm
+# or
+chmod +x Jynuu_0.1.0_amd64.AppImage &amp;&amp; ./Jynuu_0.1.0_amd64.AppImage</code></pre>
+                </li>
+                <li><strong>Verify the download</strong> with <code>sha256sum Jynuu_0.1.0_amd64.deb</code> and compare against the release notes.</li>
+                <li><strong>On first launch</strong>, the window fetches <code>llama-server</code> into <code>bin/</code> and downloads the model, or finds both you placed yourself.</li>
+                <li><strong>Pick a workspace folder</strong> and start a conversation.</li>
+            </ol>
+
+            <h3>What the 0.1.0 builds weigh</h3>
+
+            <table style="width:100%; border-collapse:collapse; margin:20px 0;">
+                <thead>
+                    <tr>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">File</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Size</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">SHA-256</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>Jynuu-0.1.0-CPU-x64-setup.exe</code></td><td style="border:1px solid #ddd; padding:10px;">27.5 MiB (28,872,346 bytes)</td><td style="border:1px solid #ddd; padding:10px;"><code style="word-break:break-all;">c43f36916d704d4f2ba5b217b99eeba686d4cd810f99296b07ff64ed95d6828a</code></td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>Jynuu-0.1.0-CUDA-x64-setup.exe</code></td><td style="border:1px solid #ddd; padding:10px;">414.6 MiB (434,779,820 bytes)</td><td style="border:1px solid #ddd; padding:10px;">In <code>SHA256SUMS.txt</code> beside the installer</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>Jynuu_0.1.0_amd64.deb</code></td><td style="border:1px solid #ddd; padding:10px;">13.9 MiB (14,555,112 bytes)</td><td style="border:1px solid #ddd; padding:10px;"><code style="word-break:break-all;">b3052960c0b73a1467c91a2106ea7e9045dfc2a33e492aa5f5682c4554c0a310</code></td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>Jynuu-0.1.0-1.x86_64.rpm</code></td><td style="border:1px solid #ddd; padding:10px;">13.9 MiB (14,559,677 bytes)</td><td style="border:1px solid #ddd; padding:10px;"><code style="word-break:break-all;">82772b9be73d16ba54f422129df6db2204da10208e7072546023c84ab27697de</code></td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>Jynuu_0.1.0_amd64.AppImage</code></td><td style="border:1px solid #ddd; padding:10px;">87.6 MiB (91,879,928 bytes)</td><td style="border:1px solid #ddd; padding:10px;"><code style="word-break:break-all;">4020022c436fa194cb84c31abbf6207eabe113bfec77b9c7b1a9ab58ecea570c</code></td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">Qwen4 35B A3B <code>UD-Q4_K_M</code> (two shards)</td><td style="border:1px solid #ddd; padding:10px;">32.77 GiB (35,184,587,040 bytes)</td><td style="border:1px solid #ddd; padding:10px;">Not bundled; downloaded by the app or <code>fetch-model</code></td></tr>
+                </tbody>
+            </table>
+
+            <h2 id="route-b">3. Route B — Run from source with one command</h2>
+
+            <p>Pick this route if you want to read or change the code, or you prefer not to install a package. You need <a href="https://rustup.rs" target="_blank" rel="noopener">Rust 1.85+</a> and a checkout of <a href="https://github.com/GGUFloader/jynuu" target="_blank" rel="noopener">GGUFloader/jynuu</a>.</p>
+
+            <pre style="background:#1e293b; color:#e2e8f0; padding:16px; border-radius:8px; overflow-x:auto;"><code>git clone https://github.com/GGUFloader/jynuu.git
+cd jynuu</code></pre>
+
+            <p>On Linux, the desktop window also needs Tauri's system libraries. Browser mode needs none of them:</p>
+
+            <pre style="background:#1e293b; color:#e2e8f0; padding:16px; border-radius:8px; overflow-x:auto;"><code>sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file \
+  libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev</code></pre>
+
+            <p>Then one command starts everything. On Windows it is <code>launch.bat</code>; on Linux it is <code>./launch.sh</code>:</p>
+
+            <pre style="background:#1e293b; color:#e2e8f0; padding:16px; border-radius:8px; overflow-x:auto;"><code>:: Windows
+launch.bat                :: the Jynuu desktop window
+launch.bat browser        :: the UI in the default browser instead
+launch.bat mock           :: canned answers, no model or runtime needed
+launch.bat cpu            :: CPU and RAM only (fetches a CPU-only llama-server into .\bin-cpu)
+launch.bat port 8742      :: browser port (the desktop window picks its own)
+launch.bat noopen         :: with browser, start without opening a page</code></pre>
+
+            <pre style="background:#1e293b; color:#e2e8f0; padding:16px; border-radius:8px; overflow-x:auto;"><code># Linux
+./launch.sh               # the Jynuu desktop window
+./launch.sh browser       # the UI in the default browser instead
+./launch.sh mock          # canned answers, no model or runtime needed
+./launch.sh cpu           # CPU and RAM only (fetches a CPU-only llama-server into ./bin-cpu)
+./launch.sh port 8742     # browser port (the desktop window picks its own)
+./launch.sh noopen        # with browser, start without opening a page</code></pre>
+
+            <p>Modes combine freely: <code>launch.bat cpu browser</code> or <code>./launch.sh cpu browser</code> starts the browser UI on CPU and RAM only.</p>
+
+            <h3>What the first run actually does</h3>
+            <ol>
+                <li>Checks that <code>cargo</code> and <code>rustup</code> exist; adds the <code>wasm32-unknown-unknown</code> target if it is missing.</li>
+                <li>Installs <code>trunk</code> if it is missing (a few minutes, once).</li>
+                <li>Fetches a stock <code>llama-server</code> into <code>bin\</code> (or <code>bin-cpu\</code> in <code>cpu</code> mode) when none is found.</li>
+                <li>Builds the Leptos UI and the server, then opens the desktop window or the browser.</li>
+            </ol>
+            <p>The model is not the launcher's job: the app starts without one, and the model menu downloads it or points at an existing folder. If you want the weights fetched up front, resumably, use the scripts below.</p>
+
+            <h3>The long way (same steps, explicit)</h3>
+
+            <pre style="background:#1e293b; color:#e2e8f0; padding:16px; border-radius:8px; overflow-x:auto;"><code># Windows (PowerShell)
+.\scripts\fetch-llama-server.ps1        # stock runtime into .\bin (pass -Cpu for CPU-only)
+.\scripts\fetch-model.ps1               # resumable model download into .\models
+.\scripts\dev.ps1                       # build the UI, serve from the backend on :8731
+.\scripts\dev.ps1 -Desktop              # desktop window (no Tauri CLI needed)
+.\scripts\dev.ps1 -Mock                 # canned answers, real UI and tools
+.\scripts\cpu-only.ps1                  # CPU and RAM only</code></pre>
+
+            <pre style="background:#1e293b; color:#e2e8f0; padding:16px; border-radius:8px; overflow-x:auto;"><code># Linux / macOS (sh)
+./scripts/fetch-llama-server.sh         # --cpu, --cuda, --asset NAME, --dest DIR
+./scripts/fetch-model.sh                # --force re-downloads a present shard
+./scripts/dev.sh                        # build the UI, serve from the backend on :8731
+./scripts/dev.sh --desktop              # desktop window (no Tauri CLI needed)
+./scripts/dev.sh --mock                 # canned answers, real UI and tools
+./scripts/cpu-only.sh                   # CPU and RAM only
+./scripts/setup.sh                      # everything in one go: tools, wasm-opt, runtime, model</code></pre>
+
+            <p>In browser mode, open <code>http://127.0.0.1:8731</code>. The desktop window picks a free port itself and stops its server when the window closes. To check a running server from another terminal:</p>
+
+            <pre style="background:#1e293b; color:#e2e8f0; padding:16px; border-radius:8px; overflow-x:auto;"><code>curl http://127.0.0.1:8731/api/health     # {"ok":true,...}
+curl http://127.0.0.1:8731/api/version    # app name and version</code></pre>
+
+            <div style="background:#eef2ff; border-left:4px solid #4f46e5; padding:16px 20px; border-radius:8px; margin:20px 0;">
+                <p style="margin:0;"><strong>macOS.</strong> The <code>.sh</code> scripts exist for macOS and <code>fetch-llama-server.sh</code> picks the macOS arm64 build, but <code>launch.sh</code> itself targets Linux. On a Mac, use the scripts above and browser mode (<code>./scripts/dev.sh</code>).</p>
+            </div>
+
+            <h2 id="first-launch">4. First launch — loading Qwen4 35B A3B</h2>
+
+            <p>Jynuu runs exactly one model, and the whole app is tuned to it. The catalogue entry is <strong>Qwen4 35B A3B</strong> in Unsloth's <code>UD-Q4_K_M</code> build, delivered as two GGUF shards:</p>
+
+            <table style="width:100%; border-collapse:collapse; margin:20px 0;">
+                <thead>
+                    <tr>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Property</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Value</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">Files</td><td style="border:1px solid #ddd; padding:10px;"><code>Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf</code> + <code>-00002-</code></td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">Size on disk</td><td style="border:1px solid #ddd; padding:10px;">32.77 GiB (35,184,587,040 bytes)</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">Native context</td><td style="border:1px solid #ddd; padding:10px;">1,048,576 tokens (1M)</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">App default context</td><td style="border:1px solid #ddd; padding:10px;">32,768 tokens (<code>JYNUU_CONTEXT</code>, hard ceiling 262,144)</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">Engine</td><td style="border:1px solid #ddd; padding:10px;">Stock <code>llama-server</code> child process, spoken to over HTTP and SSE</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">Default thinking level</td><td style="border:1px solid #ddd; padding:10px;"><code>xhigh</code> (2,048-token thinking budget), overridable per message</td></tr>
+                </tbody>
+            </table>
+
+            <h3>Three ways to give it the weights</h3>
+            <ul>
+                <li><strong>Download from the window.</strong> Open the model chip in the top bar, start the download, and leave it running. It writes a <code>.part</code> file and resumes from the current offset if interrupted; Cancel keeps the <code>.part</code>, Resume continues it. You can also pick a different download destination or models folder there.</li>
+                <li><strong>Point at a folder.</strong> Put the two shards in <code>models/</code> (or <code>models\</code> beside the installed executable) and pick that folder in the model menu; the choice is remembered in <code>models_dir.txt</code>.</li>
+                <li><strong>Set a path explicitly.</strong> <code>JYNUU_MODEL=D:\models\Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf</code> before starting the app, or <code>JYNUU_MODELS_DIR</code> to relocate the folder.</li>
+            </ul>
+
+            <p>The app starts and stays usable while the model loads: you can browse the workspace, open Settings, read the tools list. Once loaded, the chip in the top bar shows the model name and its state, and the composer's stop button turns into the send button.</p>
+
+            <div style="background:#f0fdf4; border-left:4px solid #16a34a; padding:16px 20px; border-radius:8px; margin:20px 0;">
+                <p style="margin:0;"><strong>No model yet? Try the mock engine.</strong> <code>launch.bat mock</code> (Windows), <code>./launch.sh mock</code> (Linux) or <code>./scripts/dev.ps1 -Mock</code> starts the real UI and the real tools with canned answers and no GGUF. It is the fastest way to learn the window and the approval flow before committing to a 33 GB download. The same switch is <code>JYNUU_MOCK_MODEL=1</code>.</p>
+            </div>
+
+            <h2 id="window">5. A tour of the window</h2>
+
+            <p>Here is the app mid-turn, doing real work: the model has drafted <code>invoice.html</code> and is now running a command to verify the file on disk.</p>
+
+            <figure style="margin: 24px 0; text-align: center;">
+                <img src="jynuu-app-screenshot.jpg" alt="The Jynuu window on Qwen4 35B A3B: left navy rail with New conversation and Settings, top bar with the model chip and agent_workspace chip, a transcript showing Drafting, Write file invoice.html, Thinking, Run command and Context 7,292 / 32,768, and the composer with Auto, Extra high, Tools 46 and Full access" style="max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border-color, #e5e7eb);">
+                <figcaption style="font-size:0.9em; color:var(--text-secondary, #6b7280); margin-top:10px;">A real turn in Jynuu 0.1.0: drafting <code>invoice.html</code>, running a verification command, and watching the context meter at 7,292 / 32,768 tokens.</figcaption>
+            </figure>
+
+            <table style="width:100%; border-collapse:collapse; margin:20px 0;">
+                <thead>
+                    <tr>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Area</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">What you see</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">What it does</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><strong>Left navy rail</strong></td><td style="border:1px solid #ddd; padding:10px;">New conversation, Search conversations, session list grouped by day, Send feedback, Settings</td><td style="border:1px solid #ddd; padding:10px;">Sessions are stored locally in SQLite. Settings holds General, Tools and About, including the per-workspace tool switches.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><strong>Top bar</strong></td><td style="border:1px solid #ddd; padding:10px;">Model chip (<code>Qwen4 35B A3B</code>), workspace chip (<code>agent_workspace</code>), Panel toggle</td><td style="border:1px solid #ddd; padding:10px;">The model chip loads, unloads or downloads the model and shows status. The workspace chip switches the sandbox folder. Panel opens the side panel: Files, Live, tasks and the document pane.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><strong>Transcript</strong></td><td style="border:1px solid #ddd; padding:10px;">Drafting, Thinking and Writing rows with token budgets (<code>246 / 2,048 tokens</code>) and elapsed seconds; Write file, Run command rows with checkmarks; the action JSON under "Writing the action"</td><td style="border:1px solid #ddd; padding:10px;">Every step the turn took is streamed beside the answer. A model call cannot spend more than its thinking budget, and a file being drafted shows live token progress and the newest lines instead of a frozen spinner.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><strong>Context strip</strong></td><td style="border:1px solid #ddd; padding:10px;"><code>Context 7,292 / 32,768</code></td><td style="border:1px solid #ddd; padding:10px;">Opens the context drawer: usage by layer, session memory entries, and compact / pin / unpin / forget controls.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><strong>Composer</strong></td><td style="border:1px solid #ddd; padding:10px;">Textarea, send / stop button, <code>Auto</code>, <code>Extra high</code>, <code>Tools 46</code>, <code>Full access</code></td><td style="border:1px solid #ddd; padding:10px;"><code>Auto</code> is the preset (mode) picker; <code>Extra high</code> is the thinking level; <code>Tools 46</code> opens the active tools; <code>Full access</code> is the per-message approval override and turns red while on. The red square stops the current turn.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><strong>Side panel</strong></td><td style="border:1px solid #ddd; padding:10px;">Files / Live tabs, tasks, document pane</td><td style="border:1px solid #ddd; padding:10px;">Browse the workspace, preview generated documents, and watch durable tasks and background commands.</td></tr>
+                </tbody>
+            </table>
+
+            <h2 id="first-tasks">6. Pick a workspace and run your first tasks</h2>
+
+            <p>The workspace is the sandbox root: the one folder Jynuu may read and write. From a checkout it defaults to <code>./agent_workspace</code>; from the installed app, pick any folder you like and it becomes the current workspace, with recent folders remembered. <code>JYNUU_WORKSPACE</code> pins a folder explicitly and is not overridden by the remembered one.</p>
+
+            <p>Three kinds of files appear in a workspace that has been used:</p>
+            <ul>
+                <li><code>.jynuu/</code> — runtime scratch, including <code>.jynuu/shell-output/</code> for background command output.</li>
+                <li><code>_backups/</code> — the previous content of a file before a write or delete, which <code>restore_file</code>, <code>list_backups</code> and rollback restore from.</li>
+                <li><code>.jynuu-tools.json</code> — which of the 39 switchable tools are active in this folder.</li>
+            </ul>
+
+            <h3>Task 1 — read-only, to see the loop work</h3>
+            <pre style="background:#1e293b; color:#e2e8f0; padding:16px; border-radius:8px; overflow-x:auto;"><code>Read this folder and tell me what the project does, which files matter,
+and what I should open first. Don't change anything.</code></pre>
+            <p>This resolves to the <code>research</code> preset, which allows only reading tools and blocks write, edit, patch, append_line, shell, git, wait, cancel and move_file. Every read is paged at 2,000 lines / 50 KiB with line numbers, and a repeated read of a page still in view is answered with "already in view" instead of paying for the tokens again.</p>
+
+            <h3>Task 2 — a real file with a check (the turn in the screenshot)</h3>
+            <pre style="background:#1e293b; color:#e2e8f0; padding:16px; border-radius:8px; overflow-x:auto;"><code>Write a single-file invoice for ACME Ltd → Northwind with three line
+items and 19% VAT, due in 14 days. Save it as invoice.html in this
+workspace. Then verify the generated file on disk: print its size and
+line count, and confirm it has no external http/https, &lt;link&gt; or
+&lt;script src&gt; references, so the invoice is fully self-contained.</code></pre>
+            <p>What you should see, in order: a <strong>Writing file invoice.html</strong> row with live token progress, a <strong>Run command</strong> row that checks the file, and then the answer. Behind the rows, each step carries an acceptance probe derived from the tool and its parameters, so "done" means the file is on disk and matches what the call promised, not that the model said so. If a declared deliverable is missing at the end, the run fails instead of claiming success.</p>
+
+            <h3>Task 3 — a document, not a web page</h3>
+            <pre style="background:#1e293b; color:#e2e8f0; padding:16px; border-radius:8px; overflow-x:auto;"><code>Turn the notes in brief.md into a 6-slide presentation for a
+non-technical board: one idea per slide, a closing slide with the
+three decisions I need to make. Save it as board-update.pptx.</code></pre>
+            <p>This picks the <code>presentation</code> preset (deck tools, shell blocked). The file is built by the <code>jynuu-office</code> crate, validated the way a viewer would open it, and reopened as its own format before the step counts as done.</p>
+
+            <h3>Prompt tips that make a measurable difference</h3>
+            <ul>
+                <li><strong>Name the file and the format.</strong> "Save it as <code>report.docx</code>" beats "write me a report"; the deliverable check has something concrete to verify.</li>
+                <li><strong>State the acceptance check.</strong> "Verify it has no external references", "open it back and count the slides", "run the tests" — each maps onto a probe the environment can actually run.</li>
+                <li><strong>One deliverable per request.</strong> A deck plus a workbook plus a PDF in one turn spends the step budget on coordination instead of the work.</li>
+                <li><strong>Put the source material in the workspace.</strong> The agent reads files, not your clipboard. Drop the notes, CSV or spec into the folder first.</li>
+                <li><strong>Pick the mode when you know it.</strong> <code>Auto</code> guesses from the message, the conversation, then the folder; pinning a preset is one click away and removes the guess.</li>
+            </ul>
+
+            <h2 id="approvals">7. Approvals, sandbox and Full access</h2>
+
+            <p>Jynuu is an agent with file and shell access, so the interesting question is what stops it. The rules are short enough to keep in your head:</p>
+
+            <table style="width:100%; border-collapse:collapse; margin:20px 0;">
+                <thead>
+                    <tr>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Action</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">What happens</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><strong>Reading</strong> (<code>read</code>, <code>grep</code>, <code>glob</code>, <code>list_directory</code>, <code>find_file</code>, <code>find_in_document</code>, <code>open_document</code>)</td><td style="border:1px solid #ddd; padding:10px;">Runs immediately. These seven are always on in every workspace.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><strong>Writing and editing</strong> (<code>write</code>, <code>edit</code>, <code>patch</code>, <code>append_line</code>, the Office writers, <code>move_file</code>)</td><td style="border:1px solid #ddd; padding:10px;">Runs without a card in every shipped preset, and the previous content is kept under <code>_backups/</code> first. When a preset does route a write through the gate, the approval card carries the diff the call would apply.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><strong>Shell and mutating git</strong></td><td style="border:1px solid #ddd; padding:10px;">Asks first. Exception: <code>run_tests</code> and a plain test/build command on a short allowlist (<code>cargo test</code>, <code>cargo check</code>, <code>cargo build</code>, <code>cargo clippy</code>, <code>pytest</code>, <code>npm test</code>, <code>npm run build</code>, <code>go test</code>, <code>tsc --noEmit</code>, and a few siblings) runs without a card. A pipe, redirect, separator or variable expansion takes it off the allowlist.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><strong>Deleting</strong> (<code>delete_file</code>)</td><td style="border:1px solid #ddd; padding:10px;">Always asks, because a deletion has no diff. The file is backed up before it goes.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><strong>Full access</strong></td><td style="border:1px solid #ddd; padding:10px;">A per-message grant: commands and deletions in this folder run without cards. It is shown in red while on, resets when you change folders, and is never a standing permission.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><strong>Leaving the workspace</strong></td><td style="border:1px solid #ddd; padding:10px;">Every path is resolved against the workspace root; an escape is rejected before a byte is read or written. A document you name in that turn is a temporary second root for the two document readers, and the grant is never persisted.</td></tr>
+                </tbody>
+            </table>
+
+            <p>Two more details worth knowing. A <code>shell</code> call marked <code>background: true</code>, or a foreground call that hits its 120-second timeout while still running (600 seconds maximum), is not killed: it becomes a background command whose output streams to <code>.jynuu/shell-output/</code>, and a later <code>wait</code> call (up to 270 seconds) returns the result. And when a later write breaks a check that passed earlier, rollback restores the affected paths from backups after three regressions in a row.</p>
+
+            <p>You do not have to take the table's word for which tools ask: <code>GET /api/tools</code> returns every tool with <code>requires_approval</code>, <code>default_active</code> and <code>available</code>.</p>
+
+            <h2 id="modes">8. Modes, thinking and the 46 tools</h2>
+
+            <p>A preset is a tool policy, not a label. <code>Auto</code> resolves one in a fixed order: the message's words, conversation memory, the files in the workspace, then <code>general</code>. All shipped presets auto-approve writes; none auto-approves commands.</p>
+
+            <table style="width:100%; border-collapse:collapse; margin:20px 0;">
+                <thead>
+                    <tr>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Preset</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Step budget</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">What it allows / blocks</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Reach for it when</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>general</code></td><td style="border:1px solid #ddd; padding:10px;">12</td><td style="border:1px solid #ddd; padding:10px;">All tools; narrows nothing</td><td style="border:1px solid #ddd; padding:10px;">Default when nothing more specific fits</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>research</code></td><td style="border:1px solid #ddd; padding:10px;">12</td><td style="border:1px solid #ddd; padding:10px;">Reading set only; blocks write/edit/patch/append_line/shell/git/wait/cancel/move_file</td><td style="border:1px solid #ddd; padding:10px;">Reading a folder, comparing files, answering questions about a codebase</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>code_review</code></td><td style="border:1px solid #ddd; padding:10px;">10</td><td style="border:1px solid #ddd; padding:10px;">Reading set only, same blocks as research</td><td style="border:1px solid #ddd; padding:10px;">Structured code analysis with actionable feedback, without touching the code</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>presentation</code></td><td style="border:1px solid #ddd; padding:10px;">12</td><td style="border:1px solid #ddd; padding:10px;">Deck tool set; blocks shell tools</td><td style="border:1px solid #ddd; padding:10px;">Building or revising a .pptx</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>document</code></td><td style="border:1px solid #ddd; padding:10px;">12</td><td style="border:1px solid #ddd; padding:10px;">Document tool set; blocks shell tools and deck tools</td><td style="border:1px solid #ddd; padding:10px;">Reports, letters, specs as .docx</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>spreadsheet</code></td><td style="border:1px solid #ddd; padding:10px;">12</td><td style="border:1px solid #ddd; padding:10px;">Workbook tool set; blocks shell tools and deck tools</td><td style="border:1px solid #ddd; padding:10px;">Building or editing .xlsx workbooks</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>code</code></td><td style="border:1px solid #ddd; padding:10px;">16</td><td style="border:1px solid #ddd; padding:10px;">All tools; office tools stay available</td><td style="border:1px solid #ddd; padding:10px;">Reads, edits, builds and tests source code</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>refactor</code> · <code>debug</code></td><td style="border:1px solid #ddd; padding:10px;">15 · 12</td><td style="border:1px solid #ddd; padding:10px;">All tools</td><td style="border:1px solid #ddd; padding:10px;">Safe refactoring with automatic verification; error-focused debugging with diagnostics</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>full_stack</code> · <code>quick_fix</code></td><td style="border:1px solid #ddd; padding:10px;">20 · 4</td><td style="border:1px solid #ddd; padding:10px;">All tools</td><td style="border:1px solid #ddd; padding:10px;">Maximum flexibility for a larger build; fast, minimal changes for a one-line fix</td></tr>
+                </tbody>
+            </table>
+
+            <p>One rule bends for code: a folder holding source code resolves to <code>code</code>, never to an office preset guessed from its files, because every office preset blocks the shell and "make a deck from this repo" is one turn of a session that also compiles. Naming an office mode explicitly in a code workspace lifts the shell block and nothing else.</p>
+
+            <h3>Thinking level</h3>
+
+            <table style="width:100%; border-collapse:collapse; margin:20px 0;">
+                <thead>
+                    <tr>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Level</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Thinking budget</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Use it for</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>off</code></td><td style="border:1px solid #ddd; padding:10px;">0 tokens</td><td style="border:1px solid #ddd; padding:10px;">Mechanical edits, quick lookups, fastest replies</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>low</code></td><td style="border:1px solid #ddd; padding:10px;">256 tokens</td><td style="border:1px solid #ddd; padding:10px;">Small, well-specified changes</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>medium</code></td><td style="border:1px solid #ddd; padding:10px;">768 tokens</td><td style="border:1px solid #ddd; padding:10px;">Multi-step tasks with one clear deliverable</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>xhigh</code> (default)</td><td style="border:1px solid #ddd; padding:10px;">2,048 tokens</td><td style="border:1px solid #ddd; padding:10px;">Planning, documents, anything where a wrong turn costs more than thinking</td></tr>
+                </tbody>
+            </table>
+
+            <p>The level is chosen per message in the composer and applies to every call the turn makes: plan, repairs, step notes and answer. The engine is started with the same ceiling, and a call that exhausts its budget is told to commit and answer rather than allowed to think forever.</p>
+
+            <h3>The tools, in one place</h3>
+            <p>There are 46 tools in 0.1.0. Seven read-only tools are forced on everywhere. The other 39 are on by default in a fresh workspace and switchable per folder. They are gated four ways: the per-workspace activation file, the preset's policy (which can narrow, never widen), the UI's active-tools list, and approvals. The full list is in <code>Settings → Tools</code>, or from <code>GET /api/tools</code>:</p>
+            <ul>
+                <li><strong>Files and search:</strong> <code>read</code>, <code>write</code>, <code>edit</code>, <code>patch</code>, <code>append_line</code>, <code>move_file</code>, <code>delete_file</code>, <code>glob</code>, <code>grep</code>, <code>list_directory</code>, <code>find_file</code>, <code>code_outline</code>, <code>restore_file</code>, <code>list_backups</code>, <code>save_a_copy</code>, <code>reveal_file</code>.</li>
+                <li><strong>Documents and folders:</strong> <code>find_in_document</code>, <code>open_document</code>, <code>folder_read</code>, <code>folder_replace</code>, <code>merge_folder</code>, <code>daily_report</code>, <code>file_inventory</code>.</li>
+                <li><strong>Shell and code:</strong> <code>shell</code>, <code>run_tests</code>, <code>git</code>, <code>wait</code>, <code>cancel</code>, <code>cd</code>.</li>
+                <li><strong>Office:</strong> <code>create_presentation</code>, <code>revise_presentation</code>, <code>create_document</code>, <code>read_document</code>, <code>revise_document</code>, <code>create_spreadsheet</code>, <code>read_workbook</code>, <code>edit_workbook</code>, <code>export_pdf</code>, <code>save_style_guide</code>.</li>
+                <li><strong>Web and planning:</strong> <code>webfetch</code>, <code>websearch</code>, <code>skill</code>, <code>question</code>, <code>subagent</code>, <code>classify</code>, <code>todowrite</code>.</li>
+            </ul>
+
+            <h2 id="documents">9. Building real documents</h2>
+
+            <p>Documents are a first-class output in Jynuu, and the part that surprises people is that no third-party document library is involved. The <code>jynuu-office</code> crate writes OOXML and PDF in Rust, validates each package the way a viewer would open it, and reopens the result as its own format before the step counts as done. A package that would trigger a repair prompt is deleted and reported, not handed to you.</p>
+
+            <table style="width:100%; border-collapse:collapse; margin:20px 0;">
+                <thead>
+                    <tr>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Tool</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Produces</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>create_document</code>, <code>revise_document</code>, <code>read_document</code></td><td style="border:1px solid #ddd; padding:10px;">.docx</td><td style="border:1px solid #ddd; padding:10px;">Headings, paragraphs, lists, tables. Verification checks each heading in the spec is in the file.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>create_presentation</code>, <code>revise_presentation</code></td><td style="border:1px solid #ddd; padding:10px;">.pptx</td><td style="border:1px solid #ddd; padding:10px;">Decks with per-slide structure. Reopened as a deck to verify slide count and content.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>create_spreadsheet</code>, <code>read_workbook</code>, <code>edit_workbook</code></td><td style="border:1px solid #ddd; padding:10px;">.xlsx</td><td style="border:1px solid #ddd; padding:10px;">Sheets, headers and rows. Verification checks each sheet name and column header.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>export_pdf</code></td><td style="border:1px solid #ddd; padding:10px;">PDF</td><td style="border:1px solid #ddd; padding:10px;">Deliberately narrow: turns a .docx or .xlsx into a PDF. Not a general HTML-to-PDF printer.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>save_style_guide</code></td><td style="border:1px solid #ddd; padding:10px;">House style</td><td style="border:1px solid #ddd; padding:10px;">Saves fonts, colours and layout rules for later documents in the workspace.</td></tr>
+                </tbody>
+            </table>
+
+            <p>Three prompts that work well:</p>
+            <pre style="background:#1e293b; color:#e2e8f0; padding:16px; border-radius:8px; overflow-x:auto;"><code>Write a 2-page project brief as brief.docx from the notes in notes.md.
+Use three sections: Context, Plan, Risks. Add a small table for the
+milestones and their dates.</code></pre>
+            <pre style="background:#1e293b; color:#e2e8f0; padding:16px; border-radius:8px; overflow-x:auto;"><code>Build budget.xlsx from expenses.csv: one sheet named "Budget" with
+columns Category, Planned, Actual, Variance. Fill Variance with a
+formula, then reopen the workbook and confirm the sheet name and all
+four headers.</code></pre>
+            <pre style="background:#1e293b; color:#e2e8f0; padding:16px; border-radius:8px; overflow-x:auto;"><code>Export report.docx to report.pdf and tell me the page count.</code></pre>
+
+            <p>If you want an outside opinion on the result, the repository ships a LibreOffice render check that converts every Office file in a folder and fails on an empty one:</p>
+            <pre style="background:#1e293b; color:#e2e8f0; padding:16px; border-radius:8px; overflow-x:auto;"><code># Windows (needs soffice on PATH or in Program Files)
+.\scripts\render-check.ps1 -Path .\agent_workspace
+
+# Linux / macOS
+./scripts/render-check.sh agent_workspace</code></pre>
+            <p>Without LibreOffice it prints a skip and exits 0. Package validation proves a file is self-consistent; the render check is what proves a viewer draws it.</p>
+
+            <h2 id="coding">10. Coding with Jynuu</h2>
+
+            <p>Jynuu is a coding agent as much as a document agent. Documents get the headlines because writing <code>.pptx</code> and <code>.xlsx</code> from scratch is unusual for a local model; the tool surface and the presets are built for source code in exactly the same way. Point it at a repository and it reads the tree, outlines files, edits code, runs the project's own tests, uses git, and reports what actually changed on disk.</p>
+
+            <h3>What it brings to a code folder</h3>
+
+            <table style="width:100%; border-collapse:collapse; margin:20px 0;">
+                <thead>
+                    <tr>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Tool</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">What it does for code</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>read</code>, <code>grep</code>, <code>glob</code>, <code>list_directory</code>, <code>code_outline</code></td><td style="border:1px solid #ddd; padding:10px;">Paged reads (2,000 lines / 50 KiB) with a read ledger so a file already in view is not paid for twice. <code>code_outline</code> lists the functions, types and modules a source file defines with their line numbers, without reading its body.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>edit</code>, <code>patch</code>, <code>write</code>, <code>append_line</code></td><td style="border:1px solid #ddd; padding:10px;"><code>edit</code> requires <code>oldString</code> to match exactly once unless <code>replaceAll</code> is true, so a blind replace cannot land in the wrong place. <code>patch</code> applies a <code>patchText</code> of add, update and delete operations. Previous content is kept under <code>_backups/</code>.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>run_tests</code></td><td style="border:1px solid #ddd; padding:10px;">Detects the runner from the project's own manifest — Cargo, unittest/pytest, npm or go — runs the project's tests, and returns the exit code, pass/fail counts and the failure lines. Runs without an approval card.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>git</code></td><td style="border:1px solid #ddd; padding:10px;">Read-only commands run directly: <code>status</code>, <code>diff</code>, <code>log</code>, <code>show</code>, <code>blame</code>, <code>rev-parse</code>, <code>ls-files</code>, <code>describe</code>, <code>shortlog</code>, <code>grep</code>, and a plain <code>branch</code>. Mutating calls ask first.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>shell</code></td><td style="border:1px solid #ddd; padding:10px;">Anything else: builds, linters, scripts. Asks first, except a plain test/build command on the allowlist (<code>cargo test</code>, <code>cargo check</code>, <code>cargo build</code>, <code>cargo clippy</code>, <code>pytest</code>, <code>npm test</code>, <code>npm run build</code>, <code>go test</code>, <code>tsc --noEmit</code> and a few siblings). Long commands move to the background instead of being killed.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>subagent</code>, <code>todowrite</code>, <code>cd</code></td><td style="border:1px solid #ddd; padding:10px;">Delegate a self-contained task to a child session, keep a todo list for multi-step work, or change the working folder for later steps while staying inside the workspace.</td></tr>
+                </tbody>
+            </table>
+
+            <h3>Code modes</h3>
+
+            <p>A folder holding source code — or even just a manifest such as <code>Cargo.toml</code>, <code>package.json</code>, <code>go.mod</code> or <code>pyproject.toml</code> — resolves to the <code>code</code> preset automatically, never to an office preset guessed from its files. When you already know what kind of work it is, pin the preset in the composer's mode menu:</p>
+
+            <table style="width:100%; border-collapse:collapse; margin:20px 0;">
+                <thead>
+                    <tr>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Preset</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Steps</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">What it is for</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>code</code></td><td style="border:1px solid #ddd; padding:10px;">16</td><td style="border:1px solid #ddd; padding:10px;">Reads, edits, builds and tests source code. Office tools stay available.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>refactor</code></td><td style="border:1px solid #ddd; padding:10px;">15</td><td style="border:1px solid #ddd; padding:10px;">Safe code refactoring with automatic verification.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>debug</code></td><td style="border:1px solid #ddd; padding:10px;">12</td><td style="border:1px solid #ddd; padding:10px;">Error-focused debugging with diagnostics.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>quick_fix</code></td><td style="border:1px solid #ddd; padding:10px;">4</td><td style="border:1px solid #ddd; padding:10px;">Fast, minimal changes. Few steps, no fluff.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>full_stack</code></td><td style="border:1px solid #ddd; padding:10px;">20</td><td style="border:1px solid #ddd; padding:10px;">All tools enabled. Maximum flexibility.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>code_review</code></td><td style="border:1px solid #ddd; padding:10px;">10</td><td style="border:1px solid #ddd; padding:10px;">Structured code analysis with actionable feedback. Read-only: blocks every write and shell tool.</td></tr>
+                </tbody>
+            </table>
+
+            <h3>What "done" means for a code change</h3>
+
+            <p>The same machinery that checks a document checks code. Each step's acceptance probe is derived from the tool and its parameters and read from the workspace, never from the model's summary. The verification ladder runs from execution to content, functional and task level; when a later write breaks a check that passed earlier, rollback restores the affected paths from <code>_backups/</code> after three regressions in a row. The final report is computed from the plan's own steps.</p>
+
+            <p>That is why <code>run_tests</code> is worth reaching for early. It runs without an approval card, returns the exit code, pass/fail counts and the failure lines, and gives the loop something outside the model to agree with. A step that says "tests pass" is only done when the environment agrees.</p>
+
+            <h3>Three coding prompts that work well</h3>
+
+            <pre style="background:#1e293b; color:#e2e8f0; padding:16px; border-radius:8px; overflow-x:auto;"><code>Run the test suite. Find the failing test in src/parser.rs, fix the bug
+without changing the test, then run the suite again until it passes.
+Show me the diff when you are done.</code></pre>
+            <pre style="background:#1e293b; color:#e2e8f0; padding:16px; border-radius:8px; overflow-x:auto;"><code>Refactor src/config.rs: split load() into three functions that each do
+one thing. Keep the public API and every existing test unchanged, and
+run cargo test after each step.</code></pre>
+            <pre style="background:#1e293b; color:#e2e8f0; padding:16px; border-radius:8px; overflow-x:auto;"><code>Add a --json flag to the CLI in src/main.rs. When it is passed, print
+the summary as one JSON object instead of the table. Add one test that
+covers the flag, update the README usage line, and run cargo test.</code></pre>
+
+            <p>Two practical notes. Sub-folder commands are understood: <code>cd ui &amp;&amp; cargo test</code> is normalised to run inside <code>ui/</code>. And mutating git calls (<code>commit</code>, <code>checkout</code>, <code>reset</code>) and anything outside the plain-command allowlist ask for approval, while reads and test runs do not.</p>
+
+            <h2 id="performance">11. Speed on real hardware, and the limits you will meet</h2>
+
+            <p>Every number in this section was measured by the project on one machine, not estimated. The machine matters, so here it is:</p>
+
+            <table style="width:100%; border-collapse:collapse; margin:20px 0;">
+                <thead>
+                    <tr>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Component</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Reference machine</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">GPU</td><td style="border:1px solid #ddd; padding:10px;">RTX 4060, 8,188 MiB VRAM</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">RAM</td><td style="border:1px solid #ddd; padding:10px;">31.7 GiB, 2 × 16 GB DDR5-5600 (~89 GB/s peak)</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">CPU</td><td style="border:1px solid #ddd; padding:10px;">i5-13400, 10 physical cores (6P + 4E), 16 threads</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">Engine</td><td style="border:1px solid #ddd; padding:10px;">llama.cpp b12977 (win-cuda-12.4-x64), stock</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">Model</td><td style="border:1px solid #ddd; padding:10px;">Qwen4 35B A3B <code>UD-Q4_K_M</code>, 32.77 GiB over two shards, 1M native context</td></tr>
+                </tbody>
+            </table>
+
+            <p>Note the RAM line: the weights are 32.77 GiB and the machine has 31.7 GiB, so the model does not fit in RAM on either path. It runs memory-mapped, and the numbers below are the warm-run decode rates the engine reported.</p>
+
+            <table style="width:100%; border-collapse:collapse; margin:20px 0;">
+                <thead>
+                    <tr>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">What you want</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Best measured setting</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Decode rate</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">Fastest; agent history fits</td><td style="border:1px solid #ddd; padding:10px;">GPU, 32k context, f16 KV</td><td style="border:1px solid #ddd; padding:10px;">~30 tok/s (30.7 measured)</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">Long document, still fast</td><td style="border:1px solid #ddd; padding:10px;">GPU, 100k context, q8_0 KV</td><td style="border:1px solid #ddd; padding:10px;">~30 tok/s (30.2)</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">Very long document</td><td style="border:1px solid #ddd; padding:10px;">GPU, 200k context, q4_0 KV</td><td style="border:1px solid #ddd; padding:10px;">~29 tok/s (29.3)</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">500k context</td><td style="border:1px solid #ddd; padding:10px;">CPU only, q4_0 KV</td><td style="border:1px solid #ddd; padding:10px;">~16 tok/s (16.1)</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">Maximum context (1M)</td><td style="border:1px solid #ddd; padding:10px;">CPU only, q4_0 KV</td><td style="border:1px solid #ddd; padding:10px;">~15 tok/s (15.0)</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">No usable GPU</td><td style="border:1px solid #ddd; padding:10px;">CPU only, 32k context, q8_0 KV</td><td style="border:1px solid #ddd; padding:10px;">~15 tok/s (15.1)</td></tr>
+                </tbody>
+            </table>
+
+            <p>Two findings from those runs are worth internalising. <strong>On the CPU, context is nearly free</strong>: decode went from 15.4 tok/s at 4k to 14.8 tok/s at 1M, a 4% difference across a 256× change in context. <strong>On the 8 GB card, context is expensive</strong>: every MiB of KV cache is a MiB the expert cache loses, and offloading KV to RAM makes the engine stream it over PCIe every token. Past roughly 300k context, CPU-only is 3 to 10 times faster than the GPU on this card.</p>
+
+            <div style="background:#fff7ed; border-left:4px solid #ea580c; padding:16px 20px; border-radius:8px; margin:20px 0;">
+                <p style="margin:0 0 8px 0;"><strong>Be honest about what the app exposes today.</strong> The long-context rows above are measured engine runs, not settings you can pick in v0.1.0. The app requests 32,768 context with f16 KV and the GPU when one is present, clamps every request at 262,144, and never sends <code>-ctk</code>/<code>-ctv</code>, so KV quantization is not selectable from the window. Through the app, 32k is the default and the fastest practical window; the <code>cpu</code> launch mode is how you get the CPU-only path.</p>
+                <p style="margin:0;">For a 35B MoE on an 8 GB card, the practical advice is simple: keep the default 32k, start a new conversation per task, and let the context meter tell you when to compact.</p>
+            </div>
+
+            <h3>The six known gaps in 0.1.0, and what each means for you</h3>
+
+            <table style="width:100%; border-collapse:collapse; margin:20px 0;">
+                <thead>
+                    <tr>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Gap</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">What it means in practice</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">No request above 256k</td><td style="border:1px solid #ddd; padding:10px;"><code>MAX_CONTEXT = 262_144</code> clamps every request though the model reports 1M. 500k and 1M silently become 256k. Stay within 32k–256k and split very large jobs.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">Never sends <code>-ctk</code>/<code>-ctv</code></td><td style="border:1px solid #ddd; padding:10px;">KV quantization is not selectable, so the q8_0 and q4_0 wins are unreachable through the app. The default f16 KV at 32k is 640 MiB, which fits the default plan.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">KV constant 2.4× too high</td><td style="border:1px solid #ddd; padding:10px;"><code>KV_BYTES_PER_TOKEN = 49_152</code> is a dense-model figure; this model costs 20,480. The planner narrows context more conservatively than the machine needs, so it will refuse some contexts that would actually fit.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">No RAM fallback</td><td style="border:1px solid #ddd; padding:10px;">The planner checks the dense part against VRAM but not the chosen KV, so a 200k request can over-commit an 8 GB card and the engine never finishes loading. Keep the default 32k on small cards.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">Always prefers the GPU</td><td style="border:1px solid #ddd; padding:10px;">Above ~300k the CPU-only plan is 3–10× faster, but the planner picks a GPU plan whenever one exists. Use <code>launch.bat cpu</code> / <code>./launch.sh cpu</code> when you want the CPU path.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">CPU-only disables drafting</td><td style="border:1px solid #ddd; padding:10px;"><code>ExecutionPlan::cpu_only</code> sets <code>draft_mtp: false</code>, measured to cost 13% at 4k and 6% at 100k. Nothing to configure; expect the lower number.</td></tr>
+                </tbody>
+            </table>
+
+            <p>The full tables, method and probe results are in <code>BENCHMARKS.md</code> in the repository; the architecture deep dive walks through each gap in context.</p>
+
+            <h2 id="configuration">12. Configuration and where your data lives</h2>
+
+            <p>Most people never need these. When you do, they are environment variables read at startup:</p>
+
+            <table style="width:100%; border-collapse:collapse; margin:20px 0;">
+                <thead>
+                    <tr>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Variable</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Default</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">What it changes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>JYNUU_PORT</code></td><td style="border:1px solid #ddd; padding:10px;"><code>8731</code></td><td style="border:1px solid #ddd; padding:10px;">HTTP and WebSocket port</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>JYNUU_HOST</code></td><td style="border:1px solid #ddd; padding:10px;"><code>127.0.0.1</code></td><td style="border:1px solid #ddd; padding:10px;">Bind address. Keep it on loopback unless you know why not.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>JYNUU_WORKSPACE</code></td><td style="border:1px solid #ddd; padding:10px;"><code>./agent_workspace</code></td><td style="border:1px solid #ddd; padding:10px;">Sandbox root; an explicit value is not overridden by the remembered folder</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>JYNUU_MODELS_DIR</code></td><td style="border:1px solid #ddd; padding:10px;"><code>./models</code>, else the data dir</td><td style="border:1px solid #ddd; padding:10px;">Where the GGUF shards live</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>JYNUU_MODEL</code></td><td style="border:1px solid #ddd; padding:10px;">discovered</td><td style="border:1px solid #ddd; padding:10px;">An explicit GGUF path</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>JYNUU_DATA_DIR</code></td><td style="border:1px solid #ddd; padding:10px;">OS data dir + <code>/jynuu</code></td><td style="border:1px solid #ddd; padding:10px;">Sessions, runs, tasks, workspace memory</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>JYNUU_CONTEXT</code></td><td style="border:1px solid #ddd; padding:10px;"><code>32768</code></td><td style="border:1px solid #ddd; padding:10px;">Context window; clamped to 262,144</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>JYNUU_GPU_LAYERS</code></td><td style="border:1px solid #ddd; padding:10px;"><code>99</code></td><td style="border:1px solid #ddd; padding:10px;">Layers offloaded to the GPU</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>JYNUU_CPU_ONLY</code></td><td style="border:1px solid #ddd; padding:10px;">off</td><td style="border:1px solid #ddd; padding:10px;">CPU and RAM only; no layer, KV cache or host op reaches a device</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>JYNUU_THREADS</code></td><td style="border:1px solid #ddd; padding:10px;">engine decides</td><td style="border:1px solid #ddd; padding:10px;">Engine thread count, capped at 8</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>JYNUU_REASONING_EFFORT</code></td><td style="border:1px solid #ddd; padding:10px;"><code>xhigh</code></td><td style="border:1px solid #ddd; padding:10px;">Default thinking level: <code>off</code>, <code>low</code>, <code>medium</code>, <code>xhigh</code>; the composer overrides it per message</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>JYNUU_MOCK_MODEL</code></td><td style="border:1px solid #ddd; padding:10px;">off</td><td style="border:1px solid #ddd; padding:10px;">Canned engine, no model needed</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>JYNUU_MAX_CALLS_PER_TURN</code> · <code>JYNUU_TURN_WALL_CLOCK_SECS</code></td><td style="border:1px solid #ddd; padding:10px;">unlimited</td><td style="border:1px solid #ddd; padding:10px;">Optional ceilings for a turn. Hitting one ends the turn <code>Stopped</code>, resumable without redoing finished work.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>JYNUU_ALLOW_ANY_MODEL</code></td><td style="border:1px solid #ddd; padding:10px;">off</td><td style="border:1px solid #ddd; padding:10px;">Skips the pinned-model gate. Development only; not supported.</td></tr>
+                </tbody>
+            </table>
+
+            <p><strong>Where things are stored.</strong> Your work stays in the workspace folder (your files, <code>.jynuu/</code>, <code>_backups/</code>, <code>.jynuu-tools.json</code>). The app keeps sessions, run state, durable tasks and the workspace-memory index in <code>JYNUU_DATA_DIR</code> (the OS data directory under <code>/jynuu</code>). The workspace-memory index is derived data: the workspace is never modified by it, and a corrupt index is moved aside and rebuilt. The model weights live in <code>models/</code> or the folder you chose.</p>
+
+            <p><strong>Endpoints worth knowing</strong> (handy for scripts and health checks): <code>GET /api/health</code>, <code>/api/version</code>, <code>/api/model/status</code>, <code>/api/tools</code>, <code>/api/presets</code>, <code>/api/workspace</code>, <code>/api/system/resources</code>, and <code>POST /api/shutdown</code> to unload the engine and stop the server gracefully.</p>
+
+            <p><strong>An isolated instance for experiments</strong> (own port, own data dir, mock engine, no model):</p>
+            <pre style="background:#1e293b; color:#e2e8f0; padding:16px; border-radius:8px; overflow-x:auto;"><code>JYNUU_MOCK_MODEL=1 JYNUU_PORT=8751 JYNUU_DATA_DIR=/tmp/jynuu-check cargo run -p jynuu-api</code></pre>
+
+            <h2 id="troubleshooting">13. Troubleshooting the known snags</h2>
+
+            <p>These are the failures the repository's <code>docs/DEVELOPMENT.md</code> records, with the fix that is known to work:</p>
+
+            <table style="width:100%; border-collapse:collapse; margin:20px 0;">
+                <thead>
+                    <tr>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Symptom</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Fix</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>trunk build --release</code> times out downloading <code>wasm-opt</code></td><td style="border:1px solid #ddd; padding:10px;">Run <code>scripts/fetch-wasm-opt.ps1</code> (Windows) or <code>scripts/fetch-wasm-opt.sh</code> first; it seeds trunk's cache with a resumable download. <code>dev.ps1</code> / <code>dev.sh</code> do this on every build.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">Tauri build fails with "Access is denied" naming an asset hash</td><td style="border:1px solid #ddd; padding:10px;">trunk leaves <code>ui/dist/.trunk-lock</code> behind. Delete it and rebuild; <code>dev.ps1 -Desktop</code> and <code>dev.sh --desktop</code> remove it automatically.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">Linux desktop build fails in <code>webkit2gtk-sys</code> / <code>pkg-config</code></td><td style="border:1px solid #ddd; padding:10px;">Install Tauri's Linux prerequisites (the apt line in section 3). <code>launch.sh</code> and <code>dev.sh --desktop</code> print the distro command when they are missing. Or use <code>./launch.sh browser</code>, which needs none of them.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>llama-server</code> on Linux starts, then dies with a missing <code>.so</code></td><td style="border:1px solid #ddd; padding:10px;">Keep the whole folder <code>fetch-llama-server.sh</code> extracted (<code>llama-server</code> plus its <code>lib*.so*</code> and symlinks) together in <code>./bin</code>. Copying only the executable is not enough.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>cargo check --workspace --all-targets</code> fails in a <code>jynuu-desktop</code> test with "Access is denied"</td><td style="border:1px solid #ddd; padding:10px;">Delete <code>target/debug/build/jynuu-desktop*</code> and check again.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>trunk serve</code> on <code>:5174</code> shows the UI but nothing works</td><td style="border:1px solid #ddd; padding:10px;">The UI talks to the origin that served it, so <code>:5174</code> has no API behind it. Use the server's own port (<code>scripts/dev.ps1</code> / <code>dev.sh</code>); watch mode is for styles and markup.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">A release build refuses to package: "placeholder UI"</td><td style="border:1px solid #ddd; padding:10px;">The Tauri build script will not package while <code>ui/dist</code> holds the placeholder. Run <code>cd ui &amp;&amp; trunk build --release</code> first.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">Port 8731 is already in use</td><td style="border:1px solid #ddd; padding:10px;"><code>launch.bat port 8742</code> or <code>./launch.sh port 8742</code>, or set <code>JYNUU_PORT</code>. The desktop window picks a free port on its own.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;">Launcher says Jynuu is already running</td><td style="border:1px solid #ddd; padding:10px;">Close the existing window (desktop) or open the printed URL (browser). In browser mode it probes <code>/api/health</code> on the chosen port.</td></tr>
+                </tbody>
+            </table>
+
+            <h2 id="developers">14. If you want to work on it</h2>
+
+            <p>The repository is the whole app, tests included, and a clean checkout builds and tests with <code>cargo test --workspace</code>; only answering with a real model needs the runtime and the weights. The one command to run before calling a change done is <code>./init.sh</code>:</p>
+
+            <pre style="background:#1e293b; color:#e2e8f0; padding:16px; border-radius:8px; overflow-x:auto;"><code>./init.sh   # cargo test + cargo check + wasm check + release UI build + native UI tests
+            # skips optional UI steps with a named reason; JYNUU_REQUIRE_UI=1 makes a skip fail</code></pre>
+
+            <p>The individual checks, if you prefer to run them yourself:</p>
+            <pre style="background:#1e293b; color:#e2e8f0; padding:16px; border-radius:8px; overflow-x:auto;"><code>cargo test --workspace
+cargo check --workspace
+cd ui &amp;&amp; cargo check --target wasm32-unknown-unknown
+cd ui &amp;&amp; cargo test              # native: reducer and markdown rules, no browser needed
+cd ui &amp;&amp; trunk build --release</code></pre>
+
+            <p>Tests are headless: no model, no network, no UI. The benchmark and evaluation binaries live under <code>crates/jynuu-agent/src/bin/</code> and run with <code>cargo run -p jynuu-agent --bin &lt;name&gt; -- &lt;args&gt;</code>:</p>
+
+            <table style="width:100%; border-collapse:collapse; margin:20px 0;">
+                <thead>
+                    <tr>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">Binary</th>
+                        <th style="border:1px solid #ddd; padding:10px; text-align:left; background:#f8fafc;">What it measures</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>eval</code></td><td style="border:1px solid #ddd; padding:10px;">Full agent evaluation against a fresh fixture workspace: answer, plan steps and files on disk, with Office outputs required to pass the package validator. <code>--engine mock|real</code>, <code>--set ability|regression</code>, <code>--only &lt;id&gt;</code>.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>bench</code></td><td style="border:1px solid #ddd; padding:10px;">A turn benchmark: how many model calls a turn makes and how much each thinks.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>suite</code></td><td style="border:1px solid #ddd; padding:10px;">Real benchmark cases scored from outside the agent; results go to <code>bench-results/</code> and never overwrite an earlier run.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>task-bench</code> · <code>task-crash</code></td><td style="border:1px solid #ddd; padding:10px;">Sequential vs bounded-concurrent task execution, and what the task store recovers after a process aborts mid-job.</td></tr>
+                    <tr><td style="border:1px solid #ddd; padding:10px;"><code>plan_probe</code></td><td style="border:1px solid #ddd; padding:10px;">Reads this machine and a GGUF and prints what the resource planner decides.</td></tr>
+                </tbody>
+            </table>
+
+            <p>Where to read next in the repository: <code>docs/ARCHITECTURE.md</code> (crates, processes, HTTP API, configuration), <code>docs/AGENT.md</code> (the turn loop, tools, acceptance, context, tasks), <code>docs/PROTOCOL.md</code> (the WebSocket contract), <code>docs/UI.md</code> (the Leptos app) and <code>BENCHMARKS.md</code> (the measurements).</p>
+
+            <h2 id="faq">Frequently asked questions</h2>
+
+            <h3>Can Jynuu write, refactor and debug code?</h3>
+            <p>Yes. Jynuu reads, edits, patches, outlines and runs code inside the workspace: <code>edit</code> requires an exact single match, <code>code_outline</code> lists functions and types with line numbers, <code>run_tests</code> detects Cargo, pytest/unittest, npm or go and runs the project's own tests without an approval card, <code>git</code> runs read-only commands directly and asks for mutating ones, and the <code>code</code>, <code>refactor</code>, <code>debug</code>, <code>full_stack</code>, <code>quick_fix</code> and <code>code_review</code> presets tune the step budget and prompt for coding work. A folder holding source code or a manifest resolves to the <code>code</code> preset automatically.</p>
+
+            <h3>Is Jynuu free?</h3>
+            <p>Yes. Jynuu 0.1.0 is MIT licensed and the full source is on GitHub at <a href="https://github.com/GGUFloader/jynuu" target="_blank" rel="noopener">GGUFloader/jynuu</a>. The model is separate: Qwen4 35B A3B in Unsloth's UD-Q4_K_M build is about 32.77 GiB and is not bundled with the installer.</p>
+
+            <h3>Can I run Jynuu without a GPU?</h3>
+            <p>Yes. CPU-only is a first-class mode: <code>launch.bat cpu</code> on Windows or <code>./launch.sh cpu</code> on Linux fetches a CPU-only llama-server into <code>bin-cpu</code> and starts the app with <code>JYNUU_CPU_ONLY=1</code>. The Windows CPU installer bundles the complete CPU runtime. On the reference machine (i5-13400) CPU-only decode was about 15 tokens per second at 32k context.</p>
+
+            <h3>Does Jynuu need Python or Ollama?</h3>
+            <p>No. There is no Python anywhere in the build or the app, and no Ollama. The backend, agent, document writers and UI are Rust, the UI runs in a Tauri window, and the model runs in a stock <code>llama-server</code> child process. On Windows the CPU or CUDA runtime ships inside the installer; on Linux <code>llama-server</code> is fetched into <code>bin/</code> on first run.</p>
+
+            <h3>Can I use a different model with Jynuu?</h3>
+            <p>Not through settings. The shipped catalogue has one entry, Qwen4 35B A3B UD-Q4_K_M over two shards. <code>JYNUU_ALLOW_ANY_MODEL</code> skips the pinned-model gate but is a development escape hatch and is not supported for normal use.</p>
+
+            <h3>Where does Jynuu store my files and conversations?</h3>
+            <p>Your work stays in the workspace folder you pick, with <code>.jynuu/</code> for runtime scratch, <code>_backups/</code> for previous file contents and <code>.jynuu-tools.json</code> for tool activation. Sessions, runs, durable tasks and the workspace-memory index live in the OS data directory under <code>/jynuu</code>. The model weights live in <code>models/</code> or a folder you choose.</p>
+
+            <h3>What happens when a command needs approval?</h3>
+            <p>The run waits on an approval card until you answer; nothing runs while it waits. Reads and edits run without asking, while shell commands, mutating git calls and <code>delete_file</code> ask. A short allowlist of plain test and build commands such as <code>cargo test</code>, <code>cargo check</code>, <code>pytest</code> and <code>npm test</code> runs without a card. <strong>Full access</strong> is a per-message grant that runs commands in the folder without cards, is shown in red while on, and resets when you change folders.</p>
+
+            <h3>Why is the model download so large compared with the installer?</h3>
+            <p>The Windows CPU installer is 27.5 MiB because it carries the app and the CPU <code>llama-server</code> runtime, not the weights. Qwen4 35B A3B UD-Q4_K_M is 32.77 GiB over two shards, about 1,219 times the installer. The app downloads it from the model menu on first launch, resuming from a <code>.part</code> file, or finds it in <code>models/</code>.</p>
+
+            <p><em>Sources: Jynuu 0.1.0 source tree (<code>README.md</code>, <code>launch.bat</code>, <code>launch.sh</code>, <code>docs/DEVELOPMENT.md</code>, <code>docs/AGENT.md</code>, <code>docs/ARCHITECTURE.md</code>, <code>docs/UI.md</code>, <code>docs/releases/v0.1.0-cpu.md</code>, <code>BENCHMARKS.md</code>, <code>scripts/</code>, <code>crates/jynuu-core/src/presets.rs</code>, <code>crates/jynuu-agent/src/tools/</code>), and the release artifacts in <code>dist/</code>. All throughput figures were measured by the project on the reference machine described in <code>BENCHMARKS.md</code>. The screenshot is the Jynuu 0.1.0 window running Qwen4 35B A3B.</em></p>
+
+            <h2 class="section-title">Related Reading</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin: 24px 0;">
+                <a href="jynuu-architecture-deep-dive.html" style="display: block; padding: 24px; background: var(--card-background, #f8fafc); border: 1px solid var(--border-color, #e2e8f0); border-radius: 12px; text-decoration: none; color: inherit;">
+                    <h3 style="margin: 0 0 8px 0; color: var(--primary-600, #2563eb); font-size: 1.1em;">Jynuu Architecture: Seven Rust Crates, One 27.5 MB App</h3>
+                    <p style="margin: 0 0 8px 0; color: var(--text-secondary, #6b7280); font-size: 0.9em;">The companion deep dive: processes, crates, wire protocol, the agent loop, tool gates and the measured limits.</p>
+                    <span style="color: var(--primary-500, #3b82f6); font-weight: 600; font-size: 0.85em;">Read more &rarr;</span>
+                </a>
+                <a href="qwen-4-deep-dive.html" style="display: block; padding: 24px; background: var(--card-background, #f8fafc); border: 1px solid var(--border-color, #e2e8f0); border-radius: 12px; text-decoration: none; color: inherit;">
+                    <h3 style="margin: 0 0 8px 0; color: var(--primary-600, #2563eb); font-size: 1.1em;">Qwen 4: The Complete Deep Dive</h3>
+                    <p style="margin: 0 0 8px 0; color: var(--text-secondary, #6b7280); font-size: 0.9em;">The model family Jynuu's catalogue is built around, and where the 35B A3B build fits.</p>
+                    <span style="color: var(--primary-500, #3b82f6); font-weight: 600; font-size: 0.85em;">Read more &rarr;</span>
+                </a>
+                <a href="lfm3-harness-getting-started.html" style="display: block; padding: 24px; background: var(--card-background, #f8fafc); border: 1px solid var(--border-color, #e2e8f0); border-radius: 12px; text-decoration: none; color: inherit;">
+                    <h3 style="margin: 0 0 8px 0; color: var(--primary-600, #2563eb); font-size: 1.1em;">LFM3-Harness Setup Guide</h3>
+                    <p style="margin: 0 0 8px 0; color: var(--text-secondary, #6b7280); font-size: 0.9em;">Another local agent harness set up from scratch: a useful comparison for approval flows and model choice.</p>
+                    <span style="color: var(--primary-500, #3b82f6); font-weight: 600; font-size: 0.85em;">Read more &rarr;</span>
+                </a>
+            </div>
+
+            <h2 class="section-title">About the Author</h2>
+            <p><strong>Hussain Nazary</strong> is the developer of Jynuu and of <a href="https://github.com/GGUFloader/gguf-loader" target="_blank">GGUF Loader</a>, an open-source tool for running GGUF models locally. This getting-started guide is part of Local AI Zone's coverage of local inference, agents and deployment. Jynuu 0.1.0 is MIT licensed; the author is the project's maintainer.</p>
+            <p><strong>Contact:</strong> <a href="https://github.com/hussainnazary2" target="_blank">GitHub</a> | <a href="../services.html">Consulting Services</a></p>
+            <p style="margin-top: 30px;"><em>Last Updated: December 21, 2026 | Version 1.0</em></p>
+        </div>
+<!-- Need help with this post? -->
+    <section class="post-help" aria-labelledby="post-help-title">
+        <div class="post-help-inner">
+            <h2 class="post-help-title" id="post-help-title">Need help with this?</h2>
+            <p class="post-help-text">Tell me what you&rsquo;re working on and I&rsquo;ll help you work
+            through it: where you got stuck, what you&rsquo;re trying to build, which model to
+            pick. Your message arrives with this article attached, so I&rsquo;ll know exactly what
+            you&rsquo;re reading.</p>
+            <button type="button" class="post-help-btn" data-contact-open data-contact-subject="Help with: Jynuu getting started">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+                <span>Ask me about this post</span>
+            </button>
+        </div>
+    </section>
+
+</article>
+
+    <script src="../js/theme-switcher.js"></script>
+<script src="/js/goatcounter.js" defer></script>
+    <!-- Contact Form Tab Button -->
+    <button id="contact-tab-button" 
+            class="contact-tab-button" 
+            aria-label="Open contact form"
+            aria-expanded="false"
+            aria-controls="contact-form-panel"
+            type="button">
+        <svg class="contact-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+            <polyline points="22,6 12,13 2,6" />
+        </svg>
+        <span class="contact-text">Contact</span>
+    </button>
+
+    <!-- Contact Form Panel -->
+    <div id="contact-form-panel" 
+         class="contact-form-panel" 
+         role="dialog" 
+         aria-labelledby="contact-form-title"
+         aria-modal="true"
+         aria-hidden="true">
+        <div class="contact-form-header">
+            <h2 id="contact-form-title">Contact Us</h2>
+            <button class="contact-form-close" 
+                    aria-label="Close contact form"
+                    type="button">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+            </button>
+        </div>
+
+        <form id="contact-form" class="contact-form" novalidate aria-label="Contact form">
+            <div class="form-group">
+                <label for="contact-name" class="form-label">
+                    Name <span class="required-indicator" aria-label="required">*</span>
+                </label>
+                <input type="text" 
+                       id="contact-name" 
+                       name="name"
+                       class="form-input"
+                       placeholder="Your name"
+                       required
+                       aria-required="true"
+                       aria-describedby="contact-name-error">
+                <div id="contact-name-error" 
+                     class="form-error" 
+                     role="alert"
+                     aria-live="polite"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="contact-email" class="form-label">
+                    Email <span class="required-indicator" aria-label="required">*</span>
+                </label>
+                <input type="email" 
+                       id="contact-email" 
+                       name="email"
+                       class="form-input"
+                       placeholder="your.email@example.com"
+                       required
+                       aria-required="true"
+                       aria-describedby="contact-email-error">
+                <div id="contact-email-error" 
+                     class="form-error" 
+                     role="alert"
+                     aria-live="polite"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="contact-subject" class="form-label">
+                    Subject <span class="required-indicator" aria-label="required">*</span>
+                </label>
+                <input type="text" 
+                       id="contact-subject" 
+                       name="subject"
+                       class="form-input"
+                       placeholder="What is this about?"
+                       required
+                       aria-required="true"
+                       aria-describedby="contact-subject-error">
+                <div id="contact-subject-error" 
+                     class="form-error" 
+                     role="alert"
+                     aria-live="polite"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="contact-message" class="form-label">
+                    Message <span class="required-indicator" aria-label="required">*</span>
+                </label>
+                <textarea id="contact-message" 
+                          name="message"
+                          class="form-input form-textarea"
+                          rows="6"
+                          placeholder="Your message..."
+                          required
+                          aria-required="true"
+                          aria-describedby="contact-message-error"></textarea>
+                <div id="contact-message-error" 
+                     class="form-error" 
+                     role="alert"
+                     aria-live="polite"></div>
+            </div>
+
+            <button type="submit" class="form-submit" aria-label="Send message">
+                <span class="btn-text">Send Message</span>
+                <svg class="btn-spinner" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="display: none;">
+                    <circle cx="12" cy="12" r="10" opacity="0.25" />
+                    <path d="M12 2a10 10 0 0 1 10 10" opacity="0.75" />
+                </svg>
+            </button>
+        </form>
+
+        <div class="contact-form-status" role="status" aria-live="polite" aria-atomic="true"></div>
+    </div>
+
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+<script src="../js/components/contact-form.js"></script>
+    <script>
+        // Initialize contact form
+        document.addEventListener('DOMContentLoaded', () => {
+            new ContactForm();
+        });
+    </script>
+
+    <!-- Floating Instagram Button - Always Visible -->
+    <a href="https://www.instagram.com/nazary.ai" class="floating-instagram-btn" rel="noopener" target="_blank" aria-label="Connect with me on Instagram" title="Connect with me on Instagram" style="position: fixed; bottom: 24px; right: 24px; display: flex; align-items: center; gap: 12px; padding: 14px 24px; background: linear-gradient(135deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); color: white; text-decoration: none; border-radius: 50px; font-size: 0.9rem; font-weight: 600; box-shadow: 0 8px 24px rgba(225, 48, 108, 0.4); z-index: 1000; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); border: 2px solid rgba(255, 255, 255, 0.2);">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+        </svg>
+        <span style="color: white; font-weight: 600; white-space: nowrap;">Connect with me on Instagram</span>
+    </a>
+</body>
+</html>

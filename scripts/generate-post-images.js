@@ -1568,16 +1568,16 @@ const IMAGES = [
     kind: 'hero',
     layout: 'hero',
     post: 'migrate-claude-to-local-ai.html',
-    kicker: 'Migration guide &middot; Local AI',
+    kicker: 'Migration guide &middot; December 22, 2026 update',
     title: 'Leaving Claude for local AI',
-    sub: 'Step-by-step guide to replace Claude API with local models: Kimi K3, DeepSeek V4.1 Flash, GLM-5.3 Flash. Hardware tiers, model equivalents, prompt migration, coding agent alternatives, honest quality gap&hellip;',
+    sub: 'Research-grade guide to replacing Claude with local and open-weight models: Opus 5.6 &amp; Sonnet 5.6 vs Fable 5.2, Muse Glimmer 1.5 30B, Qwen4-35B-A3B, DeepSeek V4.1-Flash-1214 &mdash; and measured speeds for 12 GB GPUs, 24 GB cards, 128 GB mini PCs and SSD streaming.',
     stats: [
-      { v: '34 min', k: 'Read time at 200 words per minute' },
-      { v: '6,728', k: 'Words in this post' },
-      { v: '16', k: 'Sections' },
-      { v: 'Jan 1', k: 'Published, 2026' },
+      { v: '102 min', k: 'Read time at 320 words per minute' },
+      { v: '32,600', k: 'Words in this post' },
+      { v: '14', k: 'Sections' },
+      { v: 'Dec 22', k: 'Updated, 2026' },
     ],
-    footnote: 'A Local AI Zone original, first published Jan 1, 2026.',
+    footnote: 'A Local AI Zone original, first published Sep 10, 2026. Updated Dec 22, 2026.',
   },
 
   /* ---- muse-glimmer-30b-comprehensive-analysis.html ---- */
