@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jynuu Architecture Deep Dive: One 27.5 MB Rust App, Seven Crates, One Engine - Local AI Zone</title>
+    <title>Jynuu Architecture: Seven Rust Crates, One 27.5 MB App - Local AI Zone</title>
     <link rel="stylesheet" href="../css/premium-styles.css">
     <link rel="stylesheet" href="../css/custom.css">
     <link rel="stylesheet" href="../css/blog-article.css">
@@ -25,12 +25,12 @@
     <meta name="bingbot" content="index, follow">
 
     <!-- Open Graph / Facebook -->
-    <meta property="og:title" content="Jynuu Architecture Deep Dive: One 27.5 MB Rust App, Seven Crates, One Engine">
+    <meta property="og:title" content="Jynuu Architecture: Seven Rust Crates, One 27.5 MB App">
     <meta property="og:description" content="How a local-first desktop agent is put together: three processes, seven crates, a JSON WebSocket, a model-led loop bounded against getting stuck, 46 tools behind four gates, an OOXML writer with no third-party library, and the measured limits left in v0.1.0.">
     <meta property="og:image" content="https://local-ai-zone.github.io/blog/jynuu-architecture-deep-dive-hero.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Jynuu architecture deep dive: one 27.5 MB app, seven crates, one engine">
+    <meta property="og:image:alt" content="Jynuu architecture: seven Rust crates, one 27.5 MB app">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://local-ai-zone.github.io/blog/jynuu-architecture-deep-dive.html">
     <meta property="og:site_name" content="Local AI Zone">
@@ -48,12 +48,12 @@
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://local-ai-zone.github.io/blog/jynuu-architecture-deep-dive.html">
-    <meta name="twitter:title" content="Jynuu Architecture Deep Dive: One 27.5 MB Rust App, Seven Crates, One Engine">
+    <meta name="twitter:title" content="Jynuu Architecture: Seven Rust Crates, One 27.5 MB App">
     <meta name="twitter:description" content="A source-level tour of a local-first desktop agent: processes, crates, wire protocol, agent loop, tool gates, context budget, verification ladder, OOXML writers, and the six gaps left in v0.1.0.">
     <meta name="twitter:creator" content="@localaizone">
     <meta name="twitter:site" content="@localaizone">
     <meta name="twitter:image" content="https://local-ai-zone.github.io/blog/jynuu-architecture-deep-dive-hero.png">
-    <meta name="twitter:image:alt" content="Jynuu architecture deep dive: one 27.5 MB app, seven crates, one engine">
+    <meta name="twitter:image:alt" content="Jynuu architecture: seven Rust crates, one 27.5 MB app">
 
     <!-- Additional AEO/GEO Meta Tags -->
     <meta name="application-name" content="Local AI Zone">
@@ -74,7 +74,7 @@
     {
         "@context": "https://schema.org",
         "@type": "TechArticle",
-        "headline": "Jynuu Architecture Deep Dive: One 27.5 MB Rust App, Seven Crates, One Engine",
+        "headline": "Jynuu Architecture: Seven Rust Crates, One 27.5 MB App",
         "alternativeHeadline": "A source-level tour of Jynuu 0.1.0 by its developer: processes, crates, wire protocol, agent loop, tool gates, context budget, verification, documents and runtime",
         "description": "A source-level architecture deep dive into Jynuu 0.1.0, written by its developer. The process tree, seven Rust crates, WebSocket wire protocol, model-led agent loop, 46 tools behind four gates, context budget and compaction, acceptance probes and verification ladder, durable tasks, workspace memory, OOXML and PDF writers, stock llama-server runtime, and the six measured gaps.",
         "image": "https://local-ai-zone.github.io/blog/jynuu-architecture-deep-dive-hero.png",
@@ -134,7 +134,7 @@
         "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://local-ai-zone.github.io/"},
             {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://local-ai-zone.github.io/blog.html"},
-            {"@type": "ListItem", "position": 3, "name": "Jynuu Architecture Deep Dive: One 27.5 MB Rust App, Seven Crates, One Engine", "item": "https://local-ai-zone.github.io/blog/jynuu-architecture-deep-dive.html"}
+            {"@type": "ListItem", "position": 3, "name": "Jynuu Architecture: Seven Rust Crates, One 27.5 MB App", "item": "https://local-ai-zone.github.io/blog/jynuu-architecture-deep-dive.html"}
         ]
     }
     </script>
@@ -190,7 +190,7 @@
                     </svg>
                     Back to All Articles
                 </a>
-                <h1 class="article-title">Jynuu Architecture Deep Dive: One 27.5 MB Rust App, Seven Crates, One Engine</h1>
+                <h1 class="article-title">Jynuu Architecture: Seven Rust Crates, One 27.5 MB App</h1>
                 <div class="article-meta">
                     <span class="article-date">December 21, 2026</span>
                     <span class="article-author">By Hussain Nazary</span>
@@ -224,7 +224,7 @@
             </ul>
 
             <figure style="margin: 24px 0; text-align: center;">
-                <img src="jynuu-architecture-deep-dive-hero.png" alt="Jynuu architecture deep dive: one 27.5 MB app, seven crates, one engine" style="max-width: 100%; height: auto; border-radius: 8px;">
+                <img src="jynuu-architecture-deep-dive-hero.png" alt="Jynuu architecture: seven Rust crates, one 27.5 MB app" style="max-width: 100%; height: auto; border-radius: 8px;">
             </figure>
 
             <h2>1. The problem the architecture answers</h2>
