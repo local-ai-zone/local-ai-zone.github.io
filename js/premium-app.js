@@ -549,10 +549,10 @@ class PremiumGGUFApp {
                     </div>
                 </div>
                 
-                <div class="metadata-item">
+                <div class="metadata-item capability-item hardware-span">
                     <div class="metadata-label">Capability</div>
                     <div class="metadata-value">
-                        ${this.formatCapability(model.modelCapability || 'text')}
+                        ${this.formatCapability(model)}
                     </div>
                 </div>
                 
@@ -727,25 +727,47 @@ class PremiumGGUFApp {
     }
     
     /**
-     * MoE-aware hardware hint for a single GGUF file.
+     * Hardware hint for a single GGUF file.
      *
-     * The full planning model lives in js/hardware-calculator.js. A card only
-     * needs a defensible minimum class for the selected file, so we delegate
-     * to HardwareCalc.estimateCard() and fall back to the legacy size-only
+     * Delegates to HardwareCalc.analyzeModel() + estimateCard() so the card
+     * uses the same placement engine as the calculator. MoE and dense models
+     * are judged differently: MoE keeps weights in system RAM (8 GB VRAM +
+     * enough RAM, or NVMe streaming for large builds) while dense models need
+     * the whole file in VRAM (or VRAM + RAM). Falls back to a size-only
      * heuristic if the calculator script failed to load.
      */
-    generateHardwareRequirements(model) {
-        const file = model || {};
+    generateHardwareRequirements(model, fileOverride) {
+        const file = fileOverride || model || {};
         const weightGB = (file.fileSize || 0) / (1024 * 1024 * 1024);
-        const isMoE = String(file.modelCapability || '').toLowerCase() === 'moe' ||
-            /\bA\d+(?:\.\d+)?B\b/i.test(String(file.modelName || ''));
-
+        const calc = window.HardwareCalc;
+        let info = null;
         let est;
-        if (window.HardwareCalc && typeof window.HardwareCalc.estimateCard === 'function') {
-            est = window.HardwareCalc.estimateCard(file.fileSize || 0, { isMoE });
+
+        if (calc && typeof calc.estimateCard === 'function') {
+            if (typeof calc.analyzeModel === 'function') {
+                info = calc.analyzeModel(model || file, file);
+            } else {
+                const cap = String(file.modelCapability || '').toLowerCase();
+                info = {
+                    isMoE: cap === 'moe' || /\bA\d+(?:\.\d+)?B\b/i.test(String(file.modelName || '')),
+                    totalParams: 0,
+                    activeParams: 0,
+                    paramsEstimated: true,
+                    weightGB
+                };
+            }
+            est = calc.estimateCard(file.fileSize || 0, {
+                isMoE: info.isMoE,
+                kvProfile: info.kvProfile,
+                context: calc.CARD_CONTEXT || 16384,
+                totalParams: info.totalParams,
+                activeParams: info.activeParams
+            });
         } else {
             // Legacy fallback (kept only so a failed calculator script cannot
             // leave cards without a hardware hint).
+            const isMoE = String(file.modelCapability || '').toLowerCase() === 'moe' ||
+                /\bA\d+(?:\.\d+)?B\b/i.test(String(file.modelName || ''));
             let vram = 4;
             let ram = 8;
             let stream = false;
@@ -769,16 +791,45 @@ class PremiumGGUFApp {
                 vram = 8;
                 ram = 16;
             }
-            est = { vram, ram, stream, weightGB };
+            est = { vram, ram, stream, weightGB, tier: stream ? 'stream' : 'vram' };
+            info = { isMoE, totalParams: 0, activeParams: 0, paramsEstimated: true };
         }
 
+        const fmtP = (v) => {
+            if (!(v > 0)) return '';
+            if (v >= 100) return `${Math.round(v)}B`;
+            if (v >= 10) return `${Math.round(v * 10) / 10}B`;
+            return `${Math.round(v * 100) / 100}B`;
+        };
         const ramLabel = est.ram >= 1024
             ? `${(est.ram / 1024).toFixed(est.ram % 1024 === 0 ? 0 : 1)}TB`
             : `${est.ram}GB`;
         const vramLabel = est.vram > 0 ? `${est.vram}GB${est.stream ? '+' : ''}` : '—';
-        const title = `Model file: ${weightGB.toFixed(1)} GB. Planning hint for this file — open the Hardware Fit Calculator for exact VRAM / RAM / NVMe placement.`;
+
+        let archValue = 'Dense';
+        let archTitle = 'Dense model: every weight is read for each token, so the file must fit in VRAM (or VRAM + RAM).';
+        if (info.isMoE) {
+            const active = fmtP(info.activeParams);
+            archValue = active ? `MoE · ${active} active` : 'MoE';
+            const total = fmtP(info.totalParams);
+            archTitle = `Mixture-of-Experts model${total ? ` (~${total} total, ${active || 'a fraction'} active per token)` : ''}: only active experts are read per token, so weights can live in RAM and cold experts can stream from NVMe.`;
+        } else if (info.totalParams > 0) {
+            archValue = `Dense · ${fmtP(info.totalParams)}`;
+            archTitle = `Dense model (~${fmtP(info.totalParams)} params): every weight is read for each token, so the file must fit in VRAM (or VRAM + RAM).`;
+        }
+
+        const plan = est.stream
+            ? `Budget plan: ${est.vram} GB VRAM + ${ramLabel} RAM, streaming cold experts from NVMe.`
+            : est.tier === 'hybrid'
+                ? `Minimum plan: ${est.vram} GB VRAM + ${ramLabel} RAM (weights split between VRAM and RAM, no SSD streaming).`
+                : `Minimum plan: ${est.vram} GB VRAM + ${ramLabel} RAM (fits in VRAM).`;
+        const title = `File: ${weightGB.toFixed(1)} GB at ~16K context. ${archTitle} ${plan} Open the Hardware Fit Calculator to change context or hardware.`;
 
         return `
+            <div class="hw-spec hw-arch" title="${archTitle}">
+                <span class="hw-label">Arch</span>
+                <span class="hw-value">${archValue}</span>
+            </div>
             <div class="hw-spec" title="${title}">
                 <span class="hw-label">VRAM</span>
                 <span class="hw-value">${vramLabel}</span>
@@ -860,7 +911,7 @@ class PremiumGGUFApp {
                 
                 // Hardware requirements
                 const hardware = card.querySelector('.hardware-specs');
-                if (hardware) hardware.innerHTML = this.generateHardwareRequirements(file);
+                if (hardware) hardware.innerHTML = this.generateHardwareRequirements(model, file);
                 
                 // Persist the selection in the URL hash for deep-linking
                 this.updateDeepLinkHash(model, file);
@@ -1162,7 +1213,7 @@ class PremiumGGUFApp {
                 if (selectedQuantization !== 'all' && !this.getModelQuants(model).includes(selectedQuantization)) {
                     return false;
                 }
-                if (selectedCapability !== 'all' && (model.modelCapability || 'text') !== selectedCapability) {
+                if (!this.matchesCapabilityFilter(model, selectedCapability)) {
                     return false;
                 }
                 if (selectedLicense !== 'all' && model.license !== selectedLicense) {
@@ -1317,7 +1368,7 @@ class PremiumGGUFApp {
             if (selectedQuantization !== 'all' && !this.getModelQuants(model).includes(selectedQuantization)) {
                 return false;
             }
-            if (selectedCapability !== 'all' && (model.modelCapability || 'text') !== selectedCapability) {
+            if (!this.matchesCapabilityFilter(model, selectedCapability)) {
                 return false;
             }
             if (selectedLicense !== 'all' && model.license !== selectedLicense) {
@@ -1484,10 +1535,18 @@ class PremiumGGUFApp {
         // Check capability filter
         const capabilityFilter = document.getElementById('capability-filter');
         if (capabilityFilter && capabilityFilter.value !== 'all') {
+            const capabilityLabels = {
+                text: 'Text → Text',
+                moe: 'MoE',
+                vision: 'Image / Vision',
+                code: 'Code',
+                embedding: 'Embeddings / Reranker',
+                audio: 'Audio'
+            };
             activeFilters.push({
                 type: 'capability',
                 label: 'Capability',
-                value: capabilityFilter.value,
+                value: capabilityLabels[capabilityFilter.value] || capabilityFilter.value,
                 icon: '🎯'
             });
         }
@@ -1883,7 +1942,34 @@ class PremiumGGUFApp {
         return type && type !== 'Unknown' ? type : 'AI Model';
     }
     
-    formatCapability(capability) {
+    /**
+     * Capability badge: what a model takes in and what it returns, plus a
+     * short task label. Built from HardwareCalc.classifyModalities() because
+     * the catalog's single modelCapability tag is too coarse (image
+     * generators are tagged "vision", TTS can be "code", MoE is architecture
+     * rather than a modality). Accepts a model object or a legacy tag string.
+     */
+    formatCapability(capabilityOrModel) {
+        const calc = window.HardwareCalc;
+        if (capabilityOrModel && typeof capabilityOrModel === 'object'
+            && calc && typeof calc.classifyModalities === 'function') {
+            const mods = calc.classifyModalities(capabilityOrModel);
+            const labels = calc.MODALITY_LABELS || {};
+            const fmt = (list) => (list || []).map((k) => labels[k] || k).join(' + ');
+            const inText = fmt(mods.input);
+            const outText = fmt(mods.output);
+            const title = `${mods.taskLabel} — input: ${inText}; output: ${outText}`;
+            return `
+                <div class="capability-io" title="${title}">
+                    <span class="io-chip io-in"><span class="io-tag">In</span>${inText}</span>
+                    <span class="io-arrow" aria-hidden="true">→</span>
+                    <span class="io-chip io-out"><span class="io-tag">Out</span>${outText}</span>
+                </div>
+                <div class="capability-task">${mods.taskLabel}</div>
+            `;
+        }
+
+        const capability = typeof capabilityOrModel === 'string' ? capabilityOrModel : 'text';
         const capabilityConfig = {
             vision: { label: 'Vision', color: '#8B5CF6' },
             embedding: { label: 'Embedding', color: '#06B6D4' },
@@ -1895,6 +1981,52 @@ class PremiumGGUFApp {
         
         const config = capabilityConfig[capability] || capabilityConfig.text;
         return `<span class="capability-badge" style="--capability-color: ${config.color}">${config.label}</span>`;
+    }
+
+    /**
+     * Capability filter matching on modality I/O and architecture instead of
+     * the raw catalog tag:
+     *  - vision    → accepts or produces images (VLMs, OCR, image gen/edit)
+     *  - audio     → accepts or produces audio (ASR, TTS, music, speech chat)
+     *  - embedding → embeddings / rerankers
+     *  - code      → coding models
+     *  - moe       → mixture-of-experts architecture
+     *  - text      → text in, text out (chat, reasoning, coding)
+     */
+    matchesCapabilityFilter(model, selected) {
+        if (!selected || selected === 'all') return true;
+        const calc = window.HardwareCalc;
+        const cap = String(model.modelCapability || 'text').toLowerCase();
+
+        if (selected === 'moe') {
+            if (calc && typeof calc.analyzeModel === 'function') {
+                const file = Array.isArray(model.files) && model.files.length ? model.files[0] : model;
+                return !!calc.analyzeModel(model, file).isMoE;
+            }
+            return cap === 'moe' || /\bA\d+(?:\.\d+)?B\b/i.test(String(model.modelName || ''));
+        }
+
+        if (!calc || typeof calc.classifyModalities !== 'function') {
+            return cap === selected;
+        }
+        const mods = calc.classifyModalities(model);
+        const input = mods.input || [];
+        const output = mods.output || [];
+
+        switch (selected) {
+            case 'vision':
+                return input.includes('image') || output.includes('image') || input.includes('video') || output.includes('video');
+            case 'audio':
+                return input.includes('audio') || output.includes('audio');
+            case 'embedding':
+                return mods.task === 'embedding' || mods.task === 'rerank';
+            case 'code':
+                return mods.task === 'coding';
+            case 'text':
+                return input.length === 1 && input[0] === 'text' && output.length === 1 && output[0] === 'text';
+            default:
+                return true;
+        }
     }
     
     formatLicense(license) {

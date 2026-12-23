@@ -11,6 +11,7 @@ const fs = require('fs').promises;
 const path = require('path');
 const { createSlug } = require('./slug-utils');
 const { deriveShardPartURLs, shardDirectoryOf, shardTreeUrl, htmlEscape } = require('./shard-urls');
+const HardwareCalc = require('../js/hardware-calculator.js');
 
 class MinimalPageGenerator {
     constructor() {
@@ -113,16 +114,50 @@ class MinimalPageGenerator {
                 ramMultiplier = 1.8; // 8-bit quantization
             }
             
-            const minRamGB = Math.max(4, Math.ceil(fileSizeGB * ramMultiplier));
-            
-            // GPU requirements for large models
+            // Hardware hint from the same engine as the homepage calculator and
+            // catalog cards (MoE weights can live in RAM; dense must fit VRAM).
+            let info = null;
+            let est = null;
+            if (HardwareCalc && typeof HardwareCalc.estimateCard === 'function') {
+                info = HardwareCalc.analyzeModel(model, model);
+                est = HardwareCalc.estimateCard(model.fileSize || 0, {
+                    isMoE: info.isMoE,
+                    kvProfile: info.kvProfile,
+                    context: HardwareCalc.CARD_CONTEXT,
+                    totalParams: info.totalParams,
+                    activeParams: info.activeParams
+                });
+            }
+
+            const minRamGB = est ? est.ram : Math.max(4, Math.ceil(fileSizeGB * ramMultiplier));
             const gpuRequired = estimatedParams ? estimatedParams >= 13000000000 : fileSizeGB >= 8;
-            
+            const fmtParams = (v) => {
+                if (!(v > 0)) return '';
+                if (v >= 100) return `${Math.round(v)}B`;
+                if (v >= 10) return `${Math.round(v * 10) / 10}B`;
+                return `${Math.round(v * 100) / 100}B`;
+            };
+            let archLabel = '';
+            if (info) {
+                archLabel = info.isMoE
+                    ? `MoE${info.activeParams > 0 ? ` · ${fmtParams(info.activeParams)} active` : ''}`
+                    : `Dense${info.totalParams > 0 ? ` · ${fmtParams(info.totalParams)}` : ''}`;
+            }
+            const ramLabel = minRamGB >= 1024
+                ? `${(minRamGB / 1024).toFixed(minRamGB % 1024 === 0 ? 0 : 1)} TB`
+                : `${minRamGB} GB`;
+
             return {
                 minCpuCores,
                 minRamGB,
                 gpuRequired,
-                osSupported: ["Windows", "Linux", "macOS"]
+                osSupported: ["Windows", "Linux", "macOS"],
+                vramGB: est ? est.vram : 0,
+                stream: est ? !!est.stream : false,
+                tier: est ? est.tier : 'vram',
+                isMoE: info ? info.isMoE : false,
+                archLabel,
+                ramLabel
             };
         } catch (error) {
             console.warn(`Error calculating hardware requirements for ${model?.modelName || 'unknown model'}:`, error.message);
@@ -177,6 +212,40 @@ class MinimalPageGenerator {
             <div class="system-requirements">
                 <h4 class="requirements-title">System Requirements</h4>
                 <div class="requirements-grid">
+                    ${requirements.archLabel ? `
+                    <div class="requirement-item">
+                        <div class="requirement-icon">🧩</div>
+                        <div class="requirement-content">
+                            <span class="requirement-label">Architecture</span>
+                            <span class="requirement-value">${requirements.archLabel}</span>
+                        </div>
+                    </div>
+                    ` : ''}
+                    ${requirements.vramGB > 0 ? `
+                    <div class="requirement-item">
+                        <div class="requirement-icon">🎮</div>
+                        <div class="requirement-content">
+                            <span class="requirement-label">VRAM</span>
+                            <span class="requirement-value">${requirements.vramGB} GB${requirements.stream ? '+' : ''}</span>
+                        </div>
+                    </div>
+                    ` : ''}
+                    <div class="requirement-item">
+                        <div class="requirement-icon">💾</div>
+                        <div class="requirement-content">
+                            <span class="requirement-label">RAM</span>
+                            <span class="requirement-value">${requirements.ramLabel || `${requirements.minRamGB} GB`}</span>
+                        </div>
+                    </div>
+                    ${requirements.tier ? `
+                    <div class="requirement-item">
+                        <div class="requirement-icon">⚡</div>
+                        <div class="requirement-content">
+                            <span class="requirement-label">SSD</span>
+                            <span class="requirement-value">${requirements.stream ? 'NVMe stream' : 'fits'}</span>
+                        </div>
+                    </div>
+                    ` : ''}
                     <div class="requirement-item">
                         <div class="requirement-icon">🖥️</div>
                         <div class="requirement-content">
@@ -184,22 +253,6 @@ class MinimalPageGenerator {
                             <span class="requirement-value">${requirements.minCpuCores}+ cores</span>
                         </div>
                     </div>
-                    <div class="requirement-item">
-                        <div class="requirement-icon">💾</div>
-                        <div class="requirement-content">
-                            <span class="requirement-label">RAM</span>
-                            <span class="requirement-value">${requirements.minRamGB}+ GB</span>
-                        </div>
-                    </div>
-                    ${requirements.gpuRequired ? `
-                        <div class="requirement-item gpu-required">
-                            <div class="requirement-icon">🎮</div>
-                            <div class="requirement-content">
-                                <span class="requirement-label">GPU</span>
-                                <span class="requirement-value">Recommended</span>
-                            </div>
-                        </div>
-                    ` : ''}
                 </div>
                 ${this.generateHardwareCompatibilityHTML(model, requirements)}
             </div>
@@ -393,6 +446,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .detail-value{color:var(--text-primary)}
 .quantization-badge{background:#EFF6FF;color:var(--primary-color);padding:0.125rem 0.5rem;border-radius:9999px;font-size:0.75rem;font-weight:500}
 .capability-badge{padding:0.125rem 0.5rem;border-radius:var(--border-radius);font-size:0.75rem;font-weight:600;text-transform:capitalize}
+.io-badge{display:inline-block;padding:0.1rem 0.4rem;border-radius:6px;font-size:0.7rem;font-weight:600;line-height:1.4;white-space:nowrap}
+.io-badge.io-in{background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE}
+.io-badge.io-out{background:#ECFDF5;color:#047857;border:1px solid #A7F3D0}
+.io-arrow{color:var(--text-secondary);font-size:0.75rem;margin:0 0.1rem}
+.io-task{margin-top:0.25rem;color:var(--text-secondary);font-size:0.7rem}
 .system-requirements{margin-bottom:1.5rem;padding:1rem;background:#F8FAFC;border:1px solid var(--border-color);border-radius:var(--border-radius)}
 .requirements-title{font-size:0.875rem;font-weight:600;color:var(--text-primary);margin-bottom:0.75rem}
 .requirements-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:0.75rem}
@@ -444,7 +502,7 @@ ${engagementMetrics.display ? engagementMetrics.html : ''}
 <span class="detail-label">File Size:</span>
 <span class="detail-value">${model.fileSizeFormatted}${partsCount > 1 ? ` <span class="parts-count" title="Split into ${partsCount} parts — the size shown is the combined total">· ${partsCount} parts</span>` : ''}</span>
 <span class="detail-label">Capability:</span>
-<span class="detail-value">${this.formatCapability(model.modelCapability || 'text')}</span>
+<span class="detail-value">${this.formatCapability(model)}</span>
 <span class="detail-label">License:</span>
 <span class="detail-value" title="${model.license}">${model.license || 'Not specified'}</span>
 <span class="detail-label">Upload Date:</span>
@@ -600,9 +658,18 @@ ${showCopyBlock ? `
     }
 
     /**
-     * Format capability with colored badge
+     * Format capability as input → output chips plus a short task label.
+     * Accepts a model object (preferred) or a legacy capability tag string.
      */
-    formatCapability(capability) {
+    formatCapability(modelOrCapability) {
+        if (modelOrCapability && typeof modelOrCapability === 'object'
+            && HardwareCalc && typeof HardwareCalc.classifyModalities === 'function') {
+            const mods = HardwareCalc.classifyModalities(modelOrCapability);
+            const labels = HardwareCalc.MODALITY_LABELS || {};
+            const fmt = (list) => (list || []).map((k) => labels[k] || k).join(' + ');
+            return `<span class="io-badge io-in">In ${fmt(mods.input)}</span> <span class="io-arrow">→</span> <span class="io-badge io-out">Out ${fmt(mods.output)}</span><div class="io-task">${mods.taskLabel}</div>`;
+        }
+        const capability = typeof modelOrCapability === 'string' ? modelOrCapability : 'text';
         const capabilityConfig = {
             vision: { label: 'Vision', color: '#8B5CF6' },
             embedding: { label: 'Embedding', color: '#06B6D4' },

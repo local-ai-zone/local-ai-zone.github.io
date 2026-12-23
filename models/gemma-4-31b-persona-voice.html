@@ -31,6 +31,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .detail-value{color:var(--text-primary)}
 .quantization-badge{background:#EFF6FF;color:var(--primary-color);padding:0.125rem 0.5rem;border-radius:9999px;font-size:0.75rem;font-weight:500}
 .capability-badge{padding:0.125rem 0.5rem;border-radius:var(--border-radius);font-size:0.75rem;font-weight:600;text-transform:capitalize}
+.io-badge{display:inline-block;padding:0.1rem 0.4rem;border-radius:6px;font-size:0.7rem;font-weight:600;line-height:1.4;white-space:nowrap}
+.io-badge.io-in{background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE}
+.io-badge.io-out{background:#ECFDF5;color:#047857;border:1px solid #A7F3D0}
+.io-arrow{color:var(--text-secondary);font-size:0.75rem;margin:0 0.1rem}
+.io-task{margin-top:0.25rem;color:var(--text-secondary);font-size:0.7rem}
 .system-requirements{margin-bottom:1.5rem;padding:1rem;background:#F8FAFC;border:1px solid var(--border-color);border-radius:var(--border-radius)}
 .requirements-title{font-size:0.875rem;font-weight:600;color:var(--text-primary);margin-bottom:0.75rem}
 .requirements-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:0.75rem}
@@ -85,7 +90,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 <span class="detail-label">File Size:</span>
 <span class="detail-value">34.6 GB</span>
 <span class="detail-label">Capability:</span>
-<span class="detail-value"><span class="capability-badge" style="background:#F59E0B15;color:#F59E0B;border:1px solid #F59E0B30">Audio</span></span>
+<span class="detail-value"><span class="io-badge io-in">In Text</span> <span class="io-arrow">→</span> <span class="io-badge io-out">Out Audio</span><div class="io-task">Text-to-speech</div></span>
 <span class="detail-label">License:</span>
 <span class="detail-value" title="Not specified">Not specified</span>
 <span class="detail-label">Upload Date:</span>
@@ -95,6 +100,40 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
             <div class="system-requirements">
                 <h4 class="requirements-title">System Requirements</h4>
                 <div class="requirements-grid">
+                    
+                    <div class="requirement-item">
+                        <div class="requirement-icon">🧩</div>
+                        <div class="requirement-content">
+                            <span class="requirement-label">Architecture</span>
+                            <span class="requirement-value">Dense · 31B</span>
+                        </div>
+                    </div>
+                    
+                    
+                    <div class="requirement-item">
+                        <div class="requirement-icon">🎮</div>
+                        <div class="requirement-content">
+                            <span class="requirement-label">VRAM</span>
+                            <span class="requirement-value">48 GB</span>
+                        </div>
+                    </div>
+                    
+                    <div class="requirement-item">
+                        <div class="requirement-icon">💾</div>
+                        <div class="requirement-content">
+                            <span class="requirement-label">RAM</span>
+                            <span class="requirement-value">32 GB</span>
+                        </div>
+                    </div>
+                    
+                    <div class="requirement-item">
+                        <div class="requirement-icon">⚡</div>
+                        <div class="requirement-content">
+                            <span class="requirement-label">SSD</span>
+                            <span class="requirement-value">fits</span>
+                        </div>
+                    </div>
+                    
                     <div class="requirement-item">
                         <div class="requirement-icon">🖥️</div>
                         <div class="requirement-content">
@@ -102,26 +141,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
                             <span class="requirement-value">8+ cores</span>
                         </div>
                     </div>
-                    <div class="requirement-item">
-                        <div class="requirement-icon">💾</div>
-                        <div class="requirement-content">
-                            <span class="requirement-label">RAM</span>
-                            <span class="requirement-value">63+ GB</span>
-                        </div>
-                    </div>
-                    
-                        <div class="requirement-item gpu-required">
-                            <div class="requirement-icon">🎮</div>
-                            <div class="requirement-content">
-                                <span class="requirement-label">GPU</span>
-                                <span class="requirement-value">Recommended</span>
-                            </div>
-                        </div>
-                    
                 </div>
                 
             <div class="compatibility-indicator">
-                <span class="compatibility-status compatible">✅ Enthusiast+ compatible</span>
+                <span class="compatibility-status compatible">✅ High End+ compatible</span>
             </div>
         
             </div>

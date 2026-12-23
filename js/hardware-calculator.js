@@ -593,34 +593,92 @@
         };
     }
 
+    // Card hints are evaluated at a modest default context; the full calculator
+    // lets visitors change it.
+    const CARD_CONTEXT = 16384;
+    const CARD_VRAM_TIERS = [8, 12, 16, 24, 32, 48, 80, 96];
+
+    function cardBaseRam(vram) {
+        return vram <= 16 ? 16 : vram <= 48 ? 32 : 64;
+    }
+
     /**
-     * Catalog-card hardware hint. Deliberately simple and MoE-aware: the
-     * full calculator handles exact placement, while a card only needs a
-     * defensible "minimum class" hint for the selected file.
+     * Catalog-card hardware hint: the smallest practical setup for the selected
+     * GGUF file, evaluated with the same placement engine as the calculator.
+     *
+     * MoE and dense models are deliberately treated differently:
+     *  - MoE: only a few active parameters are read per token, so the model can
+     *    live in system RAM (and stream cold experts from NVMe). The minimum is
+     *    8 GB VRAM + enough RAM to avoid streaming (up to 64 GB), or
+     *    8 GB VRAM + 64 GB RAM + NVMe streaming for larger builds.
+     *  - Dense: every weight is read for every token, so NVMe streaming is
+     *    impractical. The minimum is the smallest GPU tier that holds the whole
+     *    model in VRAM, or in VRAM + RAM for builds above 96 GB.
      */
     function estimateCard(fileSizeBytes, options) {
         const opts = options || {};
         const weightGB = Math.max(0, num(fileSizeBytes, 0)) / GIB;
         const isMoE = !!opts.isMoE;
-        const need = weightGB + 2; // runtime / compute buffers; KV is small in modern profiles
+        const context = Math.max(2048, num(opts.context, CARD_CONTEXT));
+        const kvProfile = KV_PROFILES[opts.kvProfile] ? opts.kvProfile : 'gqa-fp8';
+        const kvGB = kvSizeGB(kvProfile, null, context);
 
         if (weightGB <= 0) {
-            return { vram: 0, ram: 8, stream: false, weightGB: 0, tier: 'unknown' };
+            return { vram: 0, ram: 8, stream: false, weightGB: 0, tier: 'unknown', isMoE, kvGB: 0, context, kvProfile };
         }
-        if (need <= 8) return { vram: 8, ram: 16, stream: false, weightGB, tier: 'vram' };
-        if (need <= 12) return { vram: 12, ram: 16, stream: false, weightGB, tier: 'vram' };
-        if (need <= 16) return { vram: 16, ram: 32, stream: false, weightGB, tier: 'vram' };
-        if (need <= 24) return { vram: 24, ram: 32, stream: false, weightGB, tier: 'vram' };
 
-        if (need <= 48) {
-            if (isMoE) return { vram: 24, ram: 64, stream: false, weightGB, tier: 'hybrid' };
-            return { vram: 48, ram: 64, stream: false, weightGB, tier: 'vram' };
-        }
+        const totalParams = Math.max(0, num(opts.totalParams, 0));
+        const activeParams = totalParams > 0
+            ? clamp(num(opts.activeParams, totalParams), 0, totalParams)
+            : 0;
+        const base = {
+            totalParams,
+            activeParams,
+            weightGB,
+            context,
+            kvProfile,
+            placement: 'auto',
+            gpuBW: 360,
+            ramBW: 90,
+            ssdRead: 7,
+            freeSSD: weightGB + 64
+        };
+        const run = (vram, ram) => calculate(Object.assign({}, base, { vram, ram }));
+        const result = (vram, ram, stream, tier) => ({
+            vram, ram, stream, tier, weightGB, isMoE, kvGB, context, kvProfile
+        });
 
         if (isMoE) {
-            return { vram: 8, ram: 64, stream: true, weightGB, tier: 'stream' };
+            // Tiny MoE that fits entirely on an 8 GB GPU.
+            const tiny = run(8, 16);
+            if (tiny.feasible && tiny.ssdW <= 0.01 && tiny.ramW <= 0.01) {
+                return result(8, 16, false, 'vram');
+            }
+            // 8 GB VRAM + the smallest RAM that keeps every weight in memory.
+            for (const ram of [16, 24, 32, 48, 64]) {
+                const res = run(8, ram);
+                if (res.feasible && res.ssdW <= 0.01) return result(8, ram, false, 'hybrid');
+            }
+            // Budget setup: 8 GB VRAM + 64 GB RAM, cold experts stream from NVMe.
+            return result(8, 64, true, 'stream');
         }
-        return { vram: 80, ram: nextNiceRam(need), stream: false, weightGB, tier: 'vram' };
+
+        // Dense: smallest GPU tier that holds weights + KV cache fully in VRAM.
+        for (const vram of CARD_VRAM_TIERS) {
+            const ram = cardBaseRam(vram);
+            const res = run(vram, ram);
+            if (res.feasible && res.ssdW <= 0.01 && res.ramW <= 0.01) {
+                return result(vram, ram, false, 'vram');
+            }
+        }
+        // Dense model larger than one GPU: keep it in VRAM + RAM (no streaming).
+        for (const ram of NICE_RAM) {
+            if (ram < 16) continue;
+            const res = run(80, ram);
+            if (res.feasible && res.ssdW <= 0.01) return result(80, ram, false, 'hybrid');
+        }
+        // Extremely large dense builds: fall back to streaming.
+        return result(80, nextNiceRam(weightGB + 2), true, 'stream');
     }
 
     function formatContext(context) {
@@ -701,7 +759,19 @@
             estimated = true;
         }
         const capability = String((model && model.modelCapability) || '').toLowerCase();
-        const isMoE = capability === 'moe' || /\bmoe\b/i.test(name) || !!activeMatch;
+        const lowerName = name.toLowerCase();
+        // DeepSeek V2/V3/R1/V4/V4.1 families are MoE even when the catalog tag
+        // says "text" and the name has no "A?B" token. Distill / small dense
+        // finetunes that merely mention DeepSeek in their name are not.
+        const deepseekFamily = /\bdeepseek\b/.test(lowerName) && /\b(v[234]|r1)\b/.test(lowerName);
+        const deepseekDense = /\bdistill\b/.test(lowerName)
+            || (deepseekFamily && /\b(qwen|llama|gemma|mistral)\b/.test(lowerName))
+            || (deepseekFamily && !estimated && total > 0 && total < 60);
+        const isMoE = capability === 'moe'
+            || /\bmoe\b/i.test(name)
+            || /mixture[- ]of[- ]experts/i.test(name)
+            || !!activeMatch
+            || (deepseekFamily && !deepseekDense);
         let active;
         if (activeMatch) active = Math.min(total, parseFloat(activeMatch[1]));
         else if (isMoE) active = Math.max(0.5, Math.round(total * 0.1 * 10) / 10);
@@ -709,12 +779,163 @@
         return { total, active, isMoE, estimated, weightGB };
     }
 
+    /* ---------------------------------------------------------------------
+     * Capability classification — input / output modalities from the model
+     * name (the catalog's single modelCapability tag is too coarse: it tags
+     * image generators as "vision", TTS as "code", and uses "moe" for
+     * architecture, hiding what the model actually takes and returns).
+     * ------------------------------------------------------------------- */
+
+    const MODALITY_LABELS = {
+        text: 'Text',
+        image: 'Image',
+        audio: 'Audio',
+        video: 'Video',
+        embedding: 'Embedding',
+        score: 'Score'
+    };
+
+    function classifyModalities(model) {
+        const rawName = String((model && model.modelName) || '');
+        const n = ` ${rawName.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()} `;
+        const cap = String((model && model.modelCapability) || '').toLowerCase();
+        const has = (re) => re.test(n);
+        const res = (input, output, task, taskLabel) => ({ input, output, task, taskLabel });
+
+        // Embedding / reranker models (before vision: "Qwen3 Vl Embedding",
+        // "Jina Embeddings Omni" are embedding models, not chat models).
+        if (has(/\b(embedding|embeddings|embed|reranker|rerank|retrieval)\b/)) {
+            const input = (has(/\b(vl|vision|image|multimodal|omni)\b/) || cap === 'vision')
+                ? ['text', 'image'] : ['text'];
+            if (has(/\b(reranker|rerank)\b/)) return res(input, ['score'], 'rerank', 'Reranker');
+            return res(input, ['embedding'], 'embedding', 'Embeddings');
+        }
+
+        // Pipeline components (text encoders / VAEs) are not chat models.
+        if (has(/\b(text ?encoders?|vae)\b/)) {
+            return res(['text'], ['embedding'], 'text-encoder', 'Text encoder');
+        }
+
+        // Image generation / editing.
+        const imageEdit = has(/\b(image edit|kontext|i2i|img2img|inpaint|outpaint|pe i2i)\b/) || has(/\bedit\b/);
+        const imageGen = imageEdit
+            || has(/\b(flux|z image|zimage|qwen image|stable diffusion|sdxl|sd3|diffusion|hidream|chroma|playground|pixart|kandinsky|imagen|image gen|image generation|image turbo|t2i)\b/)
+            || has(/\bimage\b/);
+        if (imageGen) {
+            if (imageEdit) return res(['text', 'image'], ['image'], 'image-edit', 'Image editing');
+            return res(['text'], ['image'], 'image-gen', 'Text-to-image');
+        }
+
+        // Video generation (families like LTX / Wan, or "video" without
+        // understanding cues such as VL / Instruct / Omni).
+        const videoGen = has(/\b(ltx|wan\d|wan\b|cogvideo|mochi|hunyuan video|seedance|framepack|text to video|t2v|i2v|video gen)\b/)
+            || (has(/\bvideo\b/) && !has(/\b(vl|vision|vlm|instruct|omni|caption|understanding|chat)\b/));
+        if (videoGen) {
+            if (has(/\b(i2v|image to video)\b/)) return res(['text', 'image'], ['video'], 'video-gen', 'Image-to-video');
+            return res(['text'], ['video'], 'video-gen', 'Text-to-video');
+        }
+
+        // OCR: image → text.
+        if (has(/\bocr\b/)) {
+            return res(['image'], ['text'], 'ocr', 'OCR');
+        }
+
+        // Speech-to-text (ASR).
+        if (has(/\b(asr|whisper|speech to text|stt|transcribe|transcription|parakeet|canary|sense ?voice)\b/)) {
+            return res(['audio'], ['text'], 'asr', 'Speech-to-text');
+        }
+
+        // Omni / multimodal chat models. Checked before TTS so that an omni
+        // model with a "speech" / "audio" variant stays a chat model that can
+        // answer with audio, instead of being reduced to text-to-speech.
+        if (has(/\b(omni|any to any|multimodal)\b/) || has(/\bgemma 3n\b/)) {
+            const input = ['text', 'image', 'audio'];
+            if (has(/\bvideo\b/)) input.push('video');
+            const output = ['text'];
+            if (!has(/\bgemma 3n\b/) && has(/\b(audio|speech|voice)\b/)) output.push('audio');
+            return res(input, output, 'omni', 'Multimodal chat');
+        }
+
+        // Text-to-speech and music generation (text → audio).
+        const musicGen = (has(/music/) && !has(/\b(flamingo|recommender|annotation)\b/))
+            || has(/\b(acestep|ace step|zen musician|audiogen|stable audio|musicgen)\b/);
+        const audioOut = musicGen
+            || has(/\b(tts|text to speech|speech|voice|parler|orpheus|kokoro|chatterbox|vieneu|muyan|svara|sanotts|kitten tts|magpie tts|kani tts|lunavox|spark tts|audio8|persona voice|azurra voice)\b/)
+            || /tts|voice/.test(n);
+        if (audioOut) {
+            if (musicGen && !/tts/.test(n)) {
+                return res(['text'], ['audio'], 'music', 'Text-to-music');
+            }
+            return res(['text'], ['audio'], 'tts', 'Text-to-speech');
+        }
+
+        // Audio understanding / speech chat (audio → text).
+        if (/audio/.test(n)
+            || has(/\b(sound|music flamingo|music recommender|voxtral|ultravox|ichigo|listenx|diariz\w*|sortformer|forced aligner)\b/)) {
+            return res(['text', 'audio'], ['text'], 'audio', 'Audio understanding');
+        }
+
+        // Vision-language models (image → text).
+        if (has(/\b(vl|vision|llava|pixtral|smolvlm|internvl|minicpm v|minicpmv|molmo|paligemma|idefics|vlm|visual)\b/)
+            || cap === 'vision') {
+            const input = ['text', 'image'];
+            if (has(/\bvideo\b/)) input.push('video');
+            return res(input, ['text'], 'vision', 'Image understanding');
+        }
+
+        // Coding models.
+        if (has(/\b(coder|coding|code|codestral|codellama|deepcoder|wizardcoder|omnicoder)\b/)
+            || /coder|codestral|codellama|deepcoder/.test(n)
+            || cap === 'code') {
+            return res(['text'], ['text'], 'coding', 'Coding');
+        }
+
+        // Plain text models.
+        if (has(/\b(reasoning|thinking|reasoner|reason)\b/)) {
+            return res(['text'], ['text'], 'reasoning', 'Reasoning');
+        }
+
+        // The catalog knows this is an audio model, but the name carries no
+        // cue: most of these are speech synthesis checkpoints.
+        if (cap === 'audio') {
+            return res(['text'], ['audio'], 'tts', 'Text-to-speech');
+        }
+        return res(['text'], ['text'], 'chat', 'Text chat');
+    }
+
+    /**
+     * Everything a model card needs to explain a model: architecture/params,
+     * modality I/O and the KV profile used for the hardware hint.
+     */
+    function analyzeModel(model, file) {
+        const m = model || {};
+        const f = file || (Array.isArray(m.files) && m.files.length ? m.files[0] : m);
+        const quant = resolveQuantFormat(f);
+        const info = inferModelInfo(m, quant, f.fileSize);
+        const modalities = classifyModalities(m);
+        return {
+            isMoE: info.isMoE,
+            totalParams: info.total,
+            activeParams: info.active,
+            paramsEstimated: info.estimated,
+            weightGB: info.weightGB,
+            quant,
+            kvProfile: inferKvProfile(m.modelName),
+            input: modalities.input,
+            output: modalities.output,
+            task: modalities.task,
+            taskLabel: modalities.taskLabel
+        };
+    }
+
     const api = {
         GB, GIB, QUANTS, KV_PROFILES, MODEL_PRESETS, GPU_PRESETS, RAM_OPTIONS,
-        SSD_PRESETS, SCENARIOS, LEGACY_MHA_BYTES_PER_TOKEN,
+        SSD_PRESETS, SCENARIOS, LEGACY_MHA_BYTES_PER_TOKEN, MODALITY_LABELS,
+        CARD_CONTEXT, CARD_VRAM_TIERS,
         quantWeightGB, kvSizeGB, calculate, estimateCard, nextNiceRam,
         formatContext, fmtGB, fmtSpeed,
-        quantBpw, resolveQuantFormat, inferKvProfile, inferModelInfo
+        quantBpw, resolveQuantFormat, inferKvProfile, inferModelInfo,
+        classifyModalities, analyzeModel
     };
 
     if (typeof module !== 'undefined' && module.exports) {
