@@ -594,7 +594,10 @@ class PremiumGGUFApp {
                class="gguf-loader-run-btn" 
                target="_blank" 
                rel="noopener noreferrer">
-                <span class="btn-icon">🔋</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="6" y="6" width="12" height="12" rx="2"/>
+                    <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>
+                </svg>
                 Run with GGUF Loader
             </a>
         `;
@@ -717,49 +720,70 @@ class PremiumGGUFApp {
         return buttons;
     }
     
+    /**
+     * MoE-aware hardware hint for a single GGUF file.
+     *
+     * The full planning model lives in js/hardware-calculator.js. A card only
+     * needs a defensible minimum class for the selected file, so we delegate
+     * to HardwareCalc.estimateCard() and fall back to the legacy size-only
+     * heuristic if the calculator script failed to load.
+     */
     generateHardwareRequirements(model) {
-        // Estimate hardware requirements based on file size
-        const fileSize = model.fileSize || 0;
-        const fileSizeGB = fileSize / (1024 * 1024 * 1024);
-        
-        let cpu = '2+';
-        let ram = '4GB';
-        let gpu = '❌';
-        
-        // Estimate requirements based on model size
-        if (fileSizeGB > 20) {
-            cpu = '8+';
-            ram = '32GB';
-            gpu = 'Req';
-        } else if (fileSizeGB > 10) {
-            cpu = '6+';
-            ram = '16GB';
-            gpu = 'Opt';
-        } else if (fileSizeGB > 5) {
-            cpu = '4+';
-            ram = '8GB';
-            gpu = 'Opt';
+        const file = model || {};
+        const weightGB = (file.fileSize || 0) / (1024 * 1024 * 1024);
+        const isMoE = String(file.modelCapability || '').toLowerCase() === 'moe' ||
+            /\bA\d+(?:\.\d+)?B\b/i.test(String(file.modelName || ''));
+
+        let est;
+        if (window.HardwareCalc && typeof window.HardwareCalc.estimateCard === 'function') {
+            est = window.HardwareCalc.estimateCard(file.fileSize || 0, { isMoE });
+        } else {
+            // Legacy fallback (kept only so a failed calculator script cannot
+            // leave cards without a hardware hint).
+            let vram = 4;
+            let ram = 8;
+            let stream = false;
+            if (weightGB + 2 > 48) {
+                vram = isMoE ? 8 : 80;
+                ram = isMoE ? 64 : Math.ceil((weightGB + 2) / 64) * 64;
+                stream = isMoE;
+            } else if (weightGB + 2 > 24) {
+                vram = isMoE ? 24 : 48;
+                ram = 64;
+            } else if (weightGB + 2 > 16) {
+                vram = 24;
+                ram = 32;
+            } else if (weightGB + 2 > 12) {
+                vram = 16;
+                ram = 32;
+            } else if (weightGB + 2 > 8) {
+                vram = 12;
+                ram = 16;
+            } else {
+                vram = 8;
+                ram = 16;
+            }
+            est = { vram, ram, stream, weightGB };
         }
-        
-        // Use actual hardware requirements if available
-        if (model.minCpuCores) cpu = `${model.minCpuCores}+`;
-        if (model.minRamGB) ram = `${model.minRamGB}GB`;
-        if (model.gpuRequired !== undefined) {
-            gpu = model.gpuRequired ? 'Req' : 'No';
-        }
-        
+
+        const ramLabel = est.ram >= 1024
+            ? `${(est.ram / 1024).toFixed(est.ram % 1024 === 0 ? 0 : 1)}TB`
+            : `${est.ram}GB`;
+        const vramLabel = est.vram > 0 ? `${est.vram}GB${est.stream ? '+' : ''}` : '—';
+        const title = `Model file: ${weightGB.toFixed(1)} GB. Planning hint for this file — open the Hardware Fit Calculator for exact VRAM / RAM / NVMe placement.`;
+
         return `
-            <div class="hw-spec">
-                <span class="hw-label">Core:</span>
-                <span class="hw-value">${cpu}</span>
+            <div class="hw-spec" title="${title}">
+                <span class="hw-label">VRAM</span>
+                <span class="hw-value">${vramLabel}</span>
             </div>
-            <div class="hw-spec">
-                <span class="hw-label">RAM:</span>
-                <span class="hw-value">${ram}</span>
+            <div class="hw-spec" title="${title}">
+                <span class="hw-label">RAM</span>
+                <span class="hw-value">${ramLabel}</span>
             </div>
-            <div class="hw-spec">
-                <span class="hw-label">GPU:</span>
-                <span class="hw-value">${gpu}</span>
+            <div class="hw-spec${est.stream ? ' hw-stream' : ''}" title="${title}">
+                <span class="hw-label">SSD</span>
+                <span class="hw-value">${est.stream ? 'NVMe stream' : 'fits'}</span>
             </div>
         `;
     }

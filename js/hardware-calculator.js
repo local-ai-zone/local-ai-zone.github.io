@@ -1,0 +1,1121 @@
+/**
+ * Local AI Zone — Hardware Fit Calculator
+ *
+ * MoE-aware memory planning across VRAM, system RAM and NVMe SSD streaming,
+ * with modern KV-cache profiles (DeepSeek V4.1 CSA2 + FP4 ≈ 890 B/token).
+ *
+ * Pure calculation functions are exported on window.HardwareCalc (and
+ * module.exports in Node) so the catalog card estimator and tests can reuse
+ * the same model. No dependencies, no network requests, O(1) per update.
+ */
+(function (global) {
+    'use strict';
+
+    const GB = 1e9;
+    const GIB = 1024 * 1024 * 1024;
+
+    const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+    const num = (value, fallback = 0) => {
+        const parsed = parseFloat(value);
+        return Number.isFinite(parsed) ? parsed : fallback;
+    };
+
+    // Average bits per weight for common GGUF quantisations (includes
+    // per-block scales/metadata at a practical average).
+    const QUANTS = {
+        'IQ1_S': { label: 'IQ1_S — 1.75 bpw', bpw: 1.75 },
+        'IQ1_M': { label: 'IQ1_M — 2.0 bpw', bpw: 2.0 },
+        'UD-IQ2_XXS': { label: 'UD-IQ2_XXS — 2.06 bpw', bpw: 2.06 },
+        'IQ2_XS': { label: 'IQ2_XS — 2.31 bpw', bpw: 2.31 },
+        'IQ2_S': { label: 'IQ2_S — 2.5 bpw', bpw: 2.5 },
+        'IQ3_XXS': { label: 'IQ3_XXS — 3.06 bpw', bpw: 3.06 },
+        'IQ3_S': { label: 'IQ3_S — 3.44 bpw', bpw: 3.44 },
+        'Q3_K_M': { label: 'Q3_K_M — 3.91 bpw', bpw: 3.91 },
+        'UD-IQ4_XS': { label: 'UD-IQ4_XS — 4.25 bpw', bpw: 4.25 },
+        'Q4_0': { label: 'Q4_0 — 4.5 bpw', bpw: 4.5 },
+        'Q4_K_M': { label: 'Q4_K_M — 4.8 bpw', bpw: 4.8 },
+        'UD-Q4_K_XL': { label: 'UD-Q4_K_XL — 4.85 bpw', bpw: 4.85 },
+        'Q5_K_M': { label: 'Q5_K_M — 5.67 bpw', bpw: 5.67 },
+        'Q6_K': { label: 'Q6_K — 6.56 bpw', bpw: 6.56 },
+        'FP8': { label: 'FP8 — 8.0 bpw', bpw: 8.0 },
+        'Q8_0': { label: 'Q8_0 — 8.5 bpw', bpw: 8.5 },
+        'BF16': { label: 'BF16 — 16.0 bpw', bpw: 16.0 }
+    };
+
+    // Per-token KV-cache profiles. These are the heart of the "KV is now
+    // cheap" correction: 890 B/token means ~0.89 GB for 1M tokens, while
+    // legacy BF16 MHA still needs ~524 GB for the same context.
+    const KV_PROFILES = {
+        'csa2-fp4': {
+            label: 'DeepSeek V4.1 — CSA2 + FP4 (890 B/token)',
+            bytesPerToken: 890,
+            note: 'DeepSeek V4.1 Flash: CED projected cache + CSA2 cross-layer reuse + FP4 (E2M1) KV + SWA bounded replay. 890 B/token → 0.89 GB at 1M tokens.'
+        },
+        'mla-v4-fp8': {
+            label: 'DeepSeek V4 — sparse MLA + FP8 (3,456 B/token)',
+            bytesPerToken: 3456,
+            note: 'DeepSeek V4 Flash/Pro sparse MLA cache: 3,456 B/token → 3.46 GB at 1M tokens (4× V4.1).'
+        },
+        'mla-fp8': {
+            label: 'MLA + FP8 — 61 layers, 576 latent (35 KB/token)',
+            bytesPerToken: 35136,
+            note: 'Classic MLA (DeepSeek V3/R1 style): 61 layers × (512 + 64) latent × 1 byte = 35,136 B/token → 35.1 GB at 1M.'
+        },
+        'gqa-fp8': {
+            label: 'GQA + FP8 — 48 layers, 8 KV heads (98 KB/token)',
+            bytesPerToken: 98304,
+            note: 'Standard 48-layer GQA with 8 KV heads × 128 dim, FP8 KV: 48 × 8 × 128 × 2 × 1 B = 98,304 B/token → 98.3 GB at 1M.'
+        },
+        'gqa-bf16': {
+            label: 'GQA + BF16 — 48 layers, 8 KV heads (197 KB/token)',
+            bytesPerToken: 196608,
+            note: 'Legacy BF16 GQA (2024–25 default): 196,608 B/token → 196.6 GB at 1M. Most old "1M needs hundreds of GB" claims assume this or MHA.'
+        },
+        'mha-bf16': {
+            label: 'MHA + BF16 — 32 layers, 32 heads (524 KB/token)',
+            bytesPerToken: 524288,
+            note: 'Legacy BF16 multi-head attention: 524,288 B/token → 524.3 GB at 1M. This is the assumption the new KV compression work replaced.'
+        },
+        'linear': {
+            label: 'Linear / hybrid attention — constant state (~0.05 GB)',
+            bytesPerToken: 0,
+            fixedGB: 0.05,
+            note: 'Gated DeltaNet / linear-attention hybrids keep a fixed-size recurrent state, so cache memory does not grow with context.'
+        },
+        'custom': {
+            label: 'Custom — enter bytes per token',
+            bytesPerToken: null,
+            note: 'Enter a measured bytes/token figure from your runtime or model config.'
+        }
+    };
+
+    // Model presets. `weightGB` uses real-world GGUF build sizes where they
+    // are known (e.g. DeepSeek V4.1 Flash 1214 UD-IQ2_XXS ≈ 249 GB).
+    const MODEL_PRESETS = {
+        'deepseek-v4.1-flash': {
+            name: 'DeepSeek V4.1 Flash',
+            label: 'DeepSeek V4.1 Flash — 748B / 16B active',
+            total: 748,
+            active: 16,
+            quant: 'UD-IQ2_XXS',
+            weightGB: 249,
+            kvProfile: 'csa2-fp4',
+            kvBytes: 890,
+            context: 1000000
+        },
+        'deepseek-v4-flash': {
+            name: 'DeepSeek V4 Flash',
+            label: 'DeepSeek V4 Flash — 284B / 13B active',
+            total: 284,
+            active: 13,
+            quant: 'Q4_K_M',
+            weightGB: 160,
+            kvProfile: 'mla-v4-fp8',
+            kvBytes: 3456,
+            context: 1000000
+        },
+        'qwen4-35b-a3b': {
+            name: 'Qwen4 35B A3B',
+            label: 'Qwen4 35B A3B — 56B stored / 3B active',
+            total: 56,
+            active: 3,
+            quant: 'UD-IQ4_XS',
+            weightGB: 32,
+            kvProfile: 'linear',
+            kvBytes: 0,
+            context: 262144
+        },
+        'qwen3-coder-30b-a3b': {
+            name: 'Qwen3-Coder 30B A3B',
+            label: 'Qwen3-Coder 30B A3B — 30B / 3B active',
+            total: 30,
+            active: 3,
+            quant: 'Q4_K_M',
+            weightGB: 18.6,
+            kvProfile: 'gqa-fp8',
+            kvBytes: 98304,
+            context: 262144
+        },
+        'moe-235b-a22b': {
+            name: '235B A22B MoE',
+            label: '235B A22B MoE (Qwen3-235B class)',
+            total: 235,
+            active: 22,
+            quant: 'Q4_K_M',
+            weightGB: 142,
+            kvProfile: 'gqa-fp8',
+            kvBytes: 98304,
+            context: 131072
+        },
+        'moe-100b-a10b': {
+            name: 'Generic 100B A10B MoE',
+            label: 'Generic 100B A10B MoE',
+            total: 100,
+            active: 10,
+            quant: 'Q4_K_M',
+            weightGB: 60.6,
+            kvProfile: 'gqa-fp8',
+            kvBytes: 98304,
+            context: 131072
+        },
+        'custom': {
+            name: 'Custom model',
+            label: 'Custom model — edit the fields',
+            custom: true
+        }
+    };
+
+    const GPU_PRESETS = {
+        'none': { label: 'No discrete GPU', vram: 0, bw: 0 },
+        'gtx-1660': { label: 'GTX 1660 6GB', vram: 6, bw: 192 },
+        'rtx-3060': { label: 'RTX 3060 12GB', vram: 12, bw: 360 },
+        'rtx-4060ti': { label: 'RTX 4060 Ti 16GB', vram: 16, bw: 288 },
+        'rtx-3090': { label: 'RTX 3090 24GB', vram: 24, bw: 936 },
+        'rtx-4090': { label: 'RTX 4090 24GB', vram: 24, bw: 1008 },
+        'rtx-5090': { label: 'RTX 5090 32GB', vram: 32, bw: 1792 },
+        'rtx-pro-6000': { label: 'RTX PRO 6000 96GB', vram: 96, bw: 1792 },
+        'a100': { label: 'A100 80GB', vram: 80, bw: 2039 },
+        'h100': { label: 'H100 80GB', vram: 80, bw: 3350 },
+        'custom': { label: 'Custom GPU — edit VRAM and bandwidth' }
+    };
+
+    const RAM_OPTIONS = [8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256, 384, 512, 768, 1024];
+    const NICE_RAM = [8, 16, 24, 32, 48, 64, 96, 128, 192, 256, 384, 512, 768, 1024];
+
+    const SSD_PRESETS = {
+        'sata': { label: 'SATA SSD — 0.55 GB/s', read: 0.55 },
+        'pcie3': { label: 'NVMe PCIe 3.0 — 3.5 GB/s', read: 3.5 },
+        'pcie4': { label: 'NVMe PCIe 4.0 — 7 GB/s', read: 7 },
+        'pcie5': { label: 'NVMe PCIe 5.0 — 14 GB/s', read: 14 }
+    };
+
+    // Quick hardware scenarios. `placement` deliberately changes with the
+    // scenario so "CPU only" and "Unified" behave the way the label says.
+    const SCENARIOS = {
+        'budget': {
+            label: '8GB + 32GB',
+            placement: 'auto', gpu: 'custom', vram: 8, gpuBw: 360,
+            ram: 32, ramBw: 90, ssd: 'pcie4', ssdFree: 1000
+        },
+        'mainstream': {
+            label: '8GB + 64GB',
+            placement: 'auto', gpu: 'custom', vram: 8, gpuBw: 360,
+            ram: 64, ramBw: 90, ssd: 'pcie4', ssdFree: 1000
+        },
+        'enthusiast': {
+            label: '24GB + 64GB',
+            placement: 'auto', gpu: 'rtx-3090', vram: 24, gpuBw: 936,
+            ram: 64, ramBw: 90, ssd: 'pcie4', ssdFree: 1000
+        },
+        'cpu': {
+            label: 'CPU only + 128GB',
+            placement: 'cpu', gpu: 'none', vram: 0, gpuBw: 0,
+            ram: 128, ramBw: 90, ssd: 'pcie4', ssdFree: 1000
+        },
+        'unified': {
+            label: '128GB unified',
+            placement: 'unified', gpu: 'none', vram: 0, gpuBw: 0,
+            ram: 128, ramBw: 256, ssd: 'pcie4', ssdFree: 1000
+        },
+        'server': {
+            label: 'Server 512GB',
+            placement: 'auto', gpu: 'rtx-pro-6000', vram: 96, gpuBw: 1792,
+            ram: 512, ramBw: 400, ssd: 'pcie5', ssdFree: 2000
+        }
+    };
+
+    const LEGACY_MHA_BYTES_PER_TOKEN = 524288;
+
+    /* ---------------------------------------------------------------------
+     * Pure calculation helpers
+     * ------------------------------------------------------------------- */
+
+    function quantWeightGB(totalParamsB, bpw) {
+        const total = Math.max(0, num(totalParamsB, 0));
+        const bits = Math.max(0, num(bpw, 0));
+        // 1.01 adds ~1% for GGUF metadata / tokenizer / alignment.
+        return (total * bits / 8) * 1.01;
+    }
+
+    function kvSizeGB(profileId, bytesPerToken, context) {
+        const profile = KV_PROFILES[profileId] || KV_PROFILES['csa2-fp4'];
+        if (profile.fixedGB != null) return profile.fixedGB;
+        const bytes = Math.max(0, num(bytesPerToken, profile.bytesPerToken || 0));
+        const ctx = Math.max(1, num(context, 0));
+        return (bytes * ctx) / GB;
+    }
+
+    function nextNiceRam(requiredGB) {
+        const need = Math.max(8, Math.ceil(requiredGB));
+        for (const option of NICE_RAM) {
+            if (option >= need) return option;
+        }
+        return Math.ceil(need / 128) * 128;
+    }
+
+    /**
+     * Plan a model run across VRAM, system RAM and NVMe.
+     *
+     * @param {Object} raw
+     * @returns {Object} full result used by the UI and tests
+     */
+    function calculate(raw) {
+        const input = raw || {};
+        const totalParams = Math.max(0, num(input.totalParams, 0));
+        const activeParams = clamp(num(input.activeParams, totalParams), 0, totalParams || 0);
+        const weightGB = Math.max(0, num(input.weightGB, 0));
+        const context = Math.max(1, num(input.context, 0));
+        const placement = ['auto', 'gpu', 'cpu', 'unified'].includes(input.placement)
+            ? input.placement : 'auto';
+
+        const vram = Math.max(0, num(input.vram, 0));
+        const gpuBW = Math.max(0, num(input.gpuBW, 0));
+        const ram = Math.max(0, num(input.ram, 0));
+        const ramBW = Math.max(0, num(input.ramBW, 0));
+        const ssdRead = Math.max(0, num(input.ssdRead, 0));
+        const freeSSD = Math.max(0, num(input.freeSSD, 0));
+
+        const kvProfileId = KV_PROFILES[input.kvProfile] ? input.kvProfile : 'csa2-fp4';
+        const kvProfile = KV_PROFILES[kvProfileId];
+        const kvBytesPerToken = Math.max(0, num(input.kvBytes, kvProfile.bytesPerToken || 0));
+        const kvGB = kvProfile.fixedGB != null
+            ? kvProfile.fixedGB
+            : (kvBytesPerToken * context) / GB;
+
+        const isMoE = totalParams > 0 && activeParams < totalParams * 0.9;
+        const activeWeightGB = totalParams > 0 ? weightGB * (activeParams / totalParams) : 0;
+
+        const vramReserve = vram > 0 ? clamp(vram * 0.08, 0.6, 2.0) + 0.4 : 0;
+        const usableVRAM = Math.max(0, vram - vramReserve);
+
+        let osReserve = ram > 0 ? clamp(ram * 0.20, 2.5, 24) : 0;
+        if (placement === 'unified') {
+            osReserve = ram > 0 ? clamp(ram * 0.20, 3, 24) : 0;
+        }
+        const usableRAM = Math.max(0, ram - osReserve);
+
+        let vramW = 0;
+        let ramW = 0;
+        let ssdW = 0;
+        let kvTier = 'none';
+        let kvOverflow = 0;
+        let vramShortfall = 0;
+        let feasible = true;
+        let reason = '';
+
+        if (weightGB <= 0) {
+            feasible = false;
+            reason = 'Enter a model weight size or parameters + quantization.';
+        } else if (placement === 'gpu') {
+            if (vram <= 0) {
+                feasible = false;
+                reason = 'GPU-only placement needs a GPU with VRAM.';
+                vramW = weightGB;
+                kvTier = 'vram';
+            } else if (weightGB + kvGB > usableVRAM + 1e-9) {
+                feasible = false;
+                vramShortfall = weightGB + kvGB - usableVRAM;
+                vramW = weightGB;
+                kvTier = 'vram';
+            } else {
+                vramW = weightGB;
+                kvTier = 'vram';
+            }
+        } else if (placement === 'unified') {
+            if (kvGB > usableRAM + 1e-9) {
+                feasible = false;
+                kvOverflow = kvGB - usableRAM;
+                kvTier = 'ram';
+                ramW = 0;
+                ssdW = weightGB;
+            } else {
+                kvTier = 'ram';
+                ramW = Math.min(weightGB, Math.max(0, usableRAM - kvGB));
+                ssdW = Math.max(0, weightGB - ramW);
+            }
+        } else if (placement === 'cpu') {
+            if (kvGB > usableRAM + 1e-9) {
+                feasible = false;
+                kvOverflow = kvGB - usableRAM;
+                kvTier = 'ram';
+                ramW = Math.min(weightGB, usableRAM);
+                ssdW = Math.max(0, weightGB - ramW);
+            } else {
+                kvTier = 'ram';
+                ramW = Math.min(weightGB, Math.max(0, usableRAM - kvGB));
+                ssdW = Math.max(0, weightGB - ramW);
+            }
+            vramW = 0;
+        } else {
+            // auto: KV first (VRAM when it comfortably fits), then weights into
+            // VRAM, then RAM, then the remainder streams from SSD.
+            if (vram > 0 && kvGB <= usableVRAM * 0.6 + 1e-9) {
+                kvTier = 'vram';
+            } else if (kvGB <= usableRAM + 1e-9) {
+                kvTier = 'ram';
+            } else {
+                feasible = false;
+                kvOverflow = kvGB - usableRAM;
+                kvTier = 'ram';
+            }
+            const remVram = Math.max(0, usableVRAM - (kvTier === 'vram' ? kvGB : 0));
+            vramW = vram > 0 ? Math.min(weightGB, remVram) : 0;
+            const remW = Math.max(0, weightGB - vramW);
+            const remRam = Math.max(0, usableRAM - (kvTier === 'ram' ? kvGB : 0));
+            ramW = Math.min(remW, remRam);
+            ssdW = Math.max(0, remW - ramW);
+        }
+
+        // The GGUF file itself must exist on the SSD even when it fits in RAM.
+        const storageShortfall = Math.max(0, weightGB - freeSSD);
+        const storageFeasible = storageShortfall <= 1e-9;
+
+        const usedVRAM = vramW + (kvTier === 'vram' ? kvGB : 0);
+        const usedRAM = ramW + (kvTier === 'ram' ? kvGB : 0) + osReserve;
+
+        // ---- Decode estimate -------------------------------------------------
+        let decodeTokS = 0;
+        let ssdActiveGB = 0;
+        let ramActiveGB = 0;
+        let vramActiveGB = 0;
+        let bottleneck = '—';
+        let canEstimateSpeed = feasible && storageFeasible && weightGB > 0;
+
+        if (canEstimateSpeed) {
+            const ssdFrac = weightGB > 0 ? ssdW / weightGB : 0;
+            if (ssdW > 0.01) {
+                // MoE routing is skewed: hot experts stay resident, so the
+                // SSD only serves the cold tail. Dense models re-read
+                // everything each token, so they use the linear fraction.
+                ssdActiveGB = isMoE
+                    ? activeWeightGB * Math.pow(ssdFrac, 2.5)
+                    : activeWeightGB * ssdFrac;
+            }
+            const residentActive = Math.max(0, activeWeightGB - ssdActiveGB);
+            const residentW = vramW + ramW;
+            vramActiveGB = residentW > 0 ? residentActive * (vramW / residentW) : 0;
+            ramActiveGB = residentW > 0 ? residentActive * (ramW / residentW) : 0;
+
+            const ssdEff = Math.min(ssdRead * 0.55, 5.0);
+            const tv = vramActiveGB > 0 ? (gpuBW > 0 ? vramActiveGB / gpuBW : Infinity) : 0;
+            const tr = ramActiveGB > 0 ? (ramBW > 0 ? ramActiveGB / ramBW : Infinity) : 0;
+            const ts = ssdActiveGB > 0 ? (ssdEff > 0 ? ssdActiveGB / ssdEff : Infinity) : 0;
+            const seconds = tv + tr + ts;
+
+            if (seconds > 0 && Number.isFinite(seconds)) {
+                const streaming = ssdW > 0.01;
+                let specMult = 1.0;
+                let efficiency = 0.5;
+                if (isMoE) {
+                    specMult = streaming ? 6.0 : 1.5;
+                    efficiency = streaming ? 0.65 : 0.35;
+                }
+                decodeTokS = (1 / seconds) * specMult * efficiency;
+                if (ts >= tv && ts >= tr) bottleneck = 'NVMe random reads';
+                else if (tr >= tv) bottleneck = 'DDR memory bandwidth';
+                else bottleneck = 'GPU memory bandwidth';
+            }
+        }
+
+        // ---- Verdict + advice ------------------------------------------------
+        let status = 'good';
+        let badge = 'FITS';
+        let title = '';
+        let detail = '';
+        const streaming = ssdW > 0.01;
+
+        if (weightGB <= 0) {
+            status = 'bad';
+            badge = 'ADD A MODEL';
+            title = 'Enter model details';
+            detail = 'Pick a preset or enter total parameters, active parameters and a quantization.';
+        } else if (!storageFeasible) {
+            status = 'bad';
+            badge = 'NEEDS DISK SPACE';
+            title = 'Not enough free SSD space';
+            detail = `The GGUF file needs ${fmtGB(weightGB)} GB on disk; free ${fmtGB(storageShortfall)} GB more space.`;
+        } else if (vramShortfall > 0 || (placement === 'gpu' && vram <= 0)) {
+            status = 'bad';
+            badge = 'WON\u2019T FIT IN VRAM';
+            title = placement === 'gpu' && vram <= 0
+                ? 'GPU-only placement needs a GPU'
+                : `Short by ${fmtGB(vramShortfall)} GB of VRAM`;
+            detail = placement === 'gpu' && vram <= 0
+                ? 'Pick a GPU or switch Placement to Auto / CPU + RAM to use system memory.'
+                : `GPU-only needs ${fmtGB(weightGB + kvGB)} GB for weights + KV cache; ${vram} GB leaves ${fmtGB(usableVRAM)} GB after ${fmtGB(vramReserve)} GB reserve. Switch Placement to Auto to spill into RAM + NVMe.`;
+        } else if (kvOverflow > 0) {
+            status = 'bad';
+            badge = 'KV CACHE TOO BIG';
+            title = `KV cache alone exceeds RAM by ${fmtGB(kvOverflow)} GB`;
+            detail = `${fmtGB(kvGB)} GB of KV cache at ${formatContext(context)} tokens does not fit in ${fmtGB(usableRAM)} GB of usable RAM. Reduce context, choose a more efficient KV profile, or add RAM.`;
+        } else if (streaming) {
+            if (isMoE) {
+                status = 'good';
+                badge = 'FITS \u00b7 SSD STREAMING';
+                title = 'Runs with SSD streaming';
+                detail = `${fmtGB(ssdW)} GB of weights stay on NVMe and stream in as experts are routed. VRAM holds ${fmtGB(vramW)} GB, RAM holds ${fmtGB(ramW)} GB, and the KV cache (${fmtGB(kvGB)} GB) lives in ${kvTier === 'vram' ? 'VRAM' : 'RAM'}.`;
+            } else {
+                status = 'warn';
+                badge = 'DENSE \u00b7 SSD STREAMING';
+                title = 'Runs, but dense streaming is impractical';
+                detail = `A dense model re-reads every layer's weights for every token. ${fmtGB(ssdW)} GB on NVMe will make decode extremely slow — use more RAM, a smaller quant, or an MoE model instead.`;
+            }
+        } else if (placement === 'unified' && ssdW <= 0.01) {
+            status = 'good';
+            badge = 'FITS \u00b7 UNIFIED MEMORY';
+            title = 'Fits in unified memory';
+            detail = `All ${fmtGB(weightGB)} GB of weights and ${fmtGB(kvGB)} GB of KV cache fit in ${ram} GB of unified memory with ${fmtGB(osReserve)} GB reserved for the OS. Decode is bound by the unified memory bandwidth (${ramBW || 0} GB/s).`;
+        } else if (vramW > 0.01 && ramW <= 0.01) {
+            status = 'good';
+            badge = 'FITS \u00b7 VRAM';
+            title = 'Fits fully in VRAM';
+            detail = `All ${fmtGB(weightGB)} GB of weights and ${fmtGB(kvGB)} GB of KV cache fit in ${vram} GB of VRAM — no RAM spill and no SSD streaming.`;
+        } else {
+            status = 'good';
+            badge = placement === 'cpu' ? 'FITS \u00b7 CPU + RAM' : 'FITS \u00b7 RAM + VRAM';
+            title = placement === 'cpu' ? 'Runs from system RAM' : 'Fits in RAM + VRAM — no SSD streaming';
+            detail = placement === 'cpu'
+                ? `CPU-only mode keeps ${fmtGB(ramW)} GB of weights and ${fmtGB(kvGB)} GB of KV cache in system RAM. Decode is bound by DDR bandwidth (${ramBW || 0} GB/s), not the GPU.`
+                : `${fmtGB(vramW)} GB of weights sit in VRAM and ${fmtGB(ramW)} GB in system RAM; KV cache (${fmtGB(kvGB)} GB) is in ${kvTier === 'vram' ? 'VRAM' : 'RAM'}. Nothing is streamed from the SSD.`;
+        }
+
+        const advice = [];
+        if (weightGB > 0) {
+            if (!storageFeasible) {
+                advice.push(`Free ${fmtGB(storageShortfall)} GB more on the SSD — the model file alone needs ${fmtGB(weightGB)} GB.`);
+            }
+            if (vramShortfall > 0) {
+                advice.push(`Add ${fmtGB(vramShortfall)} GB more VRAM, or switch Placement to Auto to use RAM and NVMe.`);
+            }
+            if (kvOverflow > 0) {
+                const maxCtx = kvBytesPerToken > 0 ? Math.floor((usableRAM * GB) / kvBytesPerToken) : context;
+                advice.push(`KV cache needs ${fmtGB(kvGB)} GB at ${formatContext(context)}. Fit it in ${fmtGB(usableRAM)} GB of usable RAM at ${formatContext(Math.max(2048, maxCtx))} tokens, choose a more efficient KV profile, or add RAM.`);
+            }
+            if (feasible && storageFeasible && streaming) {
+                if (placement === 'unified') {
+                    const needPool = weightGB + kvGB + clamp((weightGB + kvGB) * 0.25, 3, 24);
+                    advice.push(`Add about ${fmtGB(Math.max(0, needPool - ram))} GB more unified memory to keep every weight in RAM and remove SSD streaming.`);
+                } else if (placement === 'cpu') {
+                    const needRam = weightGB + kvGB + clamp((weightGB + kvGB) * 0.2, 2.5, 24);
+                    const target = nextNiceRam(needRam);
+                    if (target > ram) advice.push(`Add ${target - ram} GB RAM (to ${target} GB) to keep every weight and the KV cache in system RAM and remove SSD streaming.`);
+                } else {
+                    const neededWithGpu = weightGB - usableVRAM + kvGB + osReserve;
+                    if (neededWithGpu > ram + 0.5) {
+                        const target = nextNiceRam(neededWithGpu);
+                        advice.push(`Add ${target - ram} GB RAM (to ${target} GB) to keep every weight in memory with the same ${vram} GB GPU and remove SSD streaming.`);
+                    }
+                    const needVram = weightGB + kvGB + vramReserve;
+                    if (needVram > vram) {
+                        advice.push(`Or add ${fmtGB(needVram - vram)} GB more VRAM to run the whole model on the GPU.`);
+                    }
+                }
+                if (isMoE) {
+                    advice.push(`Only ${fmtGB(ssdActiveGB)} GB is read from NVMe per token thanks to MoE routing and hot-expert caching — adding RAM helps more than a faster SSD.`);
+                } else {
+                    advice.push('Dense models stream every layer each token. Prefer a smaller quant, more RAM, or an MoE model with a small active-parameter count.');
+                }
+            } else if (feasible && storageFeasible && !streaming) {
+                const needVram = weightGB + kvGB + vramReserve;
+                if (placement !== 'unified' && needVram > vram && vram > 0) {
+                    advice.push(`No SSD streaming. Add ${fmtGB(needVram - vram)} GB more VRAM (to about ${nextNiceRam(needVram)} GB) to fit fully on the GPU.`);
+                } else if (placement === 'cpu') {
+                    advice.push('CPU + RAM mode: weights and KV cache are resident in RAM. Faster DDR bandwidth is the main lever for decode speed.');
+                } else if (placement === 'unified') {
+                    advice.push('Unified memory: weights and KV cache share the same pool. Faster LPDDR bandwidth is the main lever for decode speed.');
+                } else {
+                    advice.push('Fully resident — no streaming and no RAM spill. Decode is limited by GPU memory bandwidth.');
+                }
+                if (kvTier === 'ram' && vram > 0 && placement === 'auto') {
+                    const needKvVram = Math.max(0, kvGB - Math.max(0, usableVRAM - vramW));
+                    if (needKvVram > 0.5) {
+                        advice.push(`KV cache (${fmtGB(kvGB)} GB) sits in RAM. About ${fmtGB(needKvVram)} GB more VRAM would move attention onto the GPU.`);
+                    }
+                }
+            }
+        }
+
+        // KV efficiency comparison against legacy BF16 MHA at the same context.
+        const legacyKvGB = (LEGACY_MHA_BYTES_PER_TOKEN * context) / GB;
+        const kvRatio = kvGB > 0 ? legacyKvGB / kvGB : Infinity;
+
+        return {
+            placement,
+            input: {
+                totalParams, activeParams, weightGB, context, placement, vram, gpuBW,
+                ram, ramBW, ssdRead, freeSSD, kvProfile: kvProfileId, kvBytesPerToken
+            },
+            isMoE,
+            activeWeightGB,
+            weightGB,
+            kvGB,
+            kvBytesPerToken,
+            kvFixed: kvProfile.fixedGB != null,
+            legacyKvGB,
+            kvRatio,
+            vram,
+            ram,
+            ssdRead,
+            freeSSD,
+            vramReserve,
+            usableVRAM,
+            osReserve,
+            usableRAM,
+            vramW,
+            ramW,
+            ssdW,
+            kvTier,
+            usedVRAM,
+            usedRAM,
+            storageShortfall,
+            storageFeasible,
+            vramShortfall,
+            kvOverflow,
+            feasible: feasible && storageFeasible,
+            status,
+            badge,
+            title,
+            detail,
+            advice,
+            decodeTokS,
+            ssdActiveGB,
+            ramActiveGB,
+            vramActiveGB,
+            bottleneck,
+            ssdEffectiveRead: Math.min(ssdRead * 0.55, 5.0)
+        };
+    }
+
+    /**
+     * Catalog-card hardware hint. Deliberately simple and MoE-aware: the
+     * full calculator handles exact placement, while a card only needs a
+     * defensible "minimum class" hint for the selected file.
+     */
+    function estimateCard(fileSizeBytes, options) {
+        const opts = options || {};
+        const weightGB = Math.max(0, num(fileSizeBytes, 0)) / GIB;
+        const isMoE = !!opts.isMoE;
+        const need = weightGB + 2; // runtime / compute buffers; KV is small in modern profiles
+
+        if (weightGB <= 0) {
+            return { vram: 0, ram: 8, stream: false, weightGB: 0, tier: 'unknown' };
+        }
+        if (need <= 8) return { vram: 8, ram: 16, stream: false, weightGB, tier: 'vram' };
+        if (need <= 12) return { vram: 12, ram: 16, stream: false, weightGB, tier: 'vram' };
+        if (need <= 16) return { vram: 16, ram: 32, stream: false, weightGB, tier: 'vram' };
+        if (need <= 24) return { vram: 24, ram: 32, stream: false, weightGB, tier: 'vram' };
+
+        if (need <= 48) {
+            if (isMoE) return { vram: 24, ram: 64, stream: false, weightGB, tier: 'hybrid' };
+            return { vram: 48, ram: 64, stream: false, weightGB, tier: 'vram' };
+        }
+
+        if (isMoE) {
+            return { vram: 8, ram: 64, stream: true, weightGB, tier: 'stream' };
+        }
+        return { vram: 80, ram: nextNiceRam(need), stream: false, weightGB, tier: 'vram' };
+    }
+
+    function formatContext(context) {
+        if (context >= 1000000) return `${(context / 1000000).toFixed(context % 1000000 === 0 ? 0 : 1)}M`;
+        if (context >= 1000) return `${Math.round(context / 1000)}K`;
+        return `${context}`;
+    }
+
+    function fmtGB(value) {
+        if (!Number.isFinite(value)) return '—';
+        if (value >= 100) return String(Math.round(value * 10) / 10);
+        if (value >= 10) return value.toFixed(1);
+        return value.toFixed(2);
+    }
+
+    function fmtSpeed(value) {
+        if (!Number.isFinite(value) || value <= 0) return '—';
+        if (value >= 100) return String(Math.round(value));
+        if (value >= 10) return value.toFixed(0);
+        return value.toFixed(1);
+    }
+
+    const api = {
+        GB, GIB, QUANTS, KV_PROFILES, MODEL_PRESETS, GPU_PRESETS, RAM_OPTIONS,
+        SSD_PRESETS, SCENARIOS, LEGACY_MHA_BYTES_PER_TOKEN,
+        quantWeightGB, kvSizeGB, calculate, estimateCard, nextNiceRam,
+        formatContext, fmtGB, fmtSpeed
+    };
+
+    if (typeof module !== 'undefined' && module.exports) {
+        module.exports = api;
+    }
+    if (global) {
+        global.HardwareCalc = api;
+    }
+
+    /* ---------------------------------------------------------------------
+     * DOM controller (browser only)
+     * ------------------------------------------------------------------- */
+    if (typeof document === 'undefined') return;
+
+    function optionHTML(items) {
+        return items.map(([value, label]) => `<option value="${value}">${label}</option>`).join('');
+    }
+
+    function initCalculator() {
+        const root = document.getElementById('hw-calc');
+        if (!root) return;
+
+        const $ = (id) => document.getElementById(id);
+        const els = {
+            modelPreset: $('hw-model-preset'),
+            totalParams: $('hw-total-params'),
+            activeParams: $('hw-active-params'),
+            quant: $('hw-quant'),
+            weightGB: $('hw-weight-gb'),
+            weightHint: $('hw-weight-hint'),
+            contextRange: $('hw-context-range'),
+            context: $('hw-context'),
+            kvProfile: $('hw-kv-profile'),
+            kvBytes: $('hw-kv-bytes'),
+            kvNote: $('hw-kv-note'),
+            placement: $('hw-placement'),
+            gpu: $('hw-gpu'),
+            vram: $('hw-vram'),
+            gpuBw: $('hw-gpu-bw'),
+            ram: $('hw-ram'),
+            ramBw: $('hw-ram-bw'),
+            ssd: $('hw-ssd'),
+            ssdFree: $('hw-ssd-free'),
+            verdict: $('hw-verdict'),
+            kpiVram: $('hw-kpi-vram'),
+            kpiVramTag: $('hw-kpi-vram-tag'),
+            kpiVramNote: $('hw-kpi-vram-note'),
+            meterVram: $('hw-meter-vram'),
+            kpiRam: $('hw-kpi-ram'),
+            kpiRamTag: $('hw-kpi-ram-tag'),
+            kpiRamNote: $('hw-kpi-ram-note'),
+            meterRam: $('hw-meter-ram'),
+            kpiSsd: $('hw-kpi-ssd'),
+            kpiSsdTag: $('hw-kpi-ssd-tag'),
+            kpiSsdNote: $('hw-kpi-ssd-note'),
+            meterSsd: $('hw-meter-ssd'),
+            kpiKv: $('hw-kpi-kv'),
+            kpiKvTag: $('hw-kpi-kv-tag'),
+            kpiKvNote: $('hw-kpi-kv-note'),
+            stackBar: $('hw-stack'),
+            legend: $('hw-legend'),
+            speed: $('hw-speed'),
+            speedNote: $('hw-speed-note'),
+            advice: $('hw-advice'),
+            presetChips: Array.from(root.querySelectorAll('[data-model-preset]')),
+            scenarioButtons: Array.from(root.querySelectorAll('[data-scenario]')),
+            contextChips: Array.from(root.querySelectorAll('[data-ctx]'))
+        };
+
+        // Populate selects from the single source of truth.
+        els.modelPreset.innerHTML = optionHTML(
+            Object.entries(MODEL_PRESETS).map(([id, p]) => [id, p.label])
+        );
+        els.quant.innerHTML = optionHTML(
+            Object.entries(QUANTS).map(([id, q]) => [id, q.label])
+        );
+        els.kvProfile.innerHTML = optionHTML(
+            Object.entries(KV_PROFILES).map(([id, k]) => [id, k.label])
+        );
+        els.gpu.innerHTML = optionHTML(
+            Object.entries(GPU_PRESETS).map(([id, g]) => [id, g.label])
+        );
+        els.ram.innerHTML = optionHTML(
+            RAM_OPTIONS.map((gb) => [String(gb), `${gb} GB`])
+        );
+        els.ssd.innerHTML = optionHTML(
+            Object.entries(SSD_PRESETS).map(([id, s]) => [id, s.label])
+        );
+
+        const CTX_MIN = 2048;
+        const CTX_MAX = 4194304;
+        const LOG_MIN = Math.log(CTX_MIN);
+        const LOG_RATIO = Math.log(CTX_MAX / CTX_MIN);
+
+        function sliderToContext(value) {
+            const t = clamp(num(value, 0), 0, 100) / 100;
+            return Math.round(Math.exp(LOG_MIN + LOG_RATIO * t));
+        }
+        function contextToSlider(ctx) {
+            const t = (Math.log(clamp(ctx, CTX_MIN, CTX_MAX)) - LOG_MIN) / LOG_RATIO;
+            return Math.round(clamp(t, 0, 1) * 100);
+        }
+        function setContext(ctx, syncNumber = true) {
+            const value = clamp(Math.round(num(ctx, 8192)), CTX_MIN, CTX_MAX);
+            els.context.value = String(value);
+            els.contextRange.value = String(contextToSlider(value));
+            if (syncNumber) els.context.dataset.userSet = '1';
+            return value;
+        }
+
+        function markWeightAuto(auto) {
+            els.weightGB.dataset.manual = auto ? '0' : '1';
+            if (els.weightHint) {
+                els.weightHint.textContent = auto ? 'auto from params × bpw' : 'manual / preset build size';
+            }
+        }
+
+        function setWeightFromQuant() {
+            const total = Math.max(0, num(els.totalParams.value, 0));
+            const quant = QUANTS[els.quant.value] || QUANTS['Q4_K_M'];
+            els.weightGB.value = String(Math.round(quantWeightGB(total, quant.bpw) * 10) / 10);
+            markWeightAuto(true);
+        }
+
+        function applyPreset(id) {
+            const preset = MODEL_PRESETS[id];
+            if (!preset) return;
+            els.modelPreset.value = id;
+            if (!preset.custom) {
+                els.totalParams.value = String(preset.total);
+                els.activeParams.value = String(preset.active);
+                els.quant.value = preset.quant;
+                els.weightGB.value = String(preset.weightGB);
+                markWeightAuto(false);
+                els.kvProfile.value = preset.kvProfile;
+                els.kvBytes.value = String(preset.kvBytes);
+                setContext(preset.context);
+            }
+            els.presetChips.forEach((chip) => {
+                chip.classList.toggle('active', chip.dataset.modelPreset === id);
+                chip.setAttribute('aria-pressed', chip.dataset.modelPreset === id ? 'true' : 'false');
+            });
+            updateKvNote();
+            recalc();
+        }
+
+        function applyScenario(id) {
+            const scenario = SCENARIOS[id];
+            if (!scenario) return;
+            els.placement.value = scenario.placement;
+            els.gpu.value = scenario.gpu;
+            els.vram.value = String(scenario.vram);
+            els.gpuBw.value = String(scenario.gpuBw);
+            els.ram.value = String(scenario.ram);
+            els.ramBw.value = String(scenario.ramBw);
+            els.ssd.value = scenario.ssd;
+            els.ssdFree.value = String(scenario.ssdFree);
+            els.scenarioButtons.forEach((btn) => {
+                btn.classList.toggle('active', btn.dataset.scenario === id);
+                btn.setAttribute('aria-pressed', btn.dataset.scenario === id ? 'true' : 'false');
+            });
+            recalc();
+        }
+
+        function updateKvNote() {
+            const profile = KV_PROFILES[els.kvProfile.value] || KV_PROFILES['csa2-fp4'];
+            els.kvNote.textContent = profile.note;
+            if (profile.fixedGB != null) {
+                els.kvBytes.value = '0';
+                els.kvBytes.readOnly = true;
+                els.kvBytes.title = 'Linear / hybrid attention uses a fixed-size state; bytes per token does not apply.';
+            } else {
+                els.kvBytes.readOnly = false;
+                els.kvBytes.removeAttribute('title');
+            }
+        }
+
+        function readInputs() {
+            const kvProfileId = els.kvProfile.value;
+            const profile = KV_PROFILES[kvProfileId] || KV_PROFILES['csa2-fp4'];
+            return {
+                totalParams: num(els.totalParams.value, 0),
+                activeParams: num(els.activeParams.value, 0),
+                weightGB: num(els.weightGB.value, 0),
+                context: num(els.context.value, 8192),
+                kvProfile: kvProfileId,
+                kvBytes: num(els.kvBytes.value, profile.bytesPerToken || 0),
+                placement: els.placement.value,
+                vram: num(els.vram.value, 0),
+                gpuBW: num(els.gpuBw.value, 0),
+                ram: num(els.ram.value, 0),
+                ramBW: num(els.ramBw.value, 0),
+                ssdRead: (SSD_PRESETS[els.ssd.value] || SSD_PRESETS.pcie4).read,
+                freeSSD: num(els.ssdFree.value, 0)
+            };
+        }
+
+        function render(result, input) {
+            const modelPreset = MODEL_PRESETS[els.modelPreset.value] || MODEL_PRESETS.custom;
+            const ctxLabel = formatContext(result.input.context);
+
+            // Verdict
+            els.verdict.innerHTML = `
+                <div class="verdict-top">
+                    <span class="verdict-badge ${result.status}">${result.badge}</span>
+                    <span class="verdict-model">${modelPreset.name}</span>
+                </div>
+                <h3>${result.title}</h3>
+                <p>${result.detail}</p>
+            `;
+
+            // KPI: VRAM
+            if (result.vram > 0) {
+                els.kpiVramTag.textContent = `${result.vram} GB`;
+                els.kpiVram.textContent = `${fmtGB(result.usedVRAM)} / ${result.vram} GB`;
+                els.meterVram.style.width = `${clamp((result.usedVRAM / result.vram) * 100, 0, 100)}%`;
+                if (result.vramShortfall > 0) {
+                    els.kpiVramNote.textContent = `Short by ${fmtGB(result.vramShortfall)} GB — GPU-only placement cannot fit.`;
+                } else if (result.placement === 'cpu') {
+                    els.kpiVramNote.textContent = 'CPU-only placement — GPU is not used.';
+                } else {
+                    const kvPart = result.kvTier === 'vram' ? `weights ${fmtGB(result.vramW)} GB + KV ${fmtGB(result.kvGB)} GB` : `weights ${fmtGB(result.vramW)} GB`;
+                    els.kpiVramNote.textContent = `${kvPart}; ${fmtGB(result.vramReserve)} GB reserved for display + runtime.`;
+                }
+            } else {
+                els.kpiVramTag.textContent = '0 GB';
+                els.kpiVram.textContent = 'No GPU';
+                els.meterVram.style.width = '0%';
+                els.kpiVramNote.textContent = result.placement === 'unified'
+                    ? 'Unified memory: the RAM pool below is shared with the GPU.'
+                    : 'CPU-only: weights and KV cache live in system RAM.';
+            }
+
+            // KPI: RAM (weights + KV only; the OS/runtime reserve is shown in the note)
+            const ramLoad = result.ramW + (result.kvTier === 'ram' ? result.kvGB : 0);
+            els.kpiRamTag.textContent = `${result.ram} GB`;
+            els.kpiRam.textContent = `${fmtGB(ramLoad)} / ${result.ram} GB`;
+            els.meterRam.style.width = `${clamp((ramLoad / Math.max(1, result.ram)) * 100, 0, 100)}%`;
+            if (result.placement === 'unified') {
+                els.kpiRamNote.textContent = `Unified pool: weights ${fmtGB(result.ramW)} GB + KV ${fmtGB(result.kvGB)} GB; ${fmtGB(result.osReserve)} GB reserved for the OS.`;
+            } else if (result.kvOverflow > 0) {
+                els.kpiRamNote.textContent = `KV cache overflows usable RAM by ${fmtGB(result.kvOverflow)} GB.`;
+            } else {
+                const kvPart = result.kvTier === 'ram' ? ` + KV ${fmtGB(result.kvGB)} GB` : '';
+                els.kpiRamNote.textContent = `weights ${fmtGB(result.ramW)} GB${kvPart}; ${fmtGB(result.osReserve)} GB reserved for OS + apps.`;
+            }
+
+            // KPI: SSD
+            els.kpiSsdTag.textContent = `${fmtGB(result.weightGB)} GB model`;
+            els.kpiSsd.textContent = result.ssdW > 0.01
+                ? `${fmtGB(result.ssdW)} GB streamed`
+                : (result.storageFeasible ? 'No streaming' : 'Not enough space');
+            els.meterSsd.style.width = `${clamp((result.weightGB / Math.max(1, result.freeSSD)) * 100, 0, 100)}%`;
+            if (!result.storageFeasible) {
+                els.kpiSsdNote.textContent = `Needs ${fmtGB(result.weightGB)} GB free — short by ${fmtGB(result.storageShortfall)} GB.`;
+            } else if (result.ssdW > 0.01) {
+                els.kpiSsdNote.textContent = `${fmtGB(result.weightGB)} GB file · ~${fmtGB(result.ssdActiveGB)} GB read per token · ${result.ssdRead} GB/s class.`;
+            } else {
+                els.kpiSsdNote.textContent = `${fmtGB(result.weightGB)} GB file stored on disk; nothing streamed during decode.`;
+            }
+
+            // KPI: KV cache
+            if (result.kvFixed) {
+                els.kpiKvTag.textContent = 'fixed state';
+                els.kpiKv.textContent = `${fmtGB(result.kvGB)} GB`;
+                els.kpiKvNote.textContent = `Linear / hybrid attention at ${ctxLabel} tokens — cache does not grow with context.`;
+            } else {
+                const bpt = result.kvBytesPerToken >= 1000
+                    ? `${(result.kvBytesPerToken / 1024).toFixed(1)} KB/token`
+                    : `${Math.round(result.kvBytesPerToken)} B/token`;
+                els.kpiKvTag.textContent = bpt;
+                els.kpiKv.textContent = `${fmtGB(result.kvGB)} GB`;
+                const ratio = result.kvRatio;
+                const compare = Number.isFinite(ratio) && ratio >= 1.5
+                    ? `~${ratio >= 100 ? Math.round(ratio) : ratio.toFixed(1)}× smaller than BF16 MHA at ${ctxLabel}.`
+                    : (ratio < 1 ? 'Larger than the legacy BF16 MHA baseline at this context.' : 'Comparable to the legacy BF16 MHA baseline.');
+                els.kpiKvNote.textContent = `at ${ctxLabel} tokens · ${compare}`;
+            }
+
+            // Placement bar
+            const totalW = result.weightGB;
+            if (totalW > 0) {
+                const segs = [
+                    { key: 'vram', label: 'VRAM', gb: result.vramW },
+                    { key: 'ram', label: 'RAM', gb: result.ramW },
+                    { key: 'ssd', label: 'NVMe SSD', gb: result.ssdW }
+                ];
+                els.stackBar.innerHTML = segs
+                    .filter((s) => s.gb > 0.01)
+                    .map((s) => `<span class="stack-seg ${s.key}" style="width:${(s.gb / totalW) * 100}%" title="${s.label}: ${fmtGB(s.gb)} GB"></span>`)
+                    .join('');
+                els.legend.innerHTML = segs
+                    .filter((s) => s.gb > 0.01)
+                    .map((s) => `<span class="legend-item"><i class="dot ${s.key}"></i>${s.label} <strong>${fmtGB(s.gb)} GB</strong> <em>${Math.round((s.gb / totalW) * 100)}%</em></span>`)
+                    .join('');
+            } else {
+                els.stackBar.innerHTML = '';
+                els.legend.innerHTML = '';
+            }
+
+            // Speed
+            if (result.decodeTokS > 0) {
+                els.speed.textContent = `~${fmtSpeed(result.decodeTokS)} tok/s`;
+                const rangeLow = result.decodeTokS * 0.6;
+                const rangeHigh = result.decodeTokS * 1.6;
+                els.speedNote.textContent = `Single-stream decode estimate: ${fmtSpeed(rangeLow)}–${fmtSpeed(rangeHigh)} tok/s (±40%). Bottleneck: ${result.bottleneck}. Active weights read per token: ${fmtGB(result.activeWeightGB)} GB.`;
+            } else if (!result.feasible) {
+                els.speed.textContent = '—';
+                els.speedNote.textContent = 'Decode estimate unavailable until the memory plan fits.';
+            } else {
+                els.speed.textContent = '—';
+                els.speedNote.textContent = 'Add hardware bandwidth (GPU / RAM / SSD) to estimate decode speed.';
+            }
+
+            // Advice
+            if (result.advice.length) {
+                els.advice.innerHTML = `
+                    <h4>What to change</h4>
+                    <ul>${result.advice.map((tip) => `<li>${tip}</li>`).join('')}</ul>
+                `;
+            } else {
+                els.advice.innerHTML = '';
+            }
+
+            // Keep the slider in sync with typed context values.
+            els.contextRange.value = String(contextToSlider(result.input.context));
+            els.context.dataset.lastContext = String(result.input.context);
+        }
+
+        function recalc() {
+            const input = readInputs();
+            const result = calculate(input);
+            render(result, input);
+        }
+
+        // ---- Event wiring ---------------------------------------------------
+        els.modelPreset.addEventListener('change', () => applyPreset(els.modelPreset.value));
+        els.presetChips.forEach((chip) => {
+            chip.addEventListener('click', () => applyPreset(chip.dataset.modelPreset));
+        });
+
+        els.totalParams.addEventListener('input', () => {
+            setWeightFromQuant();
+            recalc();
+        });
+        els.quant.addEventListener('change', () => {
+            setWeightFromQuant();
+            recalc();
+        });
+        els.weightGB.addEventListener('input', () => {
+            markWeightAuto(false);
+            recalc();
+        });
+        els.activeParams.addEventListener('input', recalc);
+
+        els.contextRange.addEventListener('input', () => {
+            setContext(sliderToContext(els.contextRange.value), false);
+            recalc();
+        });
+        els.context.addEventListener('input', () => {
+            recalc();
+        });
+        els.context.addEventListener('blur', () => {
+            setContext(els.context.value, false);
+            recalc();
+        });
+        els.contextChips.forEach((chip) => {
+            chip.addEventListener('click', () => {
+                setContext(chip.dataset.ctx, false);
+                recalc();
+            });
+        });
+
+        els.kvProfile.addEventListener('change', () => {
+            const profile = KV_PROFILES[els.kvProfile.value];
+            if (profile && profile.bytesPerToken != null) {
+                els.kvBytes.value = String(profile.bytesPerToken);
+            }
+            updateKvNote();
+            recalc();
+        });
+        els.kvBytes.addEventListener('input', () => {
+            const profile = KV_PROFILES[els.kvProfile.value];
+            if (profile && profile.fixedGB == null) {
+                els.kvProfile.value = 'custom';
+                updateKvNote();
+                els.kvBytes.value = els.kvBytes.value;
+            }
+            recalc();
+        });
+
+        els.gpu.addEventListener('change', () => {
+            const preset = GPU_PRESETS[els.gpu.value];
+            if (preset && els.gpu.value !== 'custom') {
+                els.vram.value = String(preset.vram);
+                els.gpuBw.value = String(preset.bw);
+            }
+            recalc();
+        });
+        [els.vram, els.gpuBw].forEach((input) => {
+            input.addEventListener('input', () => {
+                els.gpu.value = 'custom';
+                recalc();
+            });
+        });
+        els.ram.addEventListener('change', recalc);
+        els.ramBw.addEventListener('input', recalc);
+        els.ssd.addEventListener('change', recalc);
+        els.ssdFree.addEventListener('input', recalc);
+        els.placement.addEventListener('change', recalc);
+
+        els.scenarioButtons.forEach((btn) => {
+            btn.addEventListener('click', () => applyScenario(btn.dataset.scenario));
+        });
+
+        // Initial state: the headline scenario — 100B+ MoE, 1M context, 8 GB VRAM.
+        applyPreset('deepseek-v4.1-flash');
+        applyScenario('mainstream');
+    }
+
+    function initHomeUX() {
+        // Scroll a section to the top of the viewport, compensating for the sticky
+        // header and for the promo banner that collapses once scrolling starts.
+        const scrollToTarget = (target) => {
+            if (!target) return;
+            const header = document.querySelector('.premium-header');
+            const banner = document.getElementById('gguf-banner');
+            const headerH = header ? header.getBoundingClientRect().height : 70;
+            const bannerH = banner && !banner.classList.contains('hidden') ? banner.getBoundingClientRect().height : 0;
+            const top = target.getBoundingClientRect().top + window.scrollY - headerH - 20 - bannerH;
+            window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+        };
+
+        // Scroll the catalog into view when a visitor starts typing a search.
+        const search = document.getElementById('model-search');
+        const catalog = document.getElementById('catalog');
+        if (search && catalog) {
+            let timer = null;
+            search.addEventListener('input', () => {
+                clearTimeout(timer);
+                timer = setTimeout(() => {
+                    if (search.value.trim().length >= 2) {
+                        scrollToTarget(catalog);
+                    }
+                }, 450);
+            });
+            search.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    scrollToTarget(catalog);
+                }
+            });
+        }
+
+        // Smooth anchor scrolling with sticky-header offset.
+        document.querySelectorAll('a[href^="#"]').forEach((link) => {
+            link.addEventListener('click', (event) => {
+                const id = link.getAttribute('href').slice(1);
+                if (!id) return;
+                const target = document.getElementById(id);
+                if (!target) return;
+                event.preventDefault();
+                scrollToTarget(target);
+                history.replaceState(null, '', `#${id}`);
+            });
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+            initCalculator();
+            initHomeUX();
+        });
+    } else {
+        initCalculator();
+        initHomeUX();
+    }
+})(typeof window !== 'undefined' ? window : globalThis);

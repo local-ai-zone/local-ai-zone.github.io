@@ -5,28 +5,30 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description"
-        content="Discover and download GGUF format AI models. Browse and direct download thousands of quantized AI models with detailed information, download counts, and direct links.">
+        content="Browse 17,000+ GGUF models and plan local AI hardware with an MoE-aware calculator for VRAM, RAM, NVMe streaming and modern KV caches. Direct downloads, no registration.">
     <meta name="keywords"
-        content="GGUF models, machine learning, AI models, quantized models, model download, Hugging Face, LLaMA, neural networks, deep learning, BERT models, Qwen models, LLaMA models, Gemma models, Phi models, DeepSeek models, Mistral models, T5 models, StableLM models, Falcon models, Zephyr models, WizardLM models, Yi models, Alpaca models, Q4_0 quantization, Q4_K_M quantization, Q5_K_M quantization, Q8_0 quantization, F16 quantization">
+        content="GGUF models, local AI, MoE hardware calculator, VRAM calculator, RAM requirements, SSD streaming, KV cache, DeepSeek V4.1, Qwen, Llama, quantization, llama.cpp, Ollama, LM Studio">
     <meta name="author" content="Hussain Nazary">
     <meta name="creator" content="Hussain Nazary">
     <meta name="publisher" content="Local AI Zone">
 
-    <title>GGUF Model Discovery - Browse & Download AI Models</title>
+    <title>Local AI Zone — GGUF Models &amp; MoE Hardware Fit Calculator</title>
 
-    <!-- Preload critical resources -->
-    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
-        as="style">
-    <link rel="preload" href="css/premium-styles.css" as="style">
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+        rel="stylesheet">
 
     <!-- Stylesheets -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/premium-styles.css">
     <link rel="stylesheet" href="css/custom.css">
     <link rel="stylesheet" href="css/contact-form.css">
     <link rel="stylesheet" href="css/theme.css">
     <link rel="stylesheet" href="css/theme-overrides.css">
-    
+    <link rel="stylesheet" href="css/home-redesign.css">
+
     <!-- EmailJS SDK -->
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
 
@@ -37,9 +39,9 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 
     <!-- Open Graph meta tags -->
-    <meta property="og:title" content="GGUF Model Discovery - Browse & Download AI Models">
+    <meta property="og:title" content="Local AI Zone — GGUF Models &amp; MoE Hardware Fit Calculator">
     <meta property="og:description"
-        content="5,000+ GGUF models updated daily. Compatible with llama.cpp, LM Studio, Ollama, KoboldCpp. No registration required.">
+        content="17,000+ GGUF models updated daily. Plan VRAM, RAM and NVMe streaming for 100B+ MoE models — with modern KV-cache math. No registration required.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://local-ai-zone.github.io">
     <meta property="og:image" content="https://local-ai-zone.github.io/og-image.png">
@@ -54,81 +56,31 @@
 
     <!-- Twitter Card meta tags -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Local AI Zone - Direct Access to GGUF Models for Local LLMs">
+    <meta name="twitter:title" content="Local AI Zone — GGUF Models &amp; MoE Hardware Fit Calculator">
     <meta name="twitter:description"
-        content="5,000+ GGUF models updated daily. Compatible with llama.cpp, LM Studio, Ollama, KoboldCpp. No registration required.">
+        content="17,000+ GGUF models updated daily. Plan VRAM, RAM and NVMe streaming for 100B+ MoE models — with modern KV-cache math.">
     <meta name="twitter:image" content="https://local-ai-zone.github.io/og-image.png?v=2025">
-    <meta name="twitter:image:alt" content="Local AI Zone - Direct Access to GGUF Models for Local LLMs">
+    <meta name="twitter:image:alt" content="Local AI Zone — GGUF models and hardware fit calculator">
     <meta name="twitter:creator" content="Hussain Nazary">
 
-    <!-- Prevent social crawlers from selecting other images -->
     <meta name="robots" content="index, follow, max-image-preview:large">
-
-    <!-- Additional social media meta tags -->
     <meta property="og:locale" content="en_US">
-    <meta name="theme-color" content="#3b82f6">
-        <!-- Author/Organization Structured Data for SEO -->
-    
+    <meta name="theme-color" content="#0b1210">
 
-    <!-- FAQ Structured Data for SEO -->
-    
-
-    <!-- Enhanced Website Structured Data -->
-    
-
-    <!-- Software Application Structured Data -->
-    
-
-    <!-- BreadcrumbList for better navigation -->
-    
-
-
-
-
-
-
-
-
-    <!-- Author/Organization Structured Data for SEO -->
-    
-
-    <!-- FAQ Structured Data for SEO -->
-    
-
-    <!-- Enhanced Website Structured Data -->
-    
-
-    <!-- Software Application Structured Data -->
-    
-
-    <!-- BreadcrumbList for better navigation -->
     <script type="text/javascript">
-        (function(c,l,a,r,i,t,y){
-            c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-            t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-            y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+        (function (c, l, a, r, i, t, y) {
+            c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments) };
+            t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i;
+            y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
         })(window, document, "clarity", "script", "sp0ov069uf");
     </script>
-    
-    <meta property="og:description" content="Discover and download GGUF format machine learning models. Browse thousands of quantized AI models with detailed information, download counts, and direct links.">
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     <script type="application/ld+json">
 {
       "@context": "https://schema.org",
       "@type": "WebSite",
-      "name": "GGUF Model Discovery",
-      "description": "Browse and download GGUF format machine learning models",
+      "name": "Local AI Zone",
+      "description": "Browse GGUF models and plan local AI hardware with an MoE-aware VRAM, RAM and NVMe streaming calculator.",
       "url": "https://local-ai-zone.github.io",
       "potentialAction": {
             "@type": "SearchAction",
@@ -149,91 +101,76 @@
     </script>
 </head>
 
-<body class="gguf-banner-active">
-    <!-- Skip link for accessibility -->
+<body class="gguf-banner-active home-v2">
     <a href="#main-content" class="skip-link">Skip to main content</a>
 
-    <!-- Main Navigation -->
-    <nav class="main-nav">
-        <a href="index.html" class="active">Home</a>
-        <a href="about.html">About</a>
-        <a href="services.html">Need Help?</a>
-        <a href="blog.html">Blog</a>
-        <a href="traffic.html">Traffic</a>
-    </nav>
-
-    <!-- GGUF Loader Top Banner -->
+    <!-- GGUF Loader announcement strip -->
     <div id="gguf-banner" class="gguf-banner">
         <div class="banner-content">
             <div class="banner-branding">
-                <span class="banner-icon">🔋</span>
+                <span class="banner-icon" aria-hidden="true">◈</span>
                 <span class="banner-text">Powered by GGUF Loader</span>
             </div>
             <div class="banner-tagline">Local-first AI. Your models, your machine, your rules.</div>
-            <a href="https://ggufloader.github.io" class="banner-cta" rel="noopener" target="_blank">Visit GGUF
-                Loader</a>
+            <a href="https://ggufloader.github.io" class="banner-cta" rel="noopener" target="_blank">Visit GGUF Loader
+                ↗</a>
         </div>
     </div>
 
-    <!-- Premium Loading Screen -->
+    <!-- Loading screen -->
     <div id="loading-screen" class="premium-loading-screen">
         <div class="loading-content">
             <div class="loading-logo">
                 <div class="logo-icon">
-                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                        aria-hidden="true">
+                        <path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z" />
+                        <path d="M12 3v18M4 7.5l8 4.5 8-4.5" />
                     </svg>
                 </div>
-                <div class="logo-text">GGUF Discovery</div>
+                <div class="logo-text">Local AI Zone</div>
             </div>
             <div class="loading-spinner-container">
                 <div class="premium-spinner"></div>
-                <p class="loading-message">Loading AI Models...</p>
+                <p class="loading-message">Loading the model index…</p>
             </div>
             <div class="loading-stats">
                 <div class="stat-item">
-                    <span class="stat-number" id="loading-model-count">5,000+</span>
+                    <span class="stat-number" id="loading-model-count">17,000+</span>
                     <span class="stat-label">Models</span>
                 </div>
                 <div class="stat-item">
-                    <span class="stat-number">15+</span>
-                    <span class="stat-label">Formats</span>
+                    <span class="stat-number">1,300+</span>
+                    <span class="stat-label">MoE</span>
                 </div>
                 <div class="stat-item">
-                    <span class="stat-number">100+</span>
-                    <span class="stat-label">Publishers</span>
+                    <span class="stat-number">0.89 GB</span>
+                    <span class="stat-label">KV at 1M</span>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Premium Header -->
+    <!-- Sticky header -->
     <header class="premium-header">
         <div class="container">
-            <!-- Mobile Header Bar -->
             <div class="mobile-header-bar">
-                <div class="header-brand">
-                    <div class="header-logo-section">
-                        <div class="header-logo" onclick="window.location.href='/'">
-                            <img src="logo.svg" alt="Local AI Zone Logo" class="logo-image"
-                                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-                            <div class="logo-fallback" style="display: none;">
-                                <svg class="logo-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                                    stroke="currentColor" stroke-width="2">
-                                    <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
-                                </svg>
-                            </div>
-                        </div>
-                        <div class="brand-text">
-                            <div class="brand-title">GGUF Discovery</div>
-                            <p class="brand-subtitle">Professional AI Model Repository</p>
-                        </div>
-                    </div>
-                </div>
+                <a href="index.html" class="header-brand-link" aria-label="Local AI Zone home">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z" />
+                            <path d="M12 3v18M4 7.5l8 4.5 8-4.5" />
+                        </svg>
+                    </span>
+                    <span class="brand-text">
+                        <span class="brand-title">Local AI Zone</span>
+                        <span class="brand-subtitle">GGUF model index</span>
+                    </span>
+                </a>
                 <button id="mobile-header-toggle" class="mobile-toggle-btn" type="button" aria-expanded="false"
                     aria-controls="header-content" aria-label="Toggle navigation menu">
-                    <svg class="toggle-icon" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        aria-hidden="true">
                         <line x1="3" y1="6" x2="21" y2="6" />
                         <line x1="3" y1="12" x2="21" y2="12" />
                         <line x1="3" y1="18" x2="21" y2="18" />
@@ -241,62 +178,46 @@
                 </button>
             </div>
 
-            <!-- Collapsible Header Content -->
             <div class="header-content" id="header-content">
-                <!-- Left: Logo -->
                 <div class="header-left">
-                    <div class="header-brand">
-                        <div class="header-logo-section">
-                            <div class="header-logo" onclick="window.location.href='/'">
-                                <img src="logo.svg" alt="Local AI Zone Logo" class="logo-image"
-                                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-                                <div class="logo-fallback" style="display: none;">
-                                    <svg class="logo-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                                        stroke="currentColor" stroke-width="2">
-                                        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
-                                    </svg>
-                                </div>
-                            </div>
-                            <div class="brand-text">
-                                <div class="brand-title">GGUF Discovery</div>
-                                <p class="brand-subtitle">Professional AI Model Repository</p>
-                            </div>
-                        </div>
-                    </div>
+                    <a href="index.html" class="header-brand-link" aria-label="Local AI Zone home">
+                        <span class="brand-mark" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z" />
+                                <path d="M12 3v18M4 7.5l8 4.5 8-4.5" />
+                            </svg>
+                        </span>
+                        <span class="brand-text">
+                            <span class="brand-title">Local AI Zone</span>
+                            <span class="brand-subtitle">GGUF model index</span>
+                        </span>
+                    </a>
                 </div>
 
-                <!-- Center: Stats -->
-                <div class="header-center">
-                    <div class="header-stats">
-                        <div class="stat-card">
-                            <div class="stat-value" id="model-count-display">Loading...</div>
-                            <div class="stat-label">Total Models</div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-value" id="data-timestamp">Loading...</div>
-                            <div class="stat-label">Last Updated</div>
-                        </div>
-                    </div>
-                </div>
+                <nav class="header-nav" aria-label="Primary navigation">
+                    <a href="#catalog" class="active">Models</a>
+                    <a href="#hardware-calculator">Hardware fit</a>
+                    <a href="blog.html">Blog</a>
+                    <a href="about.html">About</a>
+                    <a href="services.html">Need help?</a>
+                </nav>
 
-                <!-- Right: Actions -->
                 <div class="header-right">
                     <div class="header-actions">
                         <div class="search-container">
                             <div class="search-input-wrapper">
-                                <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                                    stroke="currentColor" stroke-width="2">
+                                <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2" aria-hidden="true">
                                     <circle cx="11" cy="11" r="8" />
                                     <path d="m21 21-4.35-4.35" />
                                 </svg>
                                 <input type="search" id="model-search" class="premium-search-input"
-                                    placeholder="Search models, formats, types..." aria-label="Search models"
+                                    placeholder="Search models, quants, types…" aria-label="Search models"
                                     autocomplete="off">
                                 <kbd class="search-shortcut">⌘K</kbd>
                             </div>
                         </div>
 
-                        <!-- Theme Switcher -->
                         <button id="theme-toggle-button" class="theme-switcher-btn" aria-label="Toggle dark mode">
                             <span class="theme-icon sun-icon" aria-hidden="true">☀️</span>
                             <span class="theme-icon moon-icon" aria-hidden="true">🌙</span>
@@ -309,9 +230,11 @@
         </div>
     </header>
 
-    <!-- Floating Instagram Button - Always Visible -->
-    <a href="https://www.instagram.com/nazary.ai" class="floating-instagram-btn" rel="noopener" target="_blank" aria-label="Connect with me on Instagram" title="Connect with me on Instagram">
-        <svg class="btn-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Floating Instagram button -->
+    <a href="https://www.instagram.com/nazary.ai" class="floating-instagram-btn" rel="noopener" target="_blank"
+        aria-label="Connect with me on Instagram" title="Connect with me on Instagram">
+        <svg class="btn-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
             <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
             <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
@@ -319,449 +242,886 @@
         <span class="btn-text">Connect with me on Instagram</span>
     </a>
 
-    <!-- Main content -->
     <main id="main-content" class="premium-main">
         <div class="container">
 
-            <!-- Local AI Zone Title Section -->
-            <section class="local-ai-zone-title" aria-label="Local AI Zone introduction">
-                <div class="title-content">
-                    <h1 class="main-title">Local AI Zone</h1>
-                    <p class="main-description">Direct access to AI models for running large language models locally.
-                        Updated daily with direct download links, no registration required. Compatible with llama.cpp,
-                        GGUF Loader, LM Studio, Ollama, KoboldCpp, and other local LLM tools.</p>
-                    <a href="services.html" class="hire-me-btn">Need Help?</a>
+            <!-- Hero -->
+            <section class="hero" aria-labelledby="hero-title">
+                <div class="hero-copy">
+                    <div class="eyebrow-pill">
+                        <span class="pulse-dot" aria-hidden="true"></span>
+                        Local-first AI · updated daily
+                    </div>
+                    <h1 id="hero-title">Run frontier AI on the <span class="hl">hardware you already own.</span></h1>
+                    <p class="hero-lede">Browse 17,000+ GGUF models, then plan exactly how they fit across your GPU, RAM
+                        and NVMe. No account, no cloud, no guesswork.</p>
+                    <div class="hero-actions">
+                        <a href="#catalog" class="btn-hero btn-hero-primary">
+                            Explore models
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" aria-hidden="true">
+                                <path d="M5 12h14M13 6l6 6-6 6" />
+                            </svg>
+                        </a>
+                        <a href="#hardware-calculator" class="btn-hero btn-hero-ghost">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" aria-hidden="true">
+                                <rect x="4" y="2" width="16" height="20" rx="2" />
+                                <line x1="8" y1="6" x2="16" y2="6" />
+                                <line x1="8" y1="11" x2="10" y2="11" />
+                                <line x1="14" y1="11" x2="16" y2="11" />
+                                <line x1="8" y1="15" x2="10" y2="15" />
+                                <line x1="14" y1="15" x2="16" y2="15" />
+                                <line x1="8" y1="19" x2="16" y2="19" />
+                            </svg>
+                            Size your hardware
+                        </a>
+                    </div>
+                    <p class="hero-trust">No registration · Direct download links · llama.cpp compatible</p>
+
+                    <dl class="hero-stats">
+                        <div>
+                            <dt>GGUF models</dt>
+                            <dd id="model-count-display">17,000+</dd>
+                        </div>
+                        <div>
+                            <dt>MoE models</dt>
+                            <dd>1,300+</dd>
+                        </div>
+                        <div>
+                            <dt>KV cache at 1M</dt>
+                            <dd>0.89 GB</dd>
+                        </div>
+                        <div>
+                            <dt>Catalog refreshed</dt>
+                            <dd id="data-timestamp">December 2026</dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <aside class="hero-fit-card" aria-label="Example hardware fit for DeepSeek V4.1 Flash">
+                    <div class="fit-card-top">
+                        <div>
+                            <span class="fit-kicker">Fit check · 1M context</span>
+                            <h2>DeepSeek V4.1 Flash</h2>
+                            <p>748B total · 16B active · 249 GB IQ2_XXS build</p>
+                        </div>
+                        <span class="fit-badge">8 GB VRAM</span>
+                    </div>
+
+                    <div class="fit-tiers">
+                        <div class="fit-tier">
+                            <div class="fit-tier-head"><span>GPU · VRAM</span><strong>6.96 / 8 GB</strong></div>
+                            <div class="fit-bar"><span class="vram" style="width:87%"></span></div>
+                            <small>KV cache 0.89 GB + hottest weights</small>
+                        </div>
+                        <div class="fit-tier">
+                            <div class="fit-tier-head"><span>System RAM</span><strong>51.2 / 64 GB</strong></div>
+                            <div class="fit-bar"><span class="ram" style="width:80%"></span></div>
+                            <small>12.8 GB left for the OS and apps</small>
+                        </div>
+                        <div class="fit-tier">
+                            <div class="fit-tier-head"><span>NVMe SSD</span><strong>191.7 GB streamed</strong></div>
+                            <div class="fit-bar"><span class="ssd" style="width:77%"></span></div>
+                            <small>77% of weights read on demand as experts route</small>
+                        </div>
+                    </div>
+
+                    <div class="fit-card-foot">
+                        <div><strong>0.89 GB</strong><span>KV cache at 1M tokens</span></div>
+                        <div><strong>~5 tok/s</strong><span>estimated single-stream decode</span></div>
+                    </div>
+                    <p class="fit-card-note">890 bytes/token — about 589× smaller than legacy BF16 MHA at the same
+                        context.</p>
+                </aside>
+            </section>
+
+            <!-- Hardware Fit Calculator -->
+            <section class="hw-section" id="hardware-calculator" aria-labelledby="hw-title">
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">MoE-aware · KV-efficient</span>
+                        <h2 id="hw-title">Will it run on your machine?</h2>
+                        <p>Plan VRAM, system RAM and NVMe streaming for 100B+ MoE models — with modern KV-cache math,
+                            not 2024 rules of thumb.</p>
+                    </div>
+                    <div class="heading-note">
+                        <span class="heading-note-kicker">The correction</span>
+                        <p>DeepSeek V4.1 Flash stores <strong>890 bytes per token</strong> of KV cache. That is
+                            <strong>0.89 GB at 1M tokens</strong>, not 175–524 GB.</p>
+                    </div>
+                </div>
+
+                <div class="hw-calc-shell" id="hw-calc">
+                    <div class="hw-presets" role="group" aria-label="Model presets">
+                        <span class="presets-label">Start from</span>
+                        <button type="button" class="preset-chip active" data-model-preset="deepseek-v4.1-flash"
+                            aria-pressed="true">DeepSeek V4.1 Flash</button>
+                        <button type="button" class="preset-chip" data-model-preset="deepseek-v4-flash"
+                            aria-pressed="false">DeepSeek V4 Flash</button>
+                        <button type="button" class="preset-chip" data-model-preset="qwen4-35b-a3b"
+                            aria-pressed="false">Qwen4 35B A3B</button>
+                        <button type="button" class="preset-chip" data-model-preset="qwen3-coder-30b-a3b"
+                            aria-pressed="false">Qwen3-Coder 30B A3B</button>
+                        <button type="button" class="preset-chip" data-model-preset="moe-235b-a22b"
+                            aria-pressed="false">235B A22B</button>
+                        <button type="button" class="preset-chip" data-model-preset="moe-100b-a10b"
+                            aria-pressed="false">100B A10B</button>
+                        <button type="button" class="preset-chip" data-model-preset="custom"
+                            aria-pressed="false">Custom</button>
+                    </div>
+
+                    <div class="hw-calc-grid">
+                        <div class="hw-inputs">
+                            <!-- Model -->
+                            <div class="hw-panel">
+                                <h3><span class="panel-num">01</span> Model</h3>
+                                <div class="hw-fields">
+                                    <label class="field field-wide">
+                                        <span>Model preset</span>
+                                        <select id="hw-model-preset"></select>
+                                    </label>
+                                    <label class="field">
+                                        <span>Total parameters (B)</span>
+                                        <input id="hw-total-params" type="number" min="0.1" step="0.1" value="748"
+                                            inputmode="decimal">
+                                    </label>
+                                    <label class="field">
+                                        <span>Active per token (B)</span>
+                                        <input id="hw-active-params" type="number" min="0.1" step="0.1" value="16"
+                                            inputmode="decimal">
+                                        <em class="field-hint">MoE active params; equals total for dense</em>
+                                    </label>
+                                    <label class="field">
+                                        <span>Quantization</span>
+                                        <select id="hw-quant"></select>
+                                    </label>
+                                    <label class="field">
+                                        <span>Weight size (GB)</span>
+                                        <input id="hw-weight-gb" type="number" min="0.1" step="0.1" value="249"
+                                            inputmode="decimal">
+                                        <em class="field-hint" id="hw-weight-hint">manual / preset build size</em>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Context & KV -->
+                            <div class="hw-panel">
+                                <h3><span class="panel-num">02</span> Context &amp; KV cache</h3>
+                                <div class="hw-fields">
+                                    <label class="field field-wide">
+                                        <span>Context window (tokens)</span>
+                                        <div class="range-row">
+                                            <input id="hw-context-range" type="range" min="0" max="100" step="1"
+                                                value="84" aria-label="Context window slider">
+                                            <input id="hw-context" type="number" min="2048" max="4194304" step="1024"
+                                                value="1000000" inputmode="numeric">
+                                        </div>
+                                    </label>
+                                    <div class="ctx-chips field-wide" role="group" aria-label="Context presets">
+                                        <button type="button" data-ctx="8192">8K</button>
+                                        <button type="button" data-ctx="32768">32K</button>
+                                        <button type="button" data-ctx="131072">128K</button>
+                                        <button type="button" data-ctx="262144">256K</button>
+                                        <button type="button" data-ctx="1048576">1M</button>
+                                    </div>
+                                    <label class="field field-wide">
+                                        <span>KV cache profile</span>
+                                        <select id="hw-kv-profile"></select>
+                                    </label>
+                                    <label class="field">
+                                        <span>Bytes per token</span>
+                                        <input id="hw-kv-bytes" type="number" min="0" step="1" value="890"
+                                            inputmode="numeric">
+                                    </label>
+                                    <label class="field">
+                                        <span>KV cache at context</span>
+                                        <output id="hw-kv-size" class="output-value">0.89 GB</output>
+                                    </label>
+                                </div>
+                                <p class="hw-note" id="hw-kv-note">DeepSeek V4.1 Flash: CED projected cache + CSA2
+                                    cross-layer reuse + FP4 (E2M1) KV + SWA bounded replay. 890 B/token → 0.89 GB at 1M
+                                    tokens.</p>
+                            </div>
+
+                            <!-- Hardware -->
+                            <div class="hw-panel">
+                                <h3><span class="panel-num">03</span> Your hardware</h3>
+                                <div class="hw-fields">
+                                    <label class="field">
+                                        <span>Placement</span>
+                                        <select id="hw-placement">
+                                            <option value="auto">Auto — VRAM → RAM → NVMe</option>
+                                            <option value="gpu">GPU only — all in VRAM</option>
+                                            <option value="cpu">CPU + RAM — GPU ignored</option>
+                                            <option value="unified">Unified memory — shared pool</option>
+                                        </select>
+                                    </label>
+                                    <label class="field">
+                                        <span>GPU preset</span>
+                                        <select id="hw-gpu"></select>
+                                    </label>
+                                    <label class="field">
+                                        <span>VRAM (GB)</span>
+                                        <input id="hw-vram" type="number" min="0" step="1" value="8" inputmode="numeric">
+                                    </label>
+                                    <label class="field">
+                                        <span>GPU bandwidth (GB/s)</span>
+                                        <input id="hw-gpu-bw" type="number" min="0" step="10" value="360"
+                                            inputmode="numeric">
+                                    </label>
+                                    <label class="field">
+                                        <span>System RAM (GB)</span>
+                                        <select id="hw-ram"></select>
+                                    </label>
+                                    <label class="field">
+                                        <span>RAM bandwidth (GB/s)</span>
+                                        <input id="hw-ram-bw" type="number" min="0" step="1" value="90"
+                                            inputmode="numeric">
+                                        <em class="field-hint">Dual DDR4-3200 ≈ 51 · DDR5-6000 ≈ 90 · unified ≈ 256</em>
+                                    </label>
+                                    <label class="field">
+                                        <span>SSD read speed</span>
+                                        <select id="hw-ssd"></select>
+                                    </label>
+                                    <label class="field">
+                                        <span>Free SSD space (GB)</span>
+                                        <input id="hw-ssd-free" type="number" min="0" step="10" value="1000"
+                                            inputmode="numeric">
+                                    </label>
+                                </div>
+                                <div class="hw-scenarios" role="group" aria-label="Hardware scenarios">
+                                    <span>Scenarios</span>
+                                    <button type="button" data-scenario="budget" aria-pressed="false">8GB + 32GB</button>
+                                    <button type="button" data-scenario="mainstream" class="active"
+                                        aria-pressed="true">8GB + 64GB</button>
+                                    <button type="button" data-scenario="enthusiast"
+                                        aria-pressed="false">24GB + 64GB</button>
+                                    <button type="button" data-scenario="cpu" aria-pressed="false">CPU only + 128GB</button>
+                                    <button type="button" data-scenario="unified" aria-pressed="false">128GB unified</button>
+                                    <button type="button" data-scenario="server" aria-pressed="false">Server 512GB</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Results -->
+                        <aside class="hw-results" aria-live="polite" aria-label="Hardware fit results">
+                            <div class="result-verdict" id="hw-verdict">
+                                <div class="verdict-top">
+                                    <span class="verdict-badge good">FITS · SSD STREAMING</span>
+                                    <span class="verdict-model">DeepSeek V4.1 Flash</span>
+                                </div>
+                                <h3>Runs with SSD streaming</h3>
+                                <p>191.7 GB of weights stay on NVMe and stream in as experts are routed. VRAM holds 6.07
+                                    GB, RAM holds 51.2 GB, and the KV cache (0.89 GB) lives in VRAM.</p>
+                            </div>
+
+                            <div class="kpi-grid">
+                                <div class="kpi">
+                                    <div class="kpi-top"><span>VRAM</span><span class="kpi-tag"
+                                            id="hw-kpi-vram-tag">8 GB</span></div>
+                                    <strong id="hw-kpi-vram">6.96 / 8 GB</strong>
+                                    <div class="meter"><span id="hw-meter-vram" style="width:87%"></span></div>
+                                    <small id="hw-kpi-vram-note">weights 6.07 GB + KV 0.89 GB; 1.04 GB reserved.</small>
+                                </div>
+                                <div class="kpi">
+                                    <div class="kpi-top"><span>System RAM</span><span class="kpi-tag"
+                                            id="hw-kpi-ram-tag">64 GB</span></div>
+                                    <strong id="hw-kpi-ram">51.2 / 64 GB</strong>
+                                    <div class="meter"><span id="hw-meter-ram" style="width:80%"></span></div>
+                                    <small id="hw-kpi-ram-note">weights 51.2 GB; 12.8 GB reserved for OS + apps.</small>
+                                </div>
+                                <div class="kpi">
+                                    <div class="kpi-top"><span>NVMe SSD</span><span class="kpi-tag"
+                                            id="hw-kpi-ssd-tag">249 GB model</span></div>
+                                    <strong id="hw-kpi-ssd">191.7 GB streamed</strong>
+                                    <div class="meter"><span id="hw-meter-ssd" style="width:25%"></span></div>
+                                    <small id="hw-kpi-ssd-note">249 GB file · ~2.77 GB read per token · 7 GB/s class.</small>
+                                </div>
+                                <div class="kpi kpi-kv">
+                                    <div class="kpi-top"><span>KV cache</span><span class="kpi-tag"
+                                            id="hw-kpi-kv-tag">890 B/token</span></div>
+                                    <strong id="hw-kpi-kv">0.89 GB</strong>
+                                    <small id="hw-kpi-kv-note">at 1M tokens · ~589× smaller than BF16 MHA at 1M.</small>
+                                </div>
+                            </div>
+
+                            <div class="result-block">
+                                <div class="result-block-head">
+                                    <h4>Where the weights live</h4>
+                                    <span id="hw-weight-total">249 GB total</span>
+                                </div>
+                                <div class="stack-bar" id="hw-stack" aria-hidden="true">
+                                    <span class="stack-seg vram" style="width:2.4%"></span>
+                                    <span class="stack-seg ram" style="width:20.6%"></span>
+                                    <span class="stack-seg ssd" style="width:77%"></span>
+                                </div>
+                                <div class="stack-legend" id="hw-legend">
+                                    <span class="legend-item"><i class="dot vram"></i>VRAM <strong>6.07 GB</strong>
+                                        <em>2%</em></span>
+                                    <span class="legend-item"><i class="dot ram"></i>RAM <strong>51.2 GB</strong>
+                                        <em>21%</em></span>
+                                    <span class="legend-item"><i class="dot ssd"></i>NVMe SSD <strong>191.7 GB</strong>
+                                        <em>77%</em></span>
+                                </div>
+                            </div>
+
+                            <div class="result-speed">
+                                <div>
+                                    <span class="result-label">Estimated single-stream decode</span>
+                                    <strong id="hw-speed">~5.2 tok/s</strong>
+                                </div>
+                                <p id="hw-speed-note">Single-stream decode estimate: 3.1–8.4 tok/s (±40%). Bottleneck:
+                                    NVMe random reads.</p>
+                            </div>
+
+                            <div class="result-advice" id="hw-advice">
+                                <h4>What to change</h4>
+                                <ul>
+                                    <li>Add 192 GB RAM (to 256 GB) to keep every weight in memory with the same 8 GB GPU
+                                        and remove SSD streaming.</li>
+                                </ul>
+                            </div>
+
+                            <details class="result-method">
+                                <summary>How this is calculated</summary>
+                                <div class="method-body">
+                                    <p><strong>Weights:</strong> actual GGUF build size, or
+                                        <code>total × bits-per-weight ÷ 8 × 1.01</code>. Active bytes per token =
+                                        <code>weights × active ÷ total</code>.</p>
+                                    <p><strong>KV cache:</strong> <code>bytes/token × context</code>. DeepSeek V4.1
+                                        Flash uses 890 B/token (CSA2 + FP4), so 1M tokens = 0.89 GB. Legacy BF16 MHA is
+                                        524,288 B/token = 524 GB at 1M.</p>
+                                    <p><strong>Placement:</strong> VRAM reserve is 8% (0.6–2 GB) + 0.4 GB for display and
+                                        runtime; OS reserve is 20% of RAM (2.5–24 GB). Auto puts KV in VRAM when it fits,
+                                        then fills VRAM, RAM and finally NVMe.</p>
+                                    <p><strong>SSD streaming:</strong> MoE routing is skewed, so only
+                                        <code>(streamed fraction)^2.5</code> of active reads hit the SSD; hot experts
+                                        stay cached in VRAM/RAM. Effective NVMe bandwidth is
+                                        <code>min(0.55 × rated, 5 GB/s)</code>.</p>
+                                    <p><strong>Speed:</strong> bandwidth-bound estimate with speculative-decoding
+                                        multiplier 6× for streaming MoE, 1.5× for resident MoE, 1× for dense. Treat it
+                                        as an order-of-magnitude band (±40%), not a benchmark. Reference: a 249 GB
+                                        DeepSeek V4.1 IQ2_XXS build measures 6 tok/s on an RTX 3060 12GB + 32GB RAM and
+                                        46 tok/s on a 128GB DGX Spark.</p>
+                                </div>
+                            </details>
+                        </aside>
+                    </div>
                 </div>
             </section>
 
-            <!-- AI Platform Navigation Section -->
-            <section class="ai-tools-navigation" aria-label="AI Platform Navigation">
-                <div class="tools-header">
-                    <h2 class="tools-title" style="color:#111827 !important;">Get Started with Local AI</h2>
-                    <p class="tools-subtitle" style="color:#4b5563 !important;">Choose your preferred platform to run GGUF models locally</p>
-                    <p style="text-align:center;font-size:0.85rem;color:#6b7280;margin:8px 0 0;">All powered by <strong style="color:#374151;">llama.cpp</strong> — the open-source inference engine</p>
+            <!-- Runtime picker -->
+            <section class="runtime-section" aria-labelledby="runtime-title">
+                <div class="section-heading compact">
+                    <div>
+                        <span class="eyebrow">Pick your runtime</span>
+                        <h2 id="runtime-title">Three ways to run GGUF locally</h2>
+                    </div>
+                    <p class="section-aside">All three are powered by <strong>llama.cpp</strong>, the open-source
+                        inference engine.</p>
                 </div>
-                <div class="tools-buttons">
-                    <a href="https://ollama.com" class="tool-button ollama" target="_blank" rel="noopener">
-                        <div class="tool-icon">⚡</div>
-                        <div class="tool-content">
-                            <h3 class="tool-name">Ollama</h3>
-                            <p class="tool-description">Fastest</p>
+                <div class="runtime-grid">
+                    <a href="https://ollama.com" class="runtime-card" target="_blank" rel="noopener">
+                        <span class="runtime-icon" aria-hidden="true">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z" />
+                            </svg>
+                        </span>
+                        <div class="runtime-body">
+                            <div class="runtime-head"><h3>Ollama</h3><span class="runtime-tag">Fastest setup</span></div>
+                            <p>One command from pull to prompt. Automatic model management and a clean local API.</p>
                         </div>
+                        <span class="runtime-arrow" aria-hidden="true">↗</span>
                     </a>
-                    <a href="https://ggufloader.github.io" class="tool-button gguf-loader" target="_blank"
+                    <a href="https://ggufloader.github.io" class="runtime-card runtime-card-featured" target="_blank"
                         rel="noopener">
-                        <div class="tool-icon">🔋</div>
-                        <div class="tool-content">
-                            <h3 class="tool-name">GGUF Loader</h3>
-                            <p class="tool-description">Lightest</p>
+                        <span class="runtime-icon" aria-hidden="true">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <rect x="6" y="6" width="12" height="12" rx="2" />
+                                <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" />
+                            </svg>
+                        </span>
+                        <div class="runtime-body">
+                            <div class="runtime-head"><h3>GGUF Loader</h3><span class="runtime-tag">Lightest</span></div>
+                            <p>Hardware-aware desktop loader. Detects RAM/VRAM and recommends models that actually fit.</p>
                         </div>
+                        <span class="runtime-arrow" aria-hidden="true">↗</span>
                     </a>
-                    <a href="https://lmstudio.ai" class="tool-button lm-studio" target="_blank" rel="noopener">
-                        <div class="tool-icon">🖥️</div>
-                        <div class="tool-content">
-                            <h3 class="tool-name">LM Studio</h3>
-                            <p class="tool-description">Easiest</p>
+                    <a href="https://lmstudio.ai" class="runtime-card" target="_blank" rel="noopener">
+                        <span class="runtime-icon" aria-hidden="true">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <rect x="2" y="4" width="20" height="13" rx="2" />
+                                <path d="M8 21h8M12 17v4" />
+                            </svg>
+                        </span>
+                        <div class="runtime-body">
+                            <div class="runtime-head"><h3>LM Studio</h3><span class="runtime-tag">Easiest GUI</span></div>
+                            <p>Browse, download and chat with GGUF models in a polished desktop interface.</p>
                         </div>
+                        <span class="runtime-arrow" aria-hidden="true">↗</span>
                     </a>
                 </div>
             </section>
 
-            <!-- Trending Now Section -->
-            <section class="trending-models" aria-label="Trending models">
-                <div class="articles-header">
-                    <h2 class="articles-title">🔥 Trending Now: August 2026</h2>
-                    <p class="articles-subtitle">The newest frontier models, ranked by latest benchmark scores. All available as GGUF for local deployment.</p>
+            <!-- Trending -->
+            <section class="trending-section" aria-labelledby="trending-title">
+                <div class="section-heading compact">
+                    <div>
+                        <span class="eyebrow">Trending now</span>
+                        <h2 id="trending-title">Frontier models, ready for local</h2>
+                        <p class="section-sub">The newest open-weight releases and deep dives. All available as GGUF for
+                            local deployment.</p>
+                    </div>
+                    <a href="blog.html" class="text-link">View all guides
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" aria-hidden="true">
+                            <path d="M5 12h14M13 6l6 6-6 6" />
+                        </svg>
+                    </a>
                 </div>
+
                 <div class="articles-grid">
-                    <a href="blog/deepseek-v4-1-flash-deep-dive.html" class="article-card">
+                    <a href="blog/deepseek-v4-1-flash-deep-dive.html" class="article-card article-card-featured">
                         <div class="article-card-content">
-                            <div class="trending-badges"><span class="trending-badge badge-new">NEW · Sep 11</span><span class="trending-badge badge-score">Deep Dive</span></div>
+                            <div class="trending-badges"><span class="trending-badge badge-new">NEW · Sep 11</span><span
+                                    class="trending-badge badge-score">Deep Dive</span></div>
                             <h3 class="article-card-title">DeepSeek V4.1 Flash — Technical Architecture Deep Dive</h3>
-                            <p class="article-card-excerpt">Causal Encoder-Decoder with CSA2 attention, FP4 KV cache compression, Engram memory, and DSpark speculative decoding. Complete architectural breakdown.</p>
+                            <p class="article-card-excerpt">Causal Encoder-Decoder with CSA2 attention, FP4 KV cache
+                                compression, Engram memory and DSpark speculative decoding. Complete architectural
+                                breakdown.</p>
+                            <div class="featured-metrics" aria-hidden="true">
+                                <div><strong>890 B</strong><span>KV cache per token</span></div>
+                                <div><strong>0.89 GB</strong><span>KV at 1M context</span></div>
+                                <div><strong>748B / 16B</strong><span>total / active params</span></div>
+                            </div>
                             <div class="article-card-footer"><span class="read-more-link">Read Deep Dive →</span></div>
                         </div>
                     </a>
+
                     <a href="models/qwen3-8-27b.html" class="article-card">
                         <div class="article-card-content">
-                            <div class="trending-badges"><span class="trending-badge badge-new">NEW · Aug 14</span><span class="trending-badge badge-score">15/19 vs Opus 4.6</span></div>
+                            <div class="trending-badges"><span class="trending-badge badge-new">NEW · Aug 14</span><span
+                                    class="trending-badge badge-score">15/19 vs Opus 4.6</span></div>
                             <h3 class="article-card-title">Qwen3.8-27B — The New Dense Efficiency King</h3>
-                            <p class="article-card-excerpt">Alibaba's 27.8B dense multimodal with Gated DeltaNet linear attention — O(n) context scaling at 256K. Beats Claude Opus 4.6 on 15 of 19 benchmarks, runs on 24GB VRAM, Apache 2.0.</p>
+                            <p class="article-card-excerpt">Alibaba's 27.8B dense multimodal with Gated DeltaNet linear
+                                attention — O(n) context scaling at 256K, runs on 24GB VRAM, Apache 2.0.</p>
                             <div class="article-card-footer"><span class="read-more-link">View Model →</span></div>
                         </div>
                     </a>
+
                     <a href="models/deepseek-v4-pro-0813.html" class="article-card">
                         <div class="article-card-content">
-                            <div class="trending-badges"><span class="trending-badge badge-new">NEW · Aug 13</span><span class="trending-badge badge-score">V4-Pro refresh</span></div>
+                            <div class="trending-badges"><span class="trending-badge badge-new">NEW · Aug 13</span><span
+                                    class="trending-badge badge-score">V4-Pro refresh</span></div>
                             <h3 class="article-card-title">DeepSeek V4-Pro-0813 — The August Flagship Refresh</h3>
-                            <p class="article-card-excerpt">DeepSeek's refreshed V4-Pro flagship (~1.6T MoE / 49B active), carrying the post-training gains from the V4-Flash-0731 pipeline. GPQA Diamond ~90-94% class.</p>
+                            <p class="article-card-excerpt">DeepSeek's refreshed flagship (~1.6T MoE / 49B active),
+                                carrying post-training gains from the V4-Flash-0731 pipeline.</p>
                             <div class="article-card-footer"><span class="read-more-link">View Model →</span></div>
                         </div>
                     </a>
+
                     <a href="models/nvidia-nemotron-3-5-lightning-30b-a3b.html" class="article-card">
                         <div class="article-card-content">
-                            <div class="trending-badges"><span class="trending-badge badge-new">NEW · Aug 12</span><span class="trending-badge badge-score">3B active</span></div>
+                            <div class="trending-badges"><span class="trending-badge badge-new">NEW · Aug 12</span><span
+                                    class="trending-badge badge-score">3B active</span></div>
                             <h3 class="article-card-title">Nemotron 3.5 Lightning-30B-A3B — NVIDIA's Fast Agentic MoE</h3>
-                            <p class="article-card-excerpt">NVIDIA's lightning-tier agentic MoE: 30B total / 3B active per token for high-speed local inference. 56K+ downloads in its first three days.</p>
+                            <p class="article-card-excerpt">30B total / 3B active per token for high-speed local
+                                inference. 56K+ downloads in its first three days.</p>
                             <div class="article-card-footer"><span class="read-more-link">View Model →</span></div>
                         </div>
                     </a>
+
                     <a href="models/qwen3-8-2-4t-a95b.html" class="article-card">
                         <div class="article-card-content">
-                            <div class="trending-badges"><span class="trending-badge badge-new">NEW · Aug 10</span><span class="trending-badge badge-score">2.4T MoE</span></div>
+                            <div class="trending-badges"><span class="trending-badge badge-new">NEW · Aug 10</span><span
+                                    class="trending-badge badge-score">2.4T MoE</span></div>
                             <h3 class="article-card-title">Qwen3.8-2.4T-A95B — The Biggest Qwen Ever</h3>
-                            <p class="article-card-excerpt">Alibaba's 2.4T-parameter MoE with 95B active. Unsloth's Dynamic GGUFs run it on as little as 17GB RAM — frontier scale at laptop footprint.</p>
+                            <p class="article-card-excerpt">Alibaba's 2.4T-parameter MoE with 95B active. Unsloth's
+                                Dynamic GGUFs run it on as little as 17GB RAM — frontier scale at laptop footprint.</p>
                             <div class="article-card-footer"><span class="read-more-link">View Model →</span></div>
                         </div>
                     </a>
+
                     <a href="models/muse-glimmer-30b.html" class="article-card">
                         <div class="article-card-content">
-                            <div class="trending-badges"><span class="trending-badge badge-new">NEW · Aug 10</span><span class="trending-badge badge-score">596K downloads</span></div>
+                            <div class="trending-badges"><span class="trending-badge badge-new">NEW · Aug 10</span><span
+                                    class="trending-badge badge-score">596K downloads</span></div>
                             <h3 class="article-card-title">Muse Glimmer-30B — Unsloth's Conversational Hit</h3>
-                            <p class="article-card-excerpt">Muse's 30B conversational model, GGUF-quantized by unsloth. 420 likes and 596K downloads in under a week — 262K context with strong multi-GPU support.</p>
+                            <p class="article-card-excerpt">Muse's 30B conversational model, GGUF-quantized by unsloth.
+                                262K context with strong multi-GPU support.</p>
                             <div class="article-card-footer"><span class="read-more-link">View Model →</span></div>
                         </div>
                     </a>
+
                     <a href="models/minimax-h3-pruned.html" class="article-card">
                         <div class="article-card-content">
-                            <div class="trending-badges"><span class="trending-badge badge-new">NEW · Aug 7</span><span class="trending-badge badge-score">7.8GB GGUF</span></div>
+                            <div class="trending-badges"><span class="trending-badge badge-new">NEW · Aug 7</span><span
+                                    class="trending-badge badge-score">7.8GB GGUF</span></div>
                             <h3 class="article-card-title">MiniMax H3 Pruned — Omni-Modal, Slimmed Down</h3>
-                            <p class="article-card-excerpt">The pruned MiniMax H3 packs text+image+video+audio understanding into a 7.8GB GGUF — 164K downloads in its first week.</p>
+                            <p class="article-card-excerpt">Text, image, video and audio understanding packed into a
+                                7.8GB GGUF — 164K downloads in its first week.</p>
                             <div class="article-card-footer"><span class="read-more-link">View Model →</span></div>
                         </div>
                     </a>
+
                     <a href="models/minimax-h3-ggufs.html" class="article-card">
                         <div class="article-card-content">
-                            <div class="trending-badges"><span class="trending-badge badge-new">NEW · Aug 3</span><span class="trending-badge badge-score">🎬 Video + Audio</span></div>
+                            <div class="trending-badges"><span class="trending-badge badge-new">NEW · Aug 3</span><span
+                                    class="trending-badge badge-score">Video + Audio</span></div>
                             <h3 class="article-card-title">MiniMax H3 — The First Fully Open Omni-Modal Model</h3>
-                            <p class="article-card-excerpt">Open omni-modal system (~465B MoE / ~30B active). Text, image, video &amp; audio in one context — 2K video up to 15s with native stereo sound. GGUF builds arrived days after release.</p>
+                            <p class="article-card-excerpt">Open omni-modal system (~465B MoE / ~30B active). Text, image,
+                                video and audio in one context — 2K video up to 15s.</p>
                             <div class="article-card-footer"><span class="read-more-link">View Model →</span></div>
                         </div>
                     </a>
+
                     <a href="models/deepseek-v4-flash-0731.html" class="article-card">
                         <div class="article-card-content">
-                            <div class="trending-badges"><span class="trending-badge badge-new">NEW · Jul 31</span><span class="trending-badge badge-score">SWE-bench 80.6%</span></div>
+                            <div class="trending-badges"><span class="trending-badge badge-new">NEW · Jul 31</span><span
+                                    class="trending-badge badge-score">SWE-bench 80.6%</span></div>
                             <h3 class="article-card-title">DeepSeek V4-Flash-0731 — The Retrain That Beat Its Flagship</h3>
-                            <p class="article-card-excerpt">284B DeepSeek MoE (13B active). Now beats V4-Pro on agentic coding benchmarks. LiveCodeBench 93.5 · ~112 tok/s · 1M context.</p>
+                            <p class="article-card-excerpt">284B DeepSeek MoE (13B active). LiveCodeBench 93.5 · ~112
+                                tok/s · 1M context.</p>
                             <div class="article-card-footer"><span class="read-more-link">View Model →</span></div>
                         </div>
                     </a>
                 </div>
             </section>
 
-            <!-- Example Project: Local AI Agent Reference -->
-            <section class="agent-spotlight" aria-label="Example project: local AI agent">
-                <div class="articles-header">
-                    <h2 class="articles-title">💡 Example Project: A Local AI Agent</h2>
-                    <p class="articles-subtitle">Test and experiment with this project to see local AI's agentic capabilities in action.</p>
-                </div>
+            <!-- Example project -->
+            <section class="spotlight-section" aria-labelledby="spotlight-title">
                 <div class="spotlight-card">
-                    <div class="spotlight-main">
-                        <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;">
-                            <div style="flex:1 1 280px;min-width:0;">
-                                <div class="spotlight-badges"><span class="trending-badge badge-new">DESKTOP APP</span><span class="trending-badge badge-score">v0.1.0 · MIT</span></div>
-                                <h3 class="spotlight-title">🦀 Jynuu — A Local-First Desktop AI Agent</h3>
-                                <ul class="spotlight-patterns">
-                                    <li><strong>Built for Qwen4 35B A3B on stock llama.cpp</strong></li>
-                                    <li><strong>Reads, edits, refactors, builds and tests code</strong></li>
-                                    <li><strong>Writes .pptx, .docx and .xlsx with no third-party library</strong></li>
-                                    <li><strong>46 tools behind four approval gates, with exact-diff approvals</strong></li>
-                                    <li><strong>One 27.5 MB Rust binary serves the UI, agent and API</strong></li>
-                                    <li><strong>Runs on CPU with 32 GB RAM — no GPU required</strong></li>
-                                </ul>
-                                <div class="spotlight-actions">
-                                    <a href="https://github.com/GGUFloader/jynuu" target="_blank" rel="noopener noreferrer" class="spotlight-btn spotlight-btn-primary">GitHub Repo ↗</a>
-                                    <a href="https://jynuu.github.io/" target="_blank" rel="noopener noreferrer" class="spotlight-btn spotlight-btn-secondary">Website ↗</a>
-                                </div>
+                    <div class="spotlight-copy">
+                        <div class="trending-badges"><span class="trending-badge badge-new">DESKTOP APP</span><span
+                                class="trending-badge badge-score">v0.1.0 · MIT</span></div>
+                        <h2 id="spotlight-title">Jynuu — a local-first desktop AI agent</h2>
+                        <p class="spotlight-lede">An example project that shows what local models can do when they are
+                            wired to real tools — no cloud, no subscriptions, no data leaving your machine.</p>
+                        <ul class="spotlight-patterns">
+                            <li>Built for Qwen4 35B A3B on stock llama.cpp</li>
+                            <li>Reads, edits, refactors, builds and tests code</li>
+                            <li>Writes .pptx, .docx and .xlsx with no third-party library</li>
+                            <li>46 tools behind four approval gates, with exact-diff approvals</li>
+                            <li>One 27.5 MB Rust binary serves the UI, agent and API</li>
+                            <li>Runs on CPU with 32 GB RAM — no GPU required</li>
+                        </ul>
+                        <div class="spotlight-actions">
+                            <a href="https://github.com/GGUFloader/jynuu" target="_blank" rel="noopener noreferrer"
+                                class="btn-hero btn-hero-dark">GitHub Repo ↗</a>
+                            <a href="https://jynuu.github.io/" target="_blank" rel="noopener noreferrer"
+                                class="btn-hero btn-hero-outline">Website ↗</a>
+                        </div>
+                    </div>
+                    <div class="spotlight-visual">
+                        <div class="browser-frame">
+                            <div class="browser-bar" aria-hidden="true"><span></span><span></span><span></span>
+                                <em>jynuu · local agent</em>
                             </div>
-                            <div style="flex:0 1 auto;min-width:0;max-width:480px;">
-                                <img src="blog/jynuu-app-screenshot.jpg" alt="Jynuu desktop app: Qwen4 35B A3B writing invoice.html and running a command in the agent workspace" style="max-width:100%;width:100%;height:auto;border-radius:8px;border:1px solid var(--border-color, #e5e7eb);box-shadow:0 2px 8px rgba(0,0,0,0.08);" loading="lazy">
-                            </div>
+                            <img src="blog/jynuu-app-screenshot.jpg"
+                                alt="Jynuu desktop app: Qwen4 35B A3B writing invoice.html and running a command in the agent workspace"
+                                loading="lazy" width="1200" height="750">
                         </div>
                     </div>
                 </div>
             </section>
 
-            <!-- Premium Filter Section -->
-            <section class="premium-filter-section" aria-label="Search and filter controls">
-                <div class="filter-header">
-                    <h2 class="filter-title">Refine Your Search</h2>
-                    <button id="clear-filters-btn" class="clear-filters-btn" type="button">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2">
-                            <path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
-                        </svg>
-                        Clear All
-                    </button>
+            <!-- Catalog -->
+            <section class="catalog-section" id="catalog" aria-labelledby="catalog-title">
+                <div class="section-heading compact">
+                    <div>
+                        <span class="eyebrow">Model index</span>
+                        <h2 id="catalog-title">Browse the catalog</h2>
+                        <p class="section-sub">Every file is a direct link to the publisher's GGUF. Pick a quant that fits
+                            your hardware.</p>
+                    </div>
                 </div>
 
-                <div id="filter-controls" class="premium-filters">
-                    <div class="filter-group">
-                        <label for="quantization-filter" class="filter-label">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
+                <!-- Filters -->
+                <section class="premium-filter-section" aria-label="Search and filter controls">
+                    <div class="filter-header">
+                        <h2 class="filter-title">Refine</h2>
+                        <button id="clear-filters-btn" class="clear-filters-btn" type="button">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" aria-hidden="true">
                                 <path
-                                    d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                                    d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
                             </svg>
-                            Quantization
-                        </label>
-                        <select id="quantization-filter" class="premium-select">
-                            <option value="all">All Quantizations</option>
-                        </select>
-                    </div>
-
-                    <div class="filter-group">
-                        <label for="capability-filter" class="filter-label">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <circle cx="12" cy="12" r="10"/>
-                                <path d="M12 16v-4M12 8h.01"/>
-                            </svg>
-                            Capability
-                        </label>
-                        <select id="capability-filter" class="premium-select">
-                            <option value="all">All Capabilities</option>
-                            <option value="text">Text</option>
-                            <option value="moe">Multi-Model (MoE)</option>
-                            <option value="vision">Vision</option>
-                            <option value="code">Code</option>
-                            <option value="embedding">Embedding</option>
-                            <option value="audio">Audio</option>
-                        </select>
-                    </div>
-
-                    <div class="filter-group">
-                        <label for="license-filter" class="filter-label">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                                <circle cx="12" cy="16" r="1" />
-                                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                            </svg>
-                            License
-                        </label>
-                        <select id="license-filter" class="premium-select">
-                            <option value="all">All Licenses</option>
-                        </select>
-                    </div>
-
-                    <div class="filter-group">
-                        <label for="cpu-filter" class="filter-label">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <rect x="4" y="4" width="16" height="16" rx="2" ry="2" />
-                                <rect x="9" y="9" width="6" height="6" />
-                                <line x1="9" y1="1" x2="9" y2="4" />
-                                <line x1="15" y1="1" x2="15" y2="4" />
-                                <line x1="9" y1="20" x2="9" y2="23" />
-                                <line x1="15" y1="20" x2="15" y2="23" />
-                                <line x1="20" y1="9" x2="23" y2="9" />
-                                <line x1="20" y1="14" x2="23" y2="14" />
-                                <line x1="1" y1="9" x2="4" y2="9" />
-                                <line x1="1" y1="14" x2="4" y2="14" />
-                            </svg>
-                            CPU Cores
-                        </label>
-                        <select id="cpu-filter" class="premium-select">
-                            <option value="all">Any CPU</option>
-                            <option value="2">2+ cores</option>
-                            <option value="4">4+ cores</option>
-                            <option value="6">6+ cores</option>
-                            <option value="8">8+ cores</option>
-                            <option value="12">12+ cores</option>
-                        </select>
-                    </div>
-
-                    <div class="filter-group">
-                        <label for="ram-filter" class="filter-label">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <path
-                                    d="M9 5H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2m0-14h6m-6 0V3m6 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-2m0-14v2M9 19v2m6-2v2" />
-                            </svg>
-                            RAM
-                        </label>
-                        <select id="ram-filter" class="premium-select">
-                            <option value="all">Any RAM</option>
-                            <option value="4">4+ GB</option>
-                            <option value="8">8+ GB</option>
-                            <option value="16">16+ GB</option>
-                            <option value="32">32+ GB</option>
-                            <option value="64">64+ GB</option>
-                        </select>
-                    </div>
-
-                    <div class="filter-group">
-                        <label for="gpu-filter" class="filter-label">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <rect x="2" y="6" width="20" height="12" rx="2" ry="2" />
-                                <circle cx="12" cy="12" r="2" />
-                                <path d="M12 6v2m0 8v2" />
-                            </svg>
-                            GPU
-                        </label>
-                        <select id="gpu-filter" class="premium-select">
-                            <option value="all">Any GPU</option>
-                            <option value="required">GPU Required</option>
-                            <option value="not-required">No GPU Needed</option>
-                        </select>
-                    </div>
-
-                    <div class="filter-group">
-                        <label for="recent-filter" class="filter-label">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                                <line x1="16" y1="2" x2="16" y2="6" />
-                                <line x1="8" y1="2" x2="8" y2="6" />
-                                <line x1="3" y1="10" x2="21" y2="10" />
-                            </svg>
-                            Recent Uploaded
-                        </label>
-                        <select id="recent-filter" class="premium-select">
-                            <option value="all">All Time</option>
-                            <option value="7">Last 7 days</option>
-                            <option value="30">Last 30 days</option>
-                            <option value="90">Last 90 days</option>
-                            <option value="180">Last 6 months</option>
-                        </select>
-                    </div>
-
-                    <div class="filter-group">
-                        <label for="sort-select" class="filter-label">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <path d="M11 5h10M11 9h7M11 13h4" />
-                                <path d="M3 17l3 3 3-3" />
-                                <path d="M6 18V4" />
-                            </svg>
-                            Sort By
-                        </label>
-                        <select id="sort-select" class="premium-select" aria-label="Sort models">
-                            <option value="likeCount-desc" selected>❤️ Most Liked</option>
-                            <option value="downloadCount-desc">🔥 Most Popular</option>
-                            <option value="downloadCount-asc">📈 Trending Up</option>
-                            <option value="likeCount-asc">💔 Least Liked</option>
-                            <option value="modelName-asc">🔤 A to Z</option>
-                            <option value="modelName-desc">🔤 Z to A</option>
-                            <option value="fileSize-desc">📦 Largest First</option>
-                            <option value="fileSize-asc">📦 Smallest First</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- Active filters display -->
-                <div id="active-filters" class="active-filters-container" aria-live="polite">
-                    <!-- Active filter tags will be displayed here -->
-                </div>
-            </section>
-
-            <!-- Results summary -->
-            <section class="results-summary" aria-live="polite">
-                <div class="results-header">
-                    <div id="results-count" class="results-count">Loading models...</div>
-                    <div class="view-options">
-                        <button class="view-btn active" data-view="grid" title="Grid View">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <rect x="3" y="3" width="7" height="7" />
-                                <rect x="14" y="3" width="7" height="7" />
-                                <rect x="14" y="14" width="7" height="7" />
-                                <rect x="3" y="14" width="7" height="7" />
-                            </svg>
-                        </button>
-                        <button class="view-btn" data-view="list" title="List View">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <line x1="8" y1="6" x2="21" y2="6" />
-                                <line x1="8" y1="12" x2="21" y2="12" />
-                                <line x1="8" y1="18" x2="21" y2="18" />
-                                <line x1="3" y1="6" x2="3.01" y2="6" />
-                                <line x1="3" y1="12" x2="3.01" y2="12" />
-                                <line x1="3" y1="18" x2="3.01" y2="18" />
-                            </svg>
+                            Clear all
                         </button>
                     </div>
-                </div>
-            </section>
 
-            <!-- Premium Model Grid -->
-            <section class="premium-model-section" aria-label="Model results">
-                <div id="model-grid" class="premium-model-grid" role="grid" aria-label="GGUF Models">
-                    <!-- Model cards will be dynamically populated -->
-                    <div class="premium-loading-container">
-                        <div class="premium-spinner"></div>
-                        <div class="loading-message">Loading premium models...</div>
+                    <div id="filter-controls" class="premium-filters">
+                        <div class="filter-group">
+                            <label for="quantization-filter" class="filter-label">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" aria-hidden="true">
+                                    <path
+                                        d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                                </svg>
+                                Quantization
+                            </label>
+                            <select id="quantization-filter" class="premium-select">
+                                <option value="all">All quantizations</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="capability-filter" class="filter-label">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="10" />
+                                    <path d="M12 16v-4M12 8h.01" />
+                                </svg>
+                                Capability
+                            </label>
+                            <select id="capability-filter" class="premium-select">
+                                <option value="all">All capabilities</option>
+                                <option value="text">Text</option>
+                                <option value="moe">Mixture of Experts (MoE)</option>
+                                <option value="vision">Vision</option>
+                                <option value="code">Code</option>
+                                <option value="embedding">Embedding</option>
+                                <option value="audio">Audio</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="license-filter" class="filter-label">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" aria-hidden="true">
+                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                                    <circle cx="12" cy="16" r="1" />
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                                </svg>
+                                License
+                            </label>
+                            <select id="license-filter" class="premium-select">
+                                <option value="all">All licenses</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="cpu-filter" class="filter-label">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" aria-hidden="true">
+                                    <rect x="4" y="4" width="16" height="16" rx="2" ry="2" />
+                                    <rect x="9" y="9" width="6" height="6" />
+                                    <line x1="9" y1="1" x2="9" y2="4" />
+                                    <line x1="15" y1="1" x2="15" y2="4" />
+                                    <line x1="9" y1="20" x2="9" y2="23" />
+                                    <line x1="15" y1="20" x2="15" y2="23" />
+                                    <line x1="20" y1="9" x2="23" y2="9" />
+                                    <line x1="20" y1="14" x2="23" y2="14" />
+                                    <line x1="1" y1="9" x2="4" y2="9" />
+                                    <line x1="1" y1="14" x2="4" y2="14" />
+                                </svg>
+                                CPU cores
+                            </label>
+                            <select id="cpu-filter" class="premium-select">
+                                <option value="all">Any CPU</option>
+                                <option value="2">2+ cores</option>
+                                <option value="4">4+ cores</option>
+                                <option value="6">6+ cores</option>
+                                <option value="8">8+ cores</option>
+                                <option value="12">12+ cores</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="ram-filter" class="filter-label">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" aria-hidden="true">
+                                    <path
+                                        d="M9 5H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2m0-14h6m-6 0V3m6 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-2m0-14v2M9 19v2m6-2v2" />
+                                </svg>
+                                RAM
+                            </label>
+                            <select id="ram-filter" class="premium-select">
+                                <option value="all">Any RAM</option>
+                                <option value="4">4+ GB</option>
+                                <option value="8">8+ GB</option>
+                                <option value="16">16+ GB</option>
+                                <option value="32">32+ GB</option>
+                                <option value="64">64+ GB</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="gpu-filter" class="filter-label">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" aria-hidden="true">
+                                    <rect x="2" y="6" width="20" height="12" rx="2" ry="2" />
+                                    <circle cx="12" cy="12" r="2" />
+                                    <path d="M12 6v2m0 8v2" />
+                                </svg>
+                                GPU
+                            </label>
+                            <select id="gpu-filter" class="premium-select">
+                                <option value="all">Any GPU</option>
+                                <option value="required">GPU required</option>
+                                <option value="not-required">No GPU needed</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="recent-filter" class="filter-label">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" aria-hidden="true">
+                                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                                    <line x1="16" y1="2" x2="16" y2="6" />
+                                    <line x1="8" y1="2" x2="8" y2="6" />
+                                    <line x1="3" y1="10" x2="21" y2="10" />
+                                </svg>
+                                Recent uploads
+                            </label>
+                            <select id="recent-filter" class="premium-select">
+                                <option value="all">All time</option>
+                                <option value="7">Last 7 days</option>
+                                <option value="30">Last 30 days</option>
+                                <option value="90">Last 90 days</option>
+                                <option value="180">Last 6 months</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="sort-select" class="filter-label">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" aria-hidden="true">
+                                    <path d="M11 5h10M11 9h7M11 13h4" />
+                                    <path d="M3 17l3 3 3-3" />
+                                    <path d="M6 18V4" />
+                                </svg>
+                                Sort by
+                            </label>
+                            <select id="sort-select" class="premium-select" aria-label="Sort models">
+                                <option value="likeCount-desc" selected>Most liked</option>
+                                <option value="downloadCount-desc">Most popular</option>
+                                <option value="downloadCount-asc">Trending up</option>
+                                <option value="likeCount-asc">Least liked</option>
+                                <option value="modelName-asc">Name A to Z</option>
+                                <option value="modelName-desc">Name Z to A</option>
+                                <option value="fileSize-desc">Largest first</option>
+                                <option value="fileSize-asc">Smallest first</option>
+                            </select>
+                        </div>
                     </div>
-                </div>
-            </section>
 
-            <!-- Premium Pagination -->
-            <section class="premium-pagination-section" aria-label="Pagination controls">
-                <div id="pagination-container" class="premium-pagination-container">
-                    <!-- Pagination will be dynamically populated -->
-                </div>
+                    <div id="active-filters" class="active-filters-container" aria-live="polite"></div>
+                </section>
+
+                <!-- Results summary -->
+                <section class="results-summary" aria-live="polite">
+                    <div class="results-header">
+                        <div id="results-count" class="results-count">Loading models…</div>
+                        <div class="view-options">
+                            <button class="view-btn active" data-view="grid" title="Grid view" aria-label="Grid view">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" aria-hidden="true">
+                                    <rect x="3" y="3" width="7" height="7" />
+                                    <rect x="14" y="3" width="7" height="7" />
+                                    <rect x="14" y="14" width="7" height="7" />
+                                    <rect x="3" y="14" width="7" height="7" />
+                                </svg>
+                            </button>
+                            <button class="view-btn" data-view="list" title="List view" aria-label="List view">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" aria-hidden="true">
+                                    <line x1="8" y1="6" x2="21" y2="6" />
+                                    <line x1="8" y1="12" x2="21" y2="12" />
+                                    <line x1="8" y1="18" x2="21" y2="18" />
+                                    <line x1="3" y1="6" x2="3.01" y2="6" />
+                                    <line x1="3" y1="12" x2="3.01" y2="12" />
+                                    <line x1="3" y1="18" x2="3.01" y2="18" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Model grid -->
+                <section class="premium-model-section" aria-label="Model results">
+                    <div id="model-grid" class="premium-model-grid" role="grid" aria-label="GGUF Models">
+                        <div class="premium-loading-container">
+                            <div class="premium-spinner"></div>
+                            <div class="loading-message">Loading models…</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Pagination -->
+                <section class="premium-pagination-section" aria-label="Pagination controls">
+                    <div id="pagination-container" class="premium-pagination-container"></div>
+                </section>
             </section>
 
         </div>
     </main>
 
-    <!-- Premium Footer -->
+    <!-- Footer -->
     <footer class="premium-footer">
         <div class="container">
             <div class="footer-content">
                 <div class="footer-brand">
-                    <div class="brand-logo">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2">
-                            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
-                        </svg>
-                    </div>
-                    <div>
-                        <h3>GGUF Discovery</h3>
-                        <p>Professional AI Model Repository</p>
-                    </div>
+                    <a href="index.html" class="header-brand-link footer-brand-link" aria-label="Local AI Zone home">
+                        <span class="brand-mark" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z" />
+                                <path d="M12 3v18M4 7.5l8 4.5 8-4.5" />
+                            </svg>
+                        </span>
+                        <span class="brand-text">
+                            <span class="brand-title">Local AI Zone</span>
+                            <span class="brand-subtitle">GGUF model index</span>
+                        </span>
+                    </a>
+                    <p>Direct access to GGUF models and honest hardware math for running them locally.</p>
                 </div>
 
                 <div class="footer-links">
                     <div class="link-group">
-                        <h4>Platform</h4>
-                        <a href="#" class="footer-link">Browse Models</a>
-                        <a href="#" class="footer-link">API Access</a>
-                        <a href="#" class="footer-link">Documentation</a>
+                        <h4>Explore</h4>
+                        <a href="#catalog" class="footer-link">Browse models</a>
+                        <a href="#hardware-calculator" class="footer-link">Hardware calculator</a>
+                        <a href="blog.html" class="footer-link">Guides &amp; blog</a>
+                        <a href="feed.xml" class="footer-link">RSS feed</a>
                     </div>
                     <div class="link-group">
-                        <h4>Support</h4>
-                        <a href="#" class="footer-link">Help Center</a>
-                        <a href="#" class="footer-link">Contact Us</a>
-                        <a href="#" class="footer-link">Status</a>
+                        <h4>Project</h4>
+                        <a href="about.html" class="footer-link">About</a>
+                        <a href="services.html" class="footer-link">Need help?</a>
+                        <a href="traffic.html" class="footer-link">Traffic</a>
+                        <a href="https://github.com/local-ai-zone/local-ai-zone.github.io" class="footer-link"
+                            target="_blank" rel="noopener">GitHub</a>
                     </div>
                     <div class="link-group">
-                        <h4>Legal</h4>
-                        <a href="#" class="footer-link">Privacy Policy</a>
-                        <a href="#" class="footer-link">Terms of Service</a>
-                        <a href="#" class="footer-link">Licenses</a>
+                        <h4>Runtimes</h4>
+                        <a href="https://ollama.com" class="footer-link" target="_blank" rel="noopener">Ollama</a>
+                        <a href="https://ggufloader.github.io" class="footer-link" target="_blank" rel="noopener">GGUF
+                            Loader</a>
+                        <a href="https://lmstudio.ai" class="footer-link" target="_blank" rel="noopener">LM Studio</a>
                     </div>
                 </div>
 
                 <div class="footer-stats">
                     <div class="footer-stat">
-                        <span class="stat-number">5K+</span>
+                        <span class="stat-number">17K+</span>
                         <span class="stat-label">Models</span>
                     </div>
                     <div class="footer-stat">
-                        <span class="stat-number">1M+</span>
-                        <span class="stat-label">Downloads</span>
+                        <span class="stat-number">1.3K+</span>
+                        <span class="stat-label">MoE models</span>
                     </div>
                     <div class="footer-stat">
-                        <span class="stat-number">99.9%</span>
-                        <span class="stat-label">Uptime</span>
+                        <span class="stat-number">0.89 GB</span>
+                        <span class="stat-label">KV at 1M</span>
                     </div>
                 </div>
             </div>
 
-            <!-- GGUF Loader Footer Attribution -->
             <div class="gguf-footer-attribution">
                 <div class="attribution-content">
                     <span class="attribution-text">Powered by</span>
@@ -773,25 +1133,29 @@
 
             <div class="footer-disclaimer">
                 <p class="disclaimer-text">
-                    <strong>Disclaimer:</strong> GGUF Loader is not affiliated with Hugging Face. All links point to
-                    publicly available models hosted by their respective creators. We do not store or redistribute any
-                    model files directly.
+                    <strong>Disclaimer:</strong> Local AI Zone is not affiliated with Hugging Face. All links point to
+                    publicly available models hosted by their respective creators. We do not store or redistribute model
+                    files directly. Hardware estimates are planning guidance, not benchmarks.
                 </p>
             </div>
 
             <div class="footer-bottom">
-                <p>&copy; 2025 GGUF Model Discovery. All rights reserved.</p>
+                <p>&copy; 2025–2026 Local AI Zone. All rights reserved.</p>
                 <div class="footer-social">
-                    <a href="#" class="social-link" aria-label="GitHub">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <a href="https://github.com/local-ai-zone/local-ai-zone.github.io" class="social-link"
+                        aria-label="GitHub" target="_blank" rel="noopener">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                             <path
                                 d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
                         </svg>
                     </a>
-                    <a href="#" class="social-link" aria-label="Twitter">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                            <path
-                                d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z" />
+                    <a href="https://www.instagram.com/nazary.ai" class="social-link" aria-label="Instagram"
+                        target="_blank" rel="noopener">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" aria-hidden="true">
+                            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
                         </svg>
                     </a>
                 </div>
@@ -799,19 +1163,14 @@
         </div>
     </footer>
 
-    <!-- Notification container -->
-    <div id="notification-container" class="premium-notification-container" aria-live="polite" aria-atomic="true">
-        <!-- Notifications will be dynamically added here -->
-    </div>
+    <!-- Notifications -->
+    <div id="notification-container" class="premium-notification-container" aria-live="polite" aria-atomic="true"></div>
 
     <!-- Contact Form Tab Button -->
-    <button id="contact-tab-button" 
-            class="contact-tab-button" 
-            aria-label="Open contact form"
-            aria-expanded="false"
-            aria-controls="contact-form-panel"
-            type="button">
-        <svg class="contact-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <button id="contact-tab-button" class="contact-tab-button" aria-label="Open contact form" aria-expanded="false"
+        aria-controls="contact-form-panel" type="button">
+        <svg class="contact-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" aria-hidden="true">
             <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
             <polyline points="22,6 12,13 2,6" />
         </svg>
@@ -819,106 +1178,69 @@
     </button>
 
     <!-- Contact Form Panel -->
-    <div id="contact-form-panel" 
-         class="contact-form-panel" 
-         role="dialog" 
-         aria-labelledby="contact-form-title"
-         aria-modal="true"
-         aria-hidden="true">
+    <div id="contact-form-panel" class="contact-form-panel" role="dialog" aria-labelledby="contact-form-title"
+        aria-modal="true" aria-hidden="true">
         <div class="contact-form-header">
             <h2 id="contact-form-title">Contact Us</h2>
-            <button class="contact-form-close" 
-                    aria-label="Close contact form"
-                    type="button">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <button class="contact-form-close" aria-label="Close contact form" type="button">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    aria-hidden="true">
                     <line x1="18" y1="6" x2="6" y2="18" />
                     <line x1="6" y1="6" x2="18" y2="18" />
                 </svg>
             </button>
         </div>
-        
+
         <form id="contact-form" class="contact-form" novalidate aria-label="Contact form">
             <div class="form-group">
                 <label for="contact-name" class="form-label">
                     Name <span class="required-indicator" aria-label="required">*</span>
                 </label>
-                <input type="text" 
-                       id="contact-name" 
-                       name="name"
-                       class="form-input"
-                       placeholder="Your name"
-                       required
-                       aria-required="true"
-                       aria-describedby="contact-name-error">
-                <div id="contact-name-error" 
-                     class="form-error" 
-                     role="alert"
-                     aria-live="polite"></div>
+                <input type="text" id="contact-name" name="name" class="form-input" placeholder="Your name" required
+                    aria-required="true" aria-describedby="contact-name-error">
+                <div id="contact-name-error" class="form-error" role="alert" aria-live="polite"></div>
             </div>
 
             <div class="form-group">
                 <label for="contact-email" class="form-label">
                     Email <span class="required-indicator" aria-label="required">*</span>
                 </label>
-                <input type="email" 
-                       id="contact-email" 
-                       name="email"
-                       class="form-input"
-                       placeholder="your.email@example.com"
-                       required
-                       aria-required="true"
-                       aria-describedby="contact-email-error">
-                <div id="contact-email-error" 
-                     class="form-error" 
-                     role="alert"
-                     aria-live="polite"></div>
+                <input type="email" id="contact-email" name="email" class="form-input"
+                    placeholder="your.email@example.com" required aria-required="true"
+                    aria-describedby="contact-email-error">
+                <div id="contact-email-error" class="form-error" role="alert" aria-live="polite"></div>
             </div>
 
             <div class="form-group">
                 <label for="contact-subject" class="form-label">
                     Subject <span class="required-indicator" aria-label="required">*</span>
                 </label>
-                <input type="text" 
-                       id="contact-subject" 
-                       name="subject"
-                       class="form-input"
-                       placeholder="What is this about?"
-                       required
-                       aria-required="true"
-                       aria-describedby="contact-subject-error">
-                <div id="contact-subject-error" 
-                     class="form-error" 
-                     role="alert"
-                     aria-live="polite"></div>
+                <input type="text" id="contact-subject" name="subject" class="form-input"
+                    placeholder="What is this about?" required aria-required="true"
+                    aria-describedby="contact-subject-error">
+                <div id="contact-subject-error" class="form-error" role="alert" aria-live="polite"></div>
             </div>
 
             <div class="form-group">
                 <label for="contact-message" class="form-label">
                     Message <span class="required-indicator" aria-label="required">*</span>
                 </label>
-                <textarea id="contact-message" 
-                          name="message"
-                          class="form-input form-textarea"
-                          rows="6"
-                          placeholder="Your message..."
-                          required
-                          aria-required="true"
-                          aria-describedby="contact-message-error"></textarea>
-                <div id="contact-message-error" 
-                     class="form-error" 
-                     role="alert"
-                     aria-live="polite"></div>
+                <textarea id="contact-message" name="message" class="form-input form-textarea" rows="6"
+                    placeholder="Your message..." required aria-required="true"
+                    aria-describedby="contact-message-error"></textarea>
+                <div id="contact-message-error" class="form-error" role="alert" aria-live="polite"></div>
             </div>
 
             <button type="submit" class="form-submit" aria-label="Send message">
                 <span class="btn-text">Send Message</span>
-                <svg class="btn-spinner" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="display: none;">
+                <svg class="btn-spinner" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" aria-hidden="true" style="display: none;">
                     <circle cx="12" cy="12" r="10" opacity="0.25" />
                     <path d="M12 2a10 10 0 0 1 10 10" opacity="0.75" />
                 </svg>
             </button>
         </form>
-        
+
         <div class="contact-form-status" role="status" aria-live="polite" aria-atomic="true"></div>
     </div>
 
@@ -926,6 +1248,7 @@
     <script src="js/utils/helpers.js"></script>
     <script src="js/utils/formatters.js"></script>
     <script src="js/utils/notifications.js"></script>
+    <script src="js/hardware-calculator.js"></script>
 
     <!-- Premium JavaScript -->
     <script src="js/premium-app.js"></script>
@@ -935,7 +1258,6 @@
 
     <!-- Initialize application -->
     <script>
-        // Initialize the premium application
         let premiumApp;
         try {
             premiumApp = new PremiumGGUFApp();
@@ -944,7 +1266,6 @@
             console.error('Failed to initialize Premium GGUF App:', error);
         }
 
-        // Initialize contact form
         document.addEventListener('DOMContentLoaded', () => {
             new ContactForm();
         });
@@ -952,7 +1273,7 @@
 
     <!-- Theme Switcher -->
     <script src="js/theme-switcher.js"></script>
-<script src="/js/goatcounter.js" defer></script>
+    <script src="/js/goatcounter.js" defer></script>
 </body>
 
 </html>
