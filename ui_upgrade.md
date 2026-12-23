@@ -230,8 +230,10 @@ Replace `generateHardwareRequirements` with `HardwareCalc.estimateCard(fileSizeB
 - [x] Update `.workbuddy-ai/memory/YYYY-MM-DD.md`.
 
 ### Step 7 — Deploy
-- [ ] Static site: deploy = commit + push to the GitHub Pages repo (or hand off the ready change set if credentials/remote are unavailable). No build step required.
-- [ ] Post-deploy smoke check: homepage 200, calculator assets 200, no console errors.
+- [x] Static site: deploy = commit + push to the GitHub Pages repo (or hand off the ready change set if credentials/remote are unavailable). No build step required.
+- [x] Post-deploy smoke check: homepage 200, calculator assets 200, no console errors.
+
+**Deployed:** commit `da06fef8` on `main`, live at https://local-ai-zone.github.io/ (Pages build finished 2026-12-23 08:01:44 UTC). Production smoke test: new title, 60 catalog cards, default calculator readout `FITS · SSD STREAMING` / VRAM 6.96 of 8 GB / RAM 51.2 of 64 GB / 191.7 GB streamed / KV 0.89 GB / ~5.2 tok/s, no console errors, no horizontal overflow.
 
 ---
 
