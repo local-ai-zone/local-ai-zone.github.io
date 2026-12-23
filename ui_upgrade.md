@@ -295,3 +295,15 @@ Replace `generateHardwareRequirements` with `HardwareCalc.estimateCard(fileSizeB
 - `node --test tests/slug-parity.test.js tests/shard-parts.test.js tests/shard-urls.test.js` → 8/8 pass.
 - `python scripts/check-dispatch-coverage.py` → 0 failed, 2 pre-existing warnings (unrelated blog dispatches).
 - `python tests/run_all.py` → fails in this environment at import time (`ModuleNotFoundError: huggingface_hub`), unrelated to this change set.
+
+### 7.1 Follow-up fix — "shaky" calculator / menu options (2026-12-23)
+
+Reported after deploy: the calculator container and its preset chips visibly shook while scrolling/using the section.
+
+- **Root cause:** the promo strip sits in normal flow at the top of the page, but the legacy scroll handler toggles `.gguf-banner.hidden` on every scroll-direction change. Collapsing the strip (max-height → 0) shifted the whole page by its 43.6 px height; scroll anchoring then nudged `scrollY`, which flipped the scroll direction and toggled the strip again — a feedback loop measured at **28 banner flips in ~4 s** of small scroll movements, with the calculator's document position jumping between -1922 and -1907 px. Legacy `html { scroll-behavior: smooth }` animated every anchoring adjustment, turning the loop into a visible wobble.
+- **Fixes:**
+  - `css/home-redesign.css`: `.gguf-banner.hidden` is now a visual no-op on the homepage (the strip scrolls out of view on its own); `html { scroll-behavior: auto !important }` so anchoring adjustments are instant (all programmatic scrolls already pass `behavior: 'smooth'`).
+  - `css/home-redesign.css`: `.hw-note` reserves two lines (`min-height: calc(3em + 24px)`), so switching presets no longer resizes the Model/Context panels and shifts content below (previously an 18 px jump on DeepSeek V4 Flash).
+  - `js/hardware-calculator.js`: `scrollToTarget` no longer subtracts the (now non-collapsing) banner height; anchor and search scrolls land consistently at 89 px under the 69 px header.
+  - `js/hardware-calculator.js`: `#hw-kv-size` output now updates on every recalculation (it was static HTML and showed 0.89 GB after switching to DeepSeek V4 Flash, which should read 3.46 GB).
+- **Re-verification:** wheel-scroll sampling now shows `shellDocTopRange: 0` (calculator document position constant through scroll), page height constant across all presets, mobile menu opens in a single state change and stays still, anchors/search land at 89 px, KV output tracks preset/context (0.89 / 3.46 / 0.05 / 0.12 GB), calculator regression values unchanged, no console errors.

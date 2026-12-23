@@ -64,6 +64,13 @@ html[data-theme='dark'] body.home-v2 {
     --h-shadow: 0 18px 44px -24px rgba(0, 0, 0, 0.7);
 }
 
+/* All programmatic scrolls on this page pass behavior:'smooth' explicitly.
+   The legacy CSS smooth scrolling also animates scroll-anchoring adjustments,
+   which turns any layout tweak during scrolling into a visible wobble. */
+html {
+    scroll-behavior: auto !important;
+}
+
 body.home-v2 *,
 body.home-v2 *::before,
 body.home-v2 *::after {
@@ -117,10 +124,16 @@ body.home-v2 .gguf-banner {
     transition: max-height 240ms ease, opacity 200ms ease;
 }
 
+/* The promo strip sits in normal flow at the very top of the page, so it scrolls
+   out of view on its own. The legacy scroll handler toggles .hidden on every
+   direction change; collapsing the strip there would shift the whole page up
+   and down by its height (the "shaky" jump while scrolling). Keep .hidden a
+   visual no-op on the homepage. */
 body.home-v2 .gguf-banner.hidden {
-    max-height: 0;
-    opacity: 0;
+    max-height: 44px;
+    opacity: 1;
     transform: none;
+    pointer-events: auto;
 }
 
 body.home-v2 .gguf-banner .banner-content {
@@ -1144,6 +1157,9 @@ body.home-v2 .hw-note {
     color: color-mix(in srgb, var(--h-ink) 82%, var(--h-muted));
     font-size: 11.5px;
     line-height: 1.5;
+    /* Reserve two lines so switching presets (shorter / longer KV notes) does not
+       resize the panel and shift everything below the calculator. */
+    min-height: calc(3em + 24px);
 }
 
 body.home-v2 .hw-scenarios {

@@ -675,6 +675,7 @@
             context: $('hw-context'),
             kvProfile: $('hw-kv-profile'),
             kvBytes: $('hw-kv-bytes'),
+            kvSize: $('hw-kv-size'),
             kvNote: $('hw-kv-note'),
             placement: $('hw-placement'),
             gpu: $('hw-gpu'),
@@ -903,6 +904,9 @@
             }
 
             // KPI: KV cache
+            if (els.kvSize) {
+                els.kvSize.textContent = `${fmtGB(result.kvGB)} GB`;
+            }
             if (result.kvFixed) {
                 els.kpiKvTag.textContent = 'fixed state';
                 els.kpiKv.textContent = `${fmtGB(result.kvGB)} GB`;
@@ -1063,14 +1067,13 @@
 
     function initHomeUX() {
         // Scroll a section to the top of the viewport, compensating for the sticky
-        // header and for the promo banner that collapses once scrolling starts.
+        // header. The promo banner stays in normal flow (it never collapses), so
+        // it does not change the target's document position while scrolling.
         const scrollToTarget = (target) => {
             if (!target) return;
             const header = document.querySelector('.premium-header');
-            const banner = document.getElementById('gguf-banner');
             const headerH = header ? header.getBoundingClientRect().height : 70;
-            const bannerH = banner && !banner.classList.contains('hidden') ? banner.getBoundingClientRect().height : 0;
-            const top = target.getBoundingClientRect().top + window.scrollY - headerH - 20 - bannerH;
+            const top = target.getBoundingClientRect().top + window.scrollY - headerH - 20;
             window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
         };
 
