@@ -137,8 +137,8 @@
             context: 262144
         },
         'moe-235b-a22b': {
-            name: '235B A22B MoE',
-            label: '235B A22B MoE (Qwen3-235B class)',
+            name: 'Qwen3 235B A22B',
+            label: 'Qwen3 235B A22B (MoE) — 235B / 22B active',
             total: 235,
             active: 22,
             quant: 'Q4_K_M',
@@ -148,8 +148,8 @@
             context: 131072
         },
         'moe-100b-a10b': {
-            name: 'Generic 100B A10B MoE',
-            label: 'Generic 100B A10B MoE',
+            name: 'Generic 100B A10B',
+            label: 'Generic 100B A10B (MoE) — 100B / 10B active',
             total: 100,
             active: 10,
             quant: 'Q4_K_M',
@@ -193,32 +193,32 @@
     // scenario so "CPU only" and "Unified" behave the way the label says.
     const SCENARIOS = {
         'budget': {
-            label: '8GB + 32GB',
+            label: '8 GB GPU + 32 GB RAM',
             placement: 'auto', gpu: 'custom', vram: 8, gpuBw: 360,
             ram: 32, ramBw: 90, ssd: 'pcie4', ssdFree: 1000
         },
         'mainstream': {
-            label: '8GB + 64GB',
+            label: '8 GB GPU + 64 GB RAM',
             placement: 'auto', gpu: 'custom', vram: 8, gpuBw: 360,
             ram: 64, ramBw: 90, ssd: 'pcie4', ssdFree: 1000
         },
         'enthusiast': {
-            label: '24GB + 64GB',
+            label: '24 GB GPU + 64 GB RAM',
             placement: 'auto', gpu: 'rtx-3090', vram: 24, gpuBw: 936,
             ram: 64, ramBw: 90, ssd: 'pcie4', ssdFree: 1000
         },
         'cpu': {
-            label: 'CPU only + 128GB',
+            label: 'No GPU + 128 GB RAM',
             placement: 'cpu', gpu: 'none', vram: 0, gpuBw: 0,
             ram: 128, ramBw: 90, ssd: 'pcie4', ssdFree: 1000
         },
         'unified': {
-            label: '128GB unified',
+            label: '128 GB unified memory',
             placement: 'unified', gpu: 'none', vram: 0, gpuBw: 0,
             ram: 128, ramBw: 256, ssd: 'pcie4', ssdFree: 1000
         },
         'server': {
-            label: 'Server 512GB',
+            label: 'Server 512 GB RAM',
             placement: 'auto', gpu: 'rtx-pro-6000', vram: 96, gpuBw: 1792,
             ram: 512, ramBw: 400, ssd: 'pcie5', ssdFree: 2000
         }
@@ -453,7 +453,13 @@
                 status = 'good';
                 badge = 'FITS \u00b7 SSD STREAMING';
                 title = 'Runs with SSD streaming';
-                detail = `${fmtGB(ssdW)} GB of weights stay on NVMe and stream in as experts are routed. VRAM holds ${fmtGB(vramW)} GB, RAM holds ${fmtGB(ramW)} GB, and the KV cache (${fmtGB(kvGB)} GB) lives in ${kvTier === 'vram' ? 'VRAM' : 'RAM'}.`;
+                const where = [];
+                if (vramW > 0.01) where.push(`VRAM holds ${fmtGB(vramW)} GB`);
+                if (ramW > 0.01) where.push(`RAM holds ${fmtGB(ramW)} GB`);
+                const lead = where.length
+                    ? `${where.join(', ')}, and the KV cache`
+                    : 'The KV cache';
+                detail = `${fmtGB(ssdW)} GB of weights stay on NVMe and stream in as experts are routed. ${lead} (${fmtGB(kvGB)} GB) lives in ${kvTier === 'vram' ? 'VRAM' : 'RAM'}.`;
             } else {
                 status = 'warn';
                 badge = 'DENSE \u00b7 SSD STREAMING';
@@ -472,9 +478,10 @@
             detail = `All ${fmtGB(weightGB)} GB of weights and ${fmtGB(kvGB)} GB of KV cache fit in ${vram} GB of VRAM — no RAM spill and no SSD streaming.`;
         } else {
             status = 'good';
-            badge = placement === 'cpu' ? 'FITS \u00b7 CPU + RAM' : 'FITS \u00b7 RAM + VRAM';
-            title = placement === 'cpu' ? 'Runs from system RAM' : 'Fits in RAM + VRAM — no SSD streaming';
-            detail = placement === 'cpu'
+            const cpuLike = placement === 'cpu' || vram <= 0;
+            badge = cpuLike ? 'FITS \u00b7 CPU + RAM' : 'FITS \u00b7 RAM + VRAM';
+            title = cpuLike ? 'Runs from system RAM' : 'Fits in RAM + VRAM — no SSD streaming';
+            detail = cpuLike
                 ? `CPU-only mode keeps ${fmtGB(ramW)} GB of weights and ${fmtGB(kvGB)} GB of KV cache in system RAM. Decode is bound by DDR bandwidth (${ramBW || 0} GB/s), not the GPU.`
                 : `${fmtGB(vramW)} GB of weights sit in VRAM and ${fmtGB(ramW)} GB in system RAM; KV cache (${fmtGB(kvGB)} GB) is in ${kvTier === 'vram' ? 'VRAM' : 'RAM'}. Nothing is streamed from the SSD.`;
         }
@@ -495,7 +502,7 @@
                 if (placement === 'unified') {
                     const needPool = weightGB + kvGB + clamp((weightGB + kvGB) * 0.25, 3, 24);
                     advice.push(`Add about ${fmtGB(Math.max(0, needPool - ram))} GB more unified memory to keep every weight in RAM and remove SSD streaming.`);
-                } else if (placement === 'cpu') {
+                } else if (placement === 'cpu' || vram <= 0) {
                     const needRam = weightGB + kvGB + clamp((weightGB + kvGB) * 0.2, 2.5, 24);
                     const target = nextNiceRam(needRam);
                     if (target > ram) advice.push(`Add ${target - ram} GB RAM (to ${target} GB) to keep every weight and the KV cache in system RAM and remove SSD streaming.`);
@@ -519,7 +526,7 @@
                 const needVram = weightGB + kvGB + vramReserve;
                 if (placement !== 'unified' && needVram > vram && vram > 0) {
                     advice.push(`No SSD streaming. Add ${fmtGB(needVram - vram)} GB more VRAM (to about ${nextNiceRam(needVram)} GB) to fit fully on the GPU.`);
-                } else if (placement === 'cpu') {
+                } else if (placement === 'cpu' || vram <= 0) {
                     advice.push('CPU + RAM mode: weights and KV cache are resident in RAM. Faster DDR bandwidth is the main lever for decode speed.');
                 } else if (placement === 'unified') {
                     advice.push('Unified memory: weights and KV cache share the same pool. Faster LPDDR bandwidth is the main lever for decode speed.');
@@ -636,11 +643,78 @@
         return value.toFixed(1);
     }
 
+    /* ---------------------------------------------------------------------
+     * Catalog helpers — let the simple picker work from a model name and a
+     * GGUF file alone, without asking the visitor about MoE, dense or KV.
+     * ------------------------------------------------------------------- */
+
+    // Approximate bits per weight for catalog formats that are not in QUANTS
+    // (e.g. UD-Q4_K_XL, IQ4_NL, MXFP4_MOE).
+    function quantBpw(quant) {
+        const id = String(quant || '').toUpperCase();
+        if (QUANTS[quant]) return QUANTS[quant].bpw;
+        if (id.includes('BF16') || id === 'F16' || id === 'FP16') return 16;
+        if (id.includes('FP8') || id === 'Q8_0') return 8.5;
+        if (id.includes('MXFP4')) return 4.25;
+        if (id.includes('TQ1') || id.includes('TQ2')) return 1.6;
+        const match = id.match(/I?Q(\d+(?:\.\d+)?)/);
+        if (match) return parseFloat(match[1]) + 0.35;
+        return 4.8;
+    }
+
+    // The catalog stores some files with quantFormat "Unknown" even though the
+    // filename carries the real format (UD-Q4_K_XL, IQ4_NL, MXFP4_MOE, ...).
+    function resolveQuantFormat(file) {
+        const raw = String((file && file.quantFormat) || '').trim();
+        if (raw && raw.toLowerCase() !== 'unknown') return raw;
+        const name = String((file && (file.filename || file.modelName)) || '');
+        const match = name.match(/(?:^|[-/_.])((?:UD-)?(?:I?Q\d(?:_[A-Z0-9]+)+|I?Q\d|TQ\d_\d|BF16|F16|FP8|MXFP4(?:_MOE)?))(?=[-/_.]|\.gguf|$)/i);
+        return match ? match[1].toUpperCase() : 'GGUF';
+    }
+
+    // Best-guess KV-cache profile from the model family name.
+    function inferKvProfile(name) {
+        const s = String(name || '').toLowerCase();
+        if (/deepseek/.test(s) && /v4[._]1/.test(s)) return 'csa2-fp4';
+        if (/deepseek/.test(s) && /\bv4\b/.test(s)) return 'mla-v4-fp8';
+        if (/deepseek/.test(s) && /(r1|v3)/.test(s)) return 'mla-fp8';
+        if (/qwen4/.test(s) && /a3b/.test(s)) return 'linear';
+        return 'gqa-fp8';
+    }
+
+    // Total / active parameters from a model name ("Qwen4 35b A3b" → 35B / 3B),
+    // falling back to an estimate from the real file size when the name has none.
+    function inferModelInfo(model, quant, fileSizeBytes) {
+        const name = String((model && model.modelName) || '');
+        const cleaned = name.replace(/\bA\d+(?:\.\d+)?\s*B\b/gi, ' ');
+        const totals = [];
+        const re = /(\d+(?:\.\d+)?)\s*B(?![A-Za-z0-9])/gi;
+        let m;
+        while ((m = re.exec(cleaned)) !== null) totals.push(parseFloat(m[1]));
+        const activeMatch = name.match(/\bA(\d+(?:\.\d+)?)\s*B(?![A-Za-z0-9])/i);
+        const weightGB = Math.max(0, num(fileSizeBytes, 0)) / GIB;
+        let total = totals.length ? Math.max.apply(null, totals) : 0;
+        let estimated = false;
+        if (!(total > 0)) {
+            total = Math.round(((weightGB * 8) / (quantBpw(quant) * 1.01)) * 10) / 10;
+            if (!(total > 0)) total = 1;
+            estimated = true;
+        }
+        const capability = String((model && model.modelCapability) || '').toLowerCase();
+        const isMoE = capability === 'moe' || /\bmoe\b/i.test(name) || !!activeMatch;
+        let active;
+        if (activeMatch) active = Math.min(total, parseFloat(activeMatch[1]));
+        else if (isMoE) active = Math.max(0.5, Math.round(total * 0.1 * 10) / 10);
+        else active = total;
+        return { total, active, isMoE, estimated, weightGB };
+    }
+
     const api = {
         GB, GIB, QUANTS, KV_PROFILES, MODEL_PRESETS, GPU_PRESETS, RAM_OPTIONS,
         SSD_PRESETS, SCENARIOS, LEGACY_MHA_BYTES_PER_TOKEN,
         quantWeightGB, kvSizeGB, calculate, estimateCard, nextNiceRam,
-        formatContext, fmtGB, fmtSpeed
+        formatContext, fmtGB, fmtSpeed,
+        quantBpw, resolveQuantFormat, inferKvProfile, inferModelInfo
     };
 
     if (typeof module !== 'undefined' && module.exports) {
@@ -656,7 +730,13 @@
     if (typeof document === 'undefined') return;
 
     function optionHTML(items) {
-        return items.map(([value, label]) => `<option value="${value}">${label}</option>`).join('');
+        return items.map(([value, label]) => `<option value="${esc(value)}">${esc(label)}</option>`).join('');
+    }
+
+    function esc(value) {
+        return String(value == null ? '' : value).replace(/[&<>"']/g, (ch) => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[ch]));
     }
 
     /* ---------------------------------------------------------------------
@@ -921,13 +1001,56 @@
             kpiKvNote: $('hw-kpi-kv-note'),
             stackBar: $('hw-stack'),
             legend: $('hw-legend'),
+            weightTotal: $('hw-weight-total'),
             speed: $('hw-speed'),
             speedNote: $('hw-speed-note'),
             advice: $('hw-advice'),
+            simpleModel: $('hw-simple-model'),
+            simpleQuant: $('hw-simple-quant'),
+            simpleVram: $('hw-simple-vram'),
+            simpleRam: $('hw-simple-ram'),
+            simpleModelHint: $('hw-simple-model-hint'),
+            simpleQuantHint: $('hw-simple-quant-hint'),
+            simpleNote: $('hw-simple-note'),
             presetChips: Array.from(root.querySelectorAll('[data-model-preset]')),
             scenarioButtons: Array.from(root.querySelectorAll('[data-scenario]')),
             contextChips: Array.from(root.querySelectorAll('[data-ctx]'))
         };
+
+        // ---- Simple picker constants --------------------------------------
+        const SIMPLE_VRAM_OPTIONS = [
+            ['none', 'No dedicated GPU (CPU only)'],
+            ['unified', 'Unified memory (Mac / APU)'],
+            ['4', '4 GB'],
+            ['6', '6 GB'],
+            ['8', '8 GB'],
+            ['12', '12 GB'],
+            ['16', '16 GB'],
+            ['24', '24 GB'],
+            ['32', '32 GB'],
+            ['48', '48 GB'],
+            ['80', '80 GB'],
+            ['96', '96 GB']
+        ];
+        const SIMPLE_GPU_MAP = {
+            '4': { gpu: 'custom', bw: 128 },
+            '6': { gpu: 'gtx-1660', bw: 192 },
+            '8': { gpu: 'custom', bw: 320 },
+            '12': { gpu: 'rtx-3060', bw: 360 },
+            '16': { gpu: 'rtx-4060ti', bw: 288 },
+            '24': { gpu: 'rtx-3090', bw: 936 },
+            '32': { gpu: 'rtx-5090', bw: 1792 },
+            '48': { gpu: 'custom', bw: 768 },
+            '80': { gpu: 'a100', bw: 2039 },
+            '96': { gpu: 'rtx-pro-6000', bw: 1792 }
+        };
+        const SIMPLE_VRAM_NUMS = [4, 6, 8, 12, 16, 24, 32, 48, 80, 96];
+        const DEFAULT_QUANT_PREF = ['Q4_K_M', 'UD-Q4_K_XL', 'Q4_K_S', 'IQ4_XS', 'UD-IQ4_XS', 'Q4_0', 'Q5_K_M', 'Q8_0'];
+        const CATALOG_LIMIT = 240;
+        const CATALOG_CONTEXT = 16384;
+        let simpleState = { kind: 'custom' };
+        let catalogModels = [];
+        let catalogByValue = new Map();
 
         // Populate selects from the single source of truth.
         els.modelPreset.innerHTML = optionHTML(
@@ -948,9 +1071,15 @@
         els.ssd.innerHTML = optionHTML(
             Object.entries(SSD_PRESETS).map(([id, s]) => [id, s.label])
         );
+        els.simpleVram.innerHTML = optionHTML(SIMPLE_VRAM_OPTIONS);
+        els.simpleRam.innerHTML = optionHTML(
+            RAM_OPTIONS.map((gb) => [String(gb), `${gb} GB`])
+        );
+        buildSimpleModels();
 
         // Replace native select popups with in-page listboxes (see enhanceSelect).
-        [els.modelPreset, els.quant, els.kvProfile, els.placement, els.gpu, els.ram, els.ssd]
+        [els.simpleModel, els.simpleQuant, els.simpleVram, els.simpleRam,
+            els.modelPreset, els.quant, els.kvProfile, els.placement, els.gpu, els.ram, els.ssd]
             .forEach((select) => enhanceSelect(select));
 
         const CTX_MIN = 2048;
@@ -988,6 +1117,369 @@
             markWeightAuto(true);
         }
 
+        // ---- Simple picker (model + format + PC → plain verdict) -----------
+        function fmtParams(value) {
+            if (!Number.isFinite(value)) return '0';
+            return value >= 10 ? String(Math.round(value * 10) / 10) : String(Math.round(value * 100) / 100);
+        }
+
+        function quantLabel(quant, sizeGB) {
+            const name = quant === 'GGUF' ? 'Default build' : quant;
+            return `${name} — ${fmtGB(sizeGB)} GB`;
+        }
+
+        function ensureQuantOption(quant, weightGB, total) {
+            const has = Array.from(els.quant.options).some((opt) => opt.value === quant);
+            if (!has) {
+                const opt = document.createElement('option');
+                opt.value = quant;
+                opt.textContent = `${quant === 'GGUF' ? 'Default' : quant} — ${quantBpw(quant).toFixed(2)} bpw`;
+                els.quant.appendChild(opt);
+            }
+            if (!QUANTS[quant]) {
+                const bpw = total > 0 && weightGB > 0
+                    ? clamp((weightGB * 8) / (total * 1.01), 0.5, 16)
+                    : quantBpw(quant);
+                QUANTS[quant] = { label: `${quant} — ${bpw.toFixed(2)} bpw`, bpw };
+            }
+        }
+
+        function sortQuantOptions(items) {
+            items.sort((a, b) => parseFloat(b[1].split('—')[1]) - parseFloat(a[1].split('—')[1]));
+            return items;
+        }
+
+        function populateGenericQuants(total) {
+            const items = sortQuantOptions(Object.entries(QUANTS).map(([id, q]) => (
+                [id, quantLabel(id, quantWeightGB(total, q.bpw))]
+            )));
+            els.simpleQuant.innerHTML = optionHTML(items);
+            const want = els.quant.value || 'Q4_K_M';
+            if (items.some((item) => item[0] === want)) els.simpleQuant.value = want;
+        }
+
+        function populatePresetQuants(presetId) {
+            const preset = MODEL_PRESETS[presetId];
+            const isFixed = !!(preset && !preset.custom);
+            const total = isFixed ? preset.total : num(els.totalParams.value, 0);
+            const items = sortQuantOptions(Object.entries(QUANTS).map(([id, q]) => {
+                const size = isFixed && id === preset.quant
+                    ? preset.weightGB
+                    : quantWeightGB(total, q.bpw);
+                return [id, quantLabel(id, size)];
+            }));
+            els.simpleQuant.innerHTML = optionHTML(items);
+            const want = isFixed ? preset.quant : (els.quant.value || 'Q4_K_M');
+            if (items.some((item) => item[0] === want)) els.simpleQuant.value = want;
+        }
+
+        function buildSimpleModels() {
+            const prev = els.simpleModel.value;
+            const items = [];
+            Object.entries(MODEL_PRESETS).forEach(([id, preset]) => {
+                if (!preset.custom) items.push([`preset:${id}`, preset.name]);
+            });
+            items.push(['custom', 'Custom model (edit in Advanced)']);
+            catalogModels.forEach((model) => {
+                items.push([`catalog:${model.modelId || model.modelName}`, model.modelName]);
+            });
+            els.simpleModel.innerHTML = optionHTML(items);
+            const hasPrev = prev && Array.from(els.simpleModel.options).some((opt) => opt.value === prev);
+            els.simpleModel.value = hasPrev ? prev : 'preset:deepseek-v4.1-flash';
+        }
+
+        function loadCatalogModels() {
+            const app = window.app || window.premiumApp;
+            const list = app && Array.isArray(app.models) ? app.models : [];
+            if (!list.length) return;
+            const sorted = list
+                .filter((model) => model && model.modelName && Array.isArray(model.files) && model.files.length)
+                .sort((a, b) => (b.likeCount || 0) - (a.likeCount || 0))
+                .slice(0, CATALOG_LIMIT);
+            catalogModels = sorted;
+            catalogByValue = new Map();
+            sorted.forEach((model) => catalogByValue.set(`catalog:${model.modelId || model.modelName}`, model));
+            buildSimpleModels();
+            syncEnhancedSelects();
+        }
+
+        function catalogQuantFiles(model) {
+            const seen = new Map();
+            (model.files || []).forEach((file) => {
+                const size = Math.max(0, num(file.fileSize, 0));
+                if (!size) return;
+                const quant = resolveQuantFormat(file);
+                if (!seen.has(quant)) seen.set(quant, { quant, fileSize: size });
+            });
+            return Array.from(seen.values()).sort((a, b) => b.fileSize - a.fileSize);
+        }
+
+        function pickDefaultQuant(files) {
+            for (const quant of DEFAULT_QUANT_PREF) {
+                const hit = files.find((file) => file.quant.toUpperCase() === quant);
+                if (hit) return hit;
+            }
+            return files[Math.min(files.length - 1, Math.floor(files.length * 0.45))] || files[0];
+        }
+
+        function applyCatalogQuant(file) {
+            const weight = Math.round((file.fileSize / GIB) * 100) / 100;
+            els.weightGB.value = String(weight);
+            markWeightAuto(false);
+            if (els.weightHint) els.weightHint.textContent = 'from the GGUF file size';
+            ensureQuantOption(file.quant, weight, num(els.totalParams.value, 0));
+            els.quant.value = file.quant;
+        }
+
+        function applyCatalogModel(model) {
+            const files = catalogQuantFiles(model);
+            if (!files.length) return;
+            const def = pickDefaultQuant(files);
+            const info = inferModelInfo(model, def.quant, def.fileSize);
+            simpleState = { kind: 'catalog', model, files, info, quant: def.quant };
+            els.modelPreset.value = 'custom';
+            els.simpleModel.value = `catalog:${model.modelId || model.modelName}`;
+            els.simpleQuant.innerHTML = optionHTML(
+                files.map((file) => [file.quant, quantLabel(file.quant, file.fileSize / GIB)])
+            );
+            els.simpleQuant.value = def.quant;
+            els.totalParams.value = String(info.total);
+            els.activeParams.value = String(info.active);
+            const profileId = inferKvProfile(model.modelName);
+            els.kvProfile.value = profileId;
+            els.kvBytes.value = String(KV_PROFILES[profileId].bytesPerToken || 0);
+            setContext(CATALOG_CONTEXT);
+            updateKvNote();
+            applyCatalogQuant(def);
+            recalc();
+        }
+
+        function applySimpleModel(value) {
+            if (String(value).indexOf('preset:') === 0) {
+                applyPreset(String(value).slice(7));
+                return;
+            }
+            if (value === 'custom') {
+                simpleState = { kind: 'custom' };
+                els.modelPreset.value = 'custom';
+                populateGenericQuants(num(els.totalParams.value, 0));
+                recalc();
+                return;
+            }
+            const model = catalogByValue.get(value);
+            if (model) applyCatalogModel(model);
+        }
+
+        function applySimpleQuant(quant) {
+            if (simpleState.kind === 'preset') {
+                const preset = MODEL_PRESETS[simpleState.presetId];
+                els.quant.value = quant;
+                if (preset && quant === preset.quant) {
+                    els.weightGB.value = String(preset.weightGB);
+                    markWeightAuto(false);
+                    if (els.weightHint) els.weightHint.textContent = 'preset build size';
+                } else {
+                    setWeightFromQuant();
+                }
+            } else if (simpleState.kind === 'catalog') {
+                const file = simpleState.files.find((item) => item.quant === quant);
+                if (file) {
+                    applyCatalogQuant(file);
+                    simpleState.quant = quant;
+                }
+            } else {
+                els.quant.value = quant;
+                setWeightFromQuant();
+            }
+            recalc();
+        }
+
+        function applySimpleVram(value) {
+            if (value === 'unified') {
+                els.placement.value = 'unified';
+                els.gpu.value = 'none';
+                els.vram.value = '0';
+                els.gpuBw.value = '0';
+                els.ramBw.value = '256';
+            } else if (value === 'none') {
+                els.placement.value = 'auto';
+                els.gpu.value = 'none';
+                els.vram.value = '0';
+                els.gpuBw.value = '0';
+                if (num(els.ramBw.value, 90) > 128) els.ramBw.value = '90';
+            } else {
+                const map = SIMPLE_GPU_MAP[value];
+                if (!map) return;
+                els.placement.value = 'auto';
+                els.gpu.value = map.gpu;
+                els.vram.value = value;
+                els.gpuBw.value = String(map.bw);
+                if (num(els.ramBw.value, 90) > 128) els.ramBw.value = '90';
+            }
+            recalc();
+        }
+
+        function applySimpleRam(value) {
+            const ram = String(Math.max(0, Math.round(num(value, 0))));
+            if (!Array.from(els.ram.options).some((opt) => opt.value === ram)) {
+                const opt = document.createElement('option');
+                opt.value = ram;
+                opt.textContent = `${ram} GB`;
+                els.ram.appendChild(opt);
+            }
+            els.ram.value = ram;
+            recalc();
+        }
+
+        function setSimpleCustom() {
+            if (simpleState.kind === 'custom') return;
+            simpleState = { kind: 'custom' };
+            els.modelPreset.value = 'custom';
+            if (Array.from(els.simpleModel.options).some((opt) => opt.value === 'custom')) {
+                els.simpleModel.value = 'custom';
+            }
+            populateGenericQuants(num(els.totalParams.value, 0));
+        }
+
+        function syncSimpleControls() {
+            const placement = els.placement.value;
+            const vram = num(els.vram.value, 0);
+            let vramVal = 'none';
+            if (placement === 'unified') {
+                vramVal = 'unified';
+            } else if (vram > 0) {
+                let best = SIMPLE_VRAM_NUMS[0];
+                SIMPLE_VRAM_NUMS.forEach((n) => {
+                    if (Math.abs(n - vram) < Math.abs(best - vram)) best = n;
+                });
+                vramVal = String(best);
+            }
+            if (els.simpleVram.value !== vramVal) els.simpleVram.value = vramVal;
+
+            const ramVal = String(Math.round(num(els.ram.value, 0)));
+            if (els.simpleRam.value !== ramVal) {
+                if (!Array.from(els.simpleRam.options).some((opt) => opt.value === ramVal)) {
+                    els.simpleRam.insertAdjacentHTML('beforeend', `<option value="${esc(ramVal)}">${esc(ramVal)} GB</option>`);
+                }
+                els.simpleRam.value = ramVal;
+            }
+
+            const quant = els.quant.value;
+            if (quant && els.simpleQuant.value !== quant
+                && Array.from(els.simpleQuant.options).some((opt) => opt.value === quant)) {
+                els.simpleQuant.value = quant;
+            }
+        }
+
+        function modelLabel() {
+            if (simpleState.kind === 'preset') {
+                const preset = MODEL_PRESETS[simpleState.presetId];
+                if (preset) return preset.name;
+            }
+            if (simpleState.kind === 'catalog' && simpleState.model) return simpleState.model.modelName;
+            const preset = MODEL_PRESETS[els.modelPreset.value];
+            return preset ? preset.name : 'Custom model';
+        }
+
+        function describeSimple() {
+            const total = num(els.totalParams.value, 0);
+            const active = num(els.activeParams.value, 0);
+            const weight = num(els.weightGB.value, 0);
+            const quant = els.simpleQuant.value || els.quant.value;
+            const isMoE = total > 0 && active > 0 && active < total * 0.9;
+            const name = modelLabel();
+            const estimated = simpleState.kind === 'catalog' && simpleState.info && simpleState.info.estimated;
+            let text = '';
+            if (total > 0) {
+                const totalStr = `${fmtParams(total)}B${estimated ? ' (estimated from the file size)' : ''}`;
+                if (isMoE) {
+                    text += `<strong>${esc(name)}</strong> is a mixture-of-experts model: ${esc(totalStr)} parameters in total, but only about ${esc(fmtParams(active))}B are used for each word — that is why big MoE models can run on small hardware. `;
+                } else {
+                    text += `<strong>${esc(name)}</strong> is a dense model: all ${esc(totalStr)} parameters are used for every word. `;
+                }
+            }
+            if (quant) {
+                text += `The ${esc(quant === 'GGUF' ? 'default' : quant)} file is <strong>${esc(fmtGB(weight))} GB</strong> on disk.`;
+            }
+            return text;
+        }
+
+        function speedWord(value) {
+            if (value >= 20) return 'fast, good for real-time chat';
+            if (value >= 8) return 'usable for everyday chat';
+            if (value >= 3) return 'slow but usable for short answers';
+            return 'very slow, replies will take a while';
+        }
+
+        function plainVerdict(result) {
+            const speed = result.decodeTokS;
+            const speedLine = speed > 0
+                ? ` Expect about ${fmtSpeed(speed)} tokens per second (${speedWord(speed)}).`
+                : '';
+            if (result.weightGB <= 0) {
+                return {
+                    badge: 'PICK A MODEL', tone: 'bad', headline: 'Pick a model to check',
+                    line: 'Choose a model and a format above and we will tell you right away whether your PC can run it.'
+                };
+            }
+            if (!result.storageFeasible) {
+                return {
+                    badge: 'NO', tone: 'bad', headline: 'No — not enough free disk space',
+                    line: `The ${fmtGB(result.weightGB)} GB file will not fit on your SSD. Free up ${fmtGB(result.storageShortfall)} GB, or pick a smaller format.`
+                };
+            }
+            if (result.vramShortfall > 0 || (result.placement === 'gpu' && result.vram <= 0)) {
+                return {
+                    badge: 'NO', tone: 'bad', headline: 'No — it does not fit in your GPU memory',
+                    line: `This setup keeps everything on the GPU, which needs ${fmtGB(result.weightGB + result.kvGB)} GB. Switch Placement to Auto (in Advanced) to use your RAM and SSD as well.`
+                };
+            }
+            if (result.kvOverflow > 0) {
+                return {
+                    badge: 'NO', tone: 'bad', headline: 'No — the context length is too long for your RAM',
+                    line: `Keeping ${formatContext(result.input.context)} tokens of context needs ${fmtGB(result.kvGB)} GB of cache, which is ${fmtGB(result.kvOverflow)} GB more than your usable RAM. Shorten the context in Advanced or add RAM.`
+                };
+            }
+            const streaming = result.ssdW > 0.01;
+            if (streaming && !result.isMoE) {
+                return {
+                    badge: 'YES, BUT SLOW', tone: 'warn', headline: 'Yes, but it will be painfully slow',
+                    line: `This is a dense model, so it has to read all ${fmtGB(result.weightGB)} GB from your SSD for every single word.${speedLine} A smaller format, more RAM, or a mixture-of-experts model will feel much better.`
+                };
+            }
+            if (streaming) {
+                let where = 'RAM and VRAM';
+                if (result.placement === 'unified') where = 'unified memory';
+                else if (result.placement === 'cpu' || result.vram <= 0) where = 'RAM';
+                return {
+                    badge: 'YES', tone: 'good', headline: 'Yes — it will run on your PC',
+                    line: `It is too big to sit fully in your ${where === 'RAM and VRAM' ? 'memory' : where}, so about ${fmtGB(result.ssdW)} GB streams from your SSD while the rest stays in ${where}.${speedLine}`
+                };
+            }
+            if (result.placement === 'unified') {
+                return {
+                    badge: 'YES', tone: 'good', headline: 'Yes — it runs comfortably',
+                    line: `Everything fits in your ${result.ram} GB of unified memory, with nothing streamed from the SSD.${speedLine}`
+                };
+            }
+            if (result.placement === 'cpu' || result.vram <= 0) {
+                return {
+                    badge: 'YES', tone: 'good', headline: 'Yes — it runs from your RAM (CPU)',
+                    line: `The model and its context cache fit in system RAM, with nothing streamed from the SSD.${speedLine}`
+                };
+            }
+            if (result.vramW > 0.01 && result.ramW <= 0.01) {
+                return {
+                    badge: 'YES', tone: 'good', headline: 'Yes — it runs comfortably on your GPU',
+                    line: `The whole model and its context cache fit in your ${result.vram} GB of GPU memory.${speedLine}`
+                };
+            }
+            return {
+                badge: 'YES', tone: 'good', headline: 'Yes — it runs on your PC',
+                line: `It fits in your RAM and GPU memory together, with nothing streamed from the SSD.${speedLine}`
+            };
+        }
+
         function applyPreset(id) {
             const preset = MODEL_PRESETS[id];
             if (!preset) return;
@@ -1001,6 +1493,13 @@
                 els.kvProfile.value = preset.kvProfile;
                 els.kvBytes.value = String(preset.kvBytes);
                 setContext(preset.context);
+                simpleState = { kind: 'preset', presetId: id };
+                els.simpleModel.value = `preset:${id}`;
+                populatePresetQuants(id);
+            } else {
+                simpleState = { kind: 'custom' };
+                els.simpleModel.value = 'custom';
+                populateGenericQuants(num(els.totalParams.value, 0));
             }
             els.presetChips.forEach((chip) => {
                 chip.classList.toggle('active', chip.dataset.modelPreset === id);
@@ -1062,18 +1561,27 @@
         }
 
         function render(result, input) {
-            const modelPreset = MODEL_PRESETS[els.modelPreset.value] || MODEL_PRESETS.custom;
             const ctxLabel = formatContext(result.input.context);
+            const plain = plainVerdict(result);
+            const modelName = modelLabel();
+            const quantName = els.simpleQuant.value || els.quant.value;
 
-            // Verdict
+            // Verdict — plain answer first, technical detail underneath
             els.verdict.innerHTML = `
                 <div class="verdict-top">
-                    <span class="verdict-badge ${result.status}">${result.badge}</span>
-                    <span class="verdict-model">${modelPreset.name}</span>
+                    <span class="verdict-badge ${plain.tone}">${esc(plain.badge)}</span>
+                    <span class="verdict-model">${esc(modelName)}${quantName ? ` · ${esc(quantName === 'GGUF' ? 'Default build' : quantName)}` : ''}</span>
                 </div>
-                <h3>${result.title}</h3>
-                <p>${result.detail}</p>
+                <h3>${esc(plain.headline)}</h3>
+                <p class="verdict-plain">${esc(plain.line)}</p>
+                <p class="verdict-detail">${esc(result.detail)}</p>
             `;
+
+            if (els.weightTotal) els.weightTotal.textContent = `${fmtGB(result.weightGB)} GB total`;
+            if (els.simpleNote) els.simpleNote.innerHTML = describeSimple();
+            if (els.simpleQuantHint) {
+                els.simpleQuantHint.textContent = `${quantName === 'GGUF' ? 'Default build' : quantName} · ${fmtGB(result.weightGB)} GB download. Smaller formats use less memory and lose a little quality.`;
+            }
 
             // KPI: VRAM
             if (result.vram > 0) {
@@ -1199,6 +1707,7 @@
         function recalc() {
             const input = readInputs();
             const result = calculate(input);
+            syncSimpleControls();
             render(result, input);
             // Presets and scenarios set select values programmatically; keep the
             // custom dropdown labels in sync with the underlying selects.
@@ -1206,12 +1715,20 @@
         }
 
         // ---- Event wiring ---------------------------------------------------
+        els.simpleModel.addEventListener('change', () => applySimpleModel(els.simpleModel.value));
+        els.simpleQuant.addEventListener('change', () => applySimpleQuant(els.simpleQuant.value));
+        els.simpleVram.addEventListener('change', () => applySimpleVram(els.simpleVram.value));
+        els.simpleRam.addEventListener('change', () => applySimpleRam(els.simpleRam.value));
+        window.addEventListener('gguf:models-ready', loadCatalogModels);
+        loadCatalogModels();
+
         els.modelPreset.addEventListener('change', () => applyPreset(els.modelPreset.value));
         els.presetChips.forEach((chip) => {
             chip.addEventListener('click', () => applyPreset(chip.dataset.modelPreset));
         });
 
         els.totalParams.addEventListener('input', () => {
+            setSimpleCustom();
             setWeightFromQuant();
             recalc();
         });
@@ -1220,10 +1737,14 @@
             recalc();
         });
         els.weightGB.addEventListener('input', () => {
+            setSimpleCustom();
             markWeightAuto(false);
             recalc();
         });
-        els.activeParams.addEventListener('input', recalc);
+        els.activeParams.addEventListener('input', () => {
+            setSimpleCustom();
+            recalc();
+        });
 
         els.contextRange.addEventListener('input', () => {
             setContext(sliderToContext(els.contextRange.value), false);

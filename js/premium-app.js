@@ -123,6 +123,12 @@ class PremiumGGUFApp {
             this.filteredModels.sort((a, b) => (b.likeCount || 0) - (a.likeCount || 0));
             console.log('🔄 Models sorted by like count');
             
+            // Let the homepage hardware calculator reuse the catalog list for
+            // its simple model picker (no second download of gguf_models.json).
+            try {
+                window.dispatchEvent(new CustomEvent('gguf:models-ready'));
+            } catch (eventError) { /* non-fatal */ }
+            
             // Update header stats
             this.updateHeaderStats();
             console.log('📊 Header stats updated');

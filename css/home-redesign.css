@@ -1014,6 +1014,143 @@ body.home-v2 .panel-num {
     font-weight: 600;
 }
 
+/* Simple picker: model + format + PC → plain verdict */
+body.home-v2 .hw-simple-panel {
+    padding: 20px;
+    border-color: var(--h-line-strong);
+    background:
+        radial-gradient(120% 90% at 0% 0%, var(--h-accent-soft), transparent 62%),
+        color-mix(in srgb, var(--h-surface-2) 55%, var(--h-surface));
+}
+
+body.home-v2 .hw-simple-panel h3 {
+    margin-bottom: 16px;
+}
+
+body.home-v2 .hw-simple-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+body.home-v2 .hw-simple-field {
+    gap: 7px;
+}
+
+body.home-v2 .field > span.hw-simple-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--h-ink);
+    font-family: 'Inter', sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+body.home-v2 .hw-simple-label b {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--h-accent);
+    color: var(--h-accent-ink);
+    font-family: var(--h-font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+body.home-v2 .hw-simple-panel .hsel-trigger {
+    height: 44px;
+    font-size: 13.5px;
+}
+
+body.home-v2 .hw-simple-panel .field-hint {
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+body.home-v2 .hw-simple-note {
+    margin: 15px 0 0;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px dashed var(--h-line-strong);
+    background: var(--h-surface);
+    color: var(--h-muted);
+    font-size: 12.5px;
+    line-height: 1.55;
+    min-height: 3.2em;
+}
+
+body.home-v2 .hw-simple-note strong {
+    color: var(--h-ink);
+    font-weight: 600;
+}
+
+/* Advanced options: everything technical lives in a collapsed <details> */
+body.home-v2 .hw-advanced {
+    border-radius: 16px;
+    border: 1px solid var(--h-line);
+    background: color-mix(in srgb, var(--h-surface-2) 40%, var(--h-surface));
+}
+
+body.home-v2 .hw-advanced > summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 15px 18px;
+    cursor: pointer;
+    list-style: none;
+    color: var(--h-ink);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+body.home-v2 .hw-advanced > summary::-webkit-details-marker {
+    display: none;
+}
+
+body.home-v2 .hw-advanced > summary em {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: var(--h-muted);
+    font-style: normal;
+    font-size: 11.5px;
+    font-weight: 450;
+    text-align: left;
+}
+
+body.home-v2 .hw-advanced > summary::after {
+    content: '+';
+    flex: 0 0 auto;
+    color: var(--h-muted);
+    font-family: var(--h-font-mono);
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1;
+}
+
+body.home-v2 .hw-advanced[open] > summary::after {
+    content: '\2212';
+}
+
+body.home-v2 .hw-advanced > summary:hover {
+    color: var(--h-green);
+}
+
+body.home-v2 .hw-advanced-body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 0 14px 14px;
+}
+
 body.home-v2 .hw-fields {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1394,6 +1531,20 @@ body.home-v2 .result-verdict p {
     color: #a9bbb0;
     font-size: 12.5px;
     line-height: 1.6;
+}
+
+body.home-v2 .result-verdict .verdict-plain {
+    margin: 0 0 9px;
+    color: #d7e3db;
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+body.home-v2 .result-verdict .verdict-detail {
+    margin: 0;
+    color: #8ea096;
+    font-size: 11.5px;
+    line-height: 1.55;
 }
 
 body.home-v2 .kpi-grid {
@@ -3624,8 +3775,27 @@ body.home-v2 .premium-model-grid.list-view .model-metadata {
         padding: 15px;
     }
 
-    body.home-v2 .hw-fields {
+    body.home-v2 .hw-fields,
+    body.home-v2 .hw-simple-grid {
         grid-template-columns: 1fr;
+    }
+
+    body.home-v2 .hw-simple-panel {
+        padding: 16px;
+    }
+
+    body.home-v2 .hw-advanced > summary {
+        flex-wrap: wrap;
+        padding: 13px 15px;
+    }
+
+    body.home-v2 .hw-advanced > summary em {
+        flex-basis: 100%;
+        order: 3;
+    }
+
+    body.home-v2 .hw-advanced-body {
+        padding: 0 10px 10px;
     }
 
     body.home-v2 .field.field-wide {

@@ -340,10 +340,11 @@
             <section class="hw-section" id="hardware-calculator" aria-labelledby="hw-title">
                 <div class="section-heading">
                     <div>
-                        <span class="eyebrow">MoE-aware · KV-efficient</span>
-                        <h2 id="hw-title">Will it run on your machine?</h2>
-                        <p>Plan VRAM, system RAM and NVMe streaming for 100B+ MoE models — with modern KV-cache math,
-                            not 2024 rules of thumb.</p>
+                        <span class="eyebrow">Plain-English check</span>
+                        <h2 id="hw-title">Can your PC run this model?</h2>
+                        <p>Pick the model name and the format you want to download, then tell us how much memory your
+                            computer has. No need to know what MoE, dense or KV cache means — we do the math and give
+                            you a straight yes or no.</p>
                     </div>
                     <div class="heading-note">
                         <span class="heading-note-kicker">The correction</span>
@@ -353,167 +354,200 @@
                 </div>
 
                 <div class="hw-calc-shell" id="hw-calc">
-                    <div class="hw-presets" role="group" aria-label="Model presets">
-                        <span class="presets-label">Start from</span>
-                        <button type="button" class="preset-chip active" data-model-preset="deepseek-v4.1-flash"
-                            aria-pressed="true">DeepSeek V4.1 Flash</button>
-                        <button type="button" class="preset-chip" data-model-preset="deepseek-v4-flash"
-                            aria-pressed="false">DeepSeek V4 Flash</button>
-                        <button type="button" class="preset-chip" data-model-preset="qwen4-35b-a3b"
-                            aria-pressed="false">Qwen4 35B A3B</button>
-                        <button type="button" class="preset-chip" data-model-preset="qwen3-coder-30b-a3b"
-                            aria-pressed="false">Qwen3-Coder 30B A3B</button>
-                        <button type="button" class="preset-chip" data-model-preset="moe-235b-a22b"
-                            aria-pressed="false">235B A22B</button>
-                        <button type="button" class="preset-chip" data-model-preset="moe-100b-a10b"
-                            aria-pressed="false">100B A10B</button>
-                        <button type="button" class="preset-chip" data-model-preset="custom"
-                            aria-pressed="false">Custom</button>
-                    </div>
-
                     <div class="hw-calc-grid">
                         <div class="hw-inputs">
-                            <!-- Model -->
-                            <div class="hw-panel">
-                                <h3><span class="panel-num">01</span> Model</h3>
-                                <div class="hw-fields">
-                                    <label class="field field-wide">
-                                        <span>Model preset</span>
-                                        <select id="hw-model-preset"></select>
+                            <!-- Simple picker -->
+                            <div class="hw-panel hw-simple-panel">
+                                <h3><span class="panel-num">01</span> Pick a model, a format and your PC</h3>
+                                <div class="hw-simple-grid">
+                                    <label class="field hw-simple-field field-wide">
+                                        <span class="hw-simple-label"><b>1</b> Model name</span>
+                                        <select id="hw-simple-model" aria-label="Model name"></select>
+                                        <em class="field-hint" id="hw-simple-model-hint">Pick the model you want to
+                                            download.</em>
                                     </label>
-                                    <label class="field">
-                                        <span>Total parameters (B)</span>
-                                        <input id="hw-total-params" type="number" min="0.1" step="0.1" value="748"
-                                            inputmode="decimal">
+                                    <label class="field hw-simple-field field-wide">
+                                        <span class="hw-simple-label"><b>2</b> Quantization format</span>
+                                        <select id="hw-simple-quant" aria-label="Quantization format"></select>
+                                        <em class="field-hint" id="hw-simple-quant-hint">Smaller formats use less memory
+                                            and lose a little quality.</em>
                                     </label>
-                                    <label class="field">
-                                        <span>Active per token (B)</span>
-                                        <input id="hw-active-params" type="number" min="0.1" step="0.1" value="16"
-                                            inputmode="decimal">
-                                        <em class="field-hint">MoE active params; equals total for dense</em>
+                                    <label class="field hw-simple-field">
+                                        <span class="hw-simple-label"><b>3</b> GPU memory (VRAM)</span>
+                                        <select id="hw-simple-vram" aria-label="GPU memory"></select>
+                                        <em class="field-hint">“No dedicated GPU” runs on CPU + RAM.</em>
                                     </label>
-                                    <label class="field">
-                                        <span>Quantization</span>
-                                        <select id="hw-quant"></select>
-                                    </label>
-                                    <label class="field">
-                                        <span>Weight size (GB)</span>
-                                        <input id="hw-weight-gb" type="number" min="0.1" step="0.1" value="249"
-                                            inputmode="decimal">
-                                        <em class="field-hint" id="hw-weight-hint">manual / preset build size</em>
+                                    <label class="field hw-simple-field">
+                                        <span class="hw-simple-label"><b>3</b> System RAM</span>
+                                        <select id="hw-simple-ram" aria-label="System RAM"></select>
+                                        <em class="field-hint">Total memory your PC has.</em>
                                     </label>
                                 </div>
-                            </div>
-
-                            <!-- Context & KV -->
-                            <div class="hw-panel">
-                                <h3><span class="panel-num">02</span> Context &amp; KV cache</h3>
-                                <div class="hw-fields">
-                                    <label class="field field-wide">
-                                        <span>Context window (tokens)</span>
-                                        <div class="range-row">
-                                            <input id="hw-context-range" type="range" min="0" max="100" step="1"
-                                                value="84" aria-label="Context window slider">
-                                            <input id="hw-context" type="number" min="2048" max="4194304" step="1024"
-                                                value="1000000" inputmode="numeric">
-                                        </div>
-                                    </label>
-                                    <div class="ctx-chips field-wide" role="group" aria-label="Context presets">
-                                        <button type="button" data-ctx="8192">8K</button>
-                                        <button type="button" data-ctx="32768">32K</button>
-                                        <button type="button" data-ctx="131072">128K</button>
-                                        <button type="button" data-ctx="262144">256K</button>
-                                        <button type="button" data-ctx="1048576">1M</button>
-                                    </div>
-                                    <label class="field field-wide">
-                                        <span>KV cache profile</span>
-                                        <select id="hw-kv-profile"></select>
-                                    </label>
-                                    <label class="field">
-                                        <span>Bytes per token</span>
-                                        <input id="hw-kv-bytes" type="number" min="0" step="1" value="890"
-                                            inputmode="numeric">
-                                    </label>
-                                    <label class="field">
-                                        <span>KV cache at context</span>
-                                        <output id="hw-kv-size" class="output-value">0.89 GB</output>
-                                    </label>
-                                </div>
-                                <p class="hw-note" id="hw-kv-note">DeepSeek V4.1 Flash: CED projected cache + CSA2
-                                    cross-layer reuse + FP4 (E2M1) KV + SWA bounded replay. 890 B/token → 0.89 GB at 1M
-                                    tokens.</p>
-                            </div>
-
-                            <!-- Hardware -->
-                            <div class="hw-panel">
-                                <h3><span class="panel-num">03</span> Your hardware</h3>
-                                <div class="hw-fields">
-                                    <label class="field">
-                                        <span>Placement</span>
-                                        <select id="hw-placement">
-                                            <option value="auto">Auto — VRAM → RAM → NVMe</option>
-                                            <option value="gpu">GPU only — all in VRAM</option>
-                                            <option value="cpu">CPU + RAM — GPU ignored</option>
-                                            <option value="unified">Unified memory — shared pool</option>
-                                        </select>
-                                    </label>
-                                    <label class="field">
-                                        <span>GPU preset</span>
-                                        <select id="hw-gpu"></select>
-                                    </label>
-                                    <label class="field">
-                                        <span>VRAM (GB)</span>
-                                        <input id="hw-vram" type="number" min="0" step="1" value="8" inputmode="numeric">
-                                    </label>
-                                    <label class="field">
-                                        <span>GPU bandwidth (GB/s)</span>
-                                        <input id="hw-gpu-bw" type="number" min="0" step="10" value="360"
-                                            inputmode="numeric">
-                                    </label>
-                                    <label class="field">
-                                        <span>System RAM (GB)</span>
-                                        <select id="hw-ram"></select>
-                                    </label>
-                                    <label class="field">
-                                        <span>RAM bandwidth (GB/s)</span>
-                                        <input id="hw-ram-bw" type="number" min="0" step="1" value="90"
-                                            inputmode="numeric">
-                                        <em class="field-hint">Dual DDR4-3200 ≈ 51 · DDR5-6000 ≈ 90 · unified ≈ 256</em>
-                                    </label>
-                                    <label class="field">
-                                        <span>SSD read speed</span>
-                                        <select id="hw-ssd"></select>
-                                    </label>
-                                    <label class="field">
-                                        <span>Free SSD space (GB)</span>
-                                        <input id="hw-ssd-free" type="number" min="0" step="10" value="1000"
-                                            inputmode="numeric">
-                                    </label>
-                                </div>
-                                <div class="hw-scenarios" role="group" aria-label="Hardware scenarios">
-                                    <span>Scenarios</span>
-                                    <button type="button" data-scenario="budget" aria-pressed="false">8GB + 32GB</button>
+                                <p class="hw-simple-note" id="hw-simple-note"></p>
+                                <div class="hw-scenarios" role="group" aria-label="Typical computers">
+                                    <span>Typical PCs</span>
+                                    <button type="button" data-scenario="budget" aria-pressed="false">8 GB GPU + 32 GB
+                                        RAM</button>
                                     <button type="button" data-scenario="mainstream" class="active"
-                                        aria-pressed="true">8GB + 64GB</button>
-                                    <button type="button" data-scenario="enthusiast"
-                                        aria-pressed="false">24GB + 64GB</button>
-                                    <button type="button" data-scenario="cpu" aria-pressed="false">CPU only + 128GB</button>
-                                    <button type="button" data-scenario="unified" aria-pressed="false">128GB unified</button>
-                                    <button type="button" data-scenario="server" aria-pressed="false">Server 512GB</button>
+                                        aria-pressed="true">8 GB GPU + 64 GB RAM</button>
+                                    <button type="button" data-scenario="enthusiast" aria-pressed="false">24 GB GPU + 64
+                                        GB RAM</button>
+                                    <button type="button" data-scenario="cpu" aria-pressed="false">No GPU + 128 GB
+                                        RAM</button>
+                                    <button type="button" data-scenario="unified" aria-pressed="false">128 GB
+                                        unified</button>
+                                    <button type="button" data-scenario="server" aria-pressed="false">Server 512
+                                        GB</button>
                                 </div>
                             </div>
+
+                            <!-- Advanced options (collapsed by default) -->
+                            <details class="hw-advanced">
+                                <summary>
+                                    <span>Advanced options</span>
+                                    <em>Parameters, context &amp; KV cache, placement, bandwidths, SSD speed</em>
+                                </summary>
+                                <div class="hw-advanced-body">
+                                    <!-- Model -->
+                                    <div class="hw-panel">
+                                        <h3><span class="panel-num">02</span> Model details</h3>
+                                        <div class="hw-fields">
+                                            <label class="field field-wide">
+                                                <span>Model preset</span>
+                                                <select id="hw-model-preset"></select>
+                                            </label>
+                                            <label class="field">
+                                                <span>Total parameters (B)</span>
+                                                <input id="hw-total-params" type="number" min="0.1" step="0.1"
+                                                    value="748" inputmode="decimal">
+                                            </label>
+                                            <label class="field">
+                                                <span>Active per token (B)</span>
+                                                <input id="hw-active-params" type="number" min="0.1" step="0.1"
+                                                    value="16" inputmode="decimal">
+                                                <em class="field-hint">MoE active params; equals total for dense</em>
+                                            </label>
+                                            <label class="field">
+                                                <span>Quantization</span>
+                                                <select id="hw-quant"></select>
+                                            </label>
+                                            <label class="field">
+                                                <span>Weight size (GB)</span>
+                                                <input id="hw-weight-gb" type="number" min="0.1" step="0.1" value="249"
+                                                    inputmode="decimal">
+                                                <em class="field-hint" id="hw-weight-hint">manual / preset build
+                                                    size</em>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <!-- Context & KV -->
+                                    <div class="hw-panel">
+                                        <h3><span class="panel-num">03</span> Context &amp; KV cache</h3>
+                                        <div class="hw-fields">
+                                            <label class="field field-wide">
+                                                <span>Context window (tokens)</span>
+                                                <div class="range-row">
+                                                    <input id="hw-context-range" type="range" min="0" max="100"
+                                                        step="1" value="84" aria-label="Context window slider">
+                                                    <input id="hw-context" type="number" min="2048" max="4194304"
+                                                        step="1024" value="1000000" inputmode="numeric">
+                                                </div>
+                                            </label>
+                                            <div class="ctx-chips field-wide" role="group"
+                                                aria-label="Context presets">
+                                                <button type="button" data-ctx="8192">8K</button>
+                                                <button type="button" data-ctx="32768">32K</button>
+                                                <button type="button" data-ctx="131072">128K</button>
+                                                <button type="button" data-ctx="262144">256K</button>
+                                                <button type="button" data-ctx="1048576">1M</button>
+                                            </div>
+                                            <label class="field field-wide">
+                                                <span>KV cache profile</span>
+                                                <select id="hw-kv-profile"></select>
+                                            </label>
+                                            <label class="field">
+                                                <span>Bytes per token</span>
+                                                <input id="hw-kv-bytes" type="number" min="0" step="1" value="890"
+                                                    inputmode="numeric">
+                                            </label>
+                                            <label class="field">
+                                                <span>KV cache at context</span>
+                                                <output id="hw-kv-size" class="output-value">0.89 GB</output>
+                                            </label>
+                                        </div>
+                                        <p class="hw-note" id="hw-kv-note">DeepSeek V4.1 Flash: CED projected cache +
+                                            CSA2 cross-layer reuse + FP4 (E2M1) KV + SWA bounded replay. 890 B/token →
+                                            0.89 GB at 1M tokens.</p>
+                                    </div>
+
+                                    <!-- Hardware -->
+                                    <div class="hw-panel">
+                                        <h3><span class="panel-num">04</span> Full hardware controls</h3>
+                                        <div class="hw-fields">
+                                            <label class="field">
+                                                <span>Placement</span>
+                                                <select id="hw-placement">
+                                                    <option value="auto">Auto — VRAM → RAM → NVMe</option>
+                                                    <option value="gpu">GPU only — all in VRAM</option>
+                                                    <option value="cpu">CPU + RAM — GPU ignored</option>
+                                                    <option value="unified">Unified memory — shared pool</option>
+                                                </select>
+                                            </label>
+                                            <label class="field">
+                                                <span>GPU preset</span>
+                                                <select id="hw-gpu"></select>
+                                            </label>
+                                            <label class="field">
+                                                <span>VRAM (GB)</span>
+                                                <input id="hw-vram" type="number" min="0" step="1" value="8"
+                                                    inputmode="numeric">
+                                            </label>
+                                            <label class="field">
+                                                <span>GPU bandwidth (GB/s)</span>
+                                                <input id="hw-gpu-bw" type="number" min="0" step="10" value="360"
+                                                    inputmode="numeric">
+                                            </label>
+                                            <label class="field">
+                                                <span>System RAM (GB)</span>
+                                                <select id="hw-ram"></select>
+                                            </label>
+                                            <label class="field">
+                                                <span>RAM bandwidth (GB/s)</span>
+                                                <input id="hw-ram-bw" type="number" min="0" step="1" value="90"
+                                                    inputmode="numeric">
+                                                <em class="field-hint">Dual DDR4-3200 ≈ 51 · DDR5-6000 ≈ 90 · unified ≈
+                                                    256</em>
+                                            </label>
+                                            <label class="field">
+                                                <span>SSD read speed</span>
+                                                <select id="hw-ssd"></select>
+                                            </label>
+                                            <label class="field">
+                                                <span>Free SSD space (GB)</span>
+                                                <input id="hw-ssd-free" type="number" min="0" step="10" value="1000"
+                                                    inputmode="numeric">
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </details>
                         </div>
 
                         <!-- Results -->
                         <aside class="hw-results" aria-live="polite" aria-label="Hardware fit results">
                             <div class="result-verdict" id="hw-verdict">
                                 <div class="verdict-top">
-                                    <span class="verdict-badge good">FITS · SSD STREAMING</span>
-                                    <span class="verdict-model">DeepSeek V4.1 Flash</span>
+                                    <span class="verdict-badge good">YES</span>
+                                    <span class="verdict-model">DeepSeek V4.1 Flash · UD-IQ2_XXS</span>
                                 </div>
-                                <h3>Runs with SSD streaming</h3>
-                                <p>191.7 GB of weights stay on NVMe and stream in as experts are routed. VRAM holds 6.07
-                                    GB, RAM holds 51.2 GB, and the KV cache (0.89 GB) lives in VRAM.</p>
+                                <h3>Yes — it will run on your PC</h3>
+                                <p class="verdict-plain">It is too big to sit fully in your memory, so about 191.7 GB
+                                    streams from your SSD while the rest stays in RAM and VRAM. Expect roughly 5.2
+                                    tokens per second — slow but usable for short answers.</p>
+                                <p class="verdict-detail">191.7 GB of weights stay on NVMe and stream in as experts are
+                                    routed. VRAM holds 6.07 GB, RAM holds 51.2 GB, and the KV cache (0.89 GB) lives in
+                                    VRAM.</p>
                             </div>
 
                             <div class="kpi-grid">
@@ -536,7 +570,8 @@
                                             id="hw-kpi-ssd-tag">249 GB model</span></div>
                                     <strong id="hw-kpi-ssd">191.7 GB streamed</strong>
                                     <div class="meter"><span id="hw-meter-ssd" style="width:25%"></span></div>
-                                    <small id="hw-kpi-ssd-note">249 GB file · ~2.77 GB read per token · 7 GB/s class.</small>
+                                    <small id="hw-kpi-ssd-note">249 GB file · ~2.77 GB read per token · 7 GB/s
+                                        class.</small>
                                 </div>
                                 <div class="kpi kpi-kv">
                                     <div class="kpi-top"><span>KV cache</span><span class="kpi-tag"
@@ -568,7 +603,7 @@
 
                             <div class="result-speed">
                                 <div>
-                                    <span class="result-label">Estimated single-stream decode</span>
+                                    <span class="result-label">Estimated speed</span>
                                     <strong id="hw-speed">~5.2 tok/s</strong>
                                 </div>
                                 <p id="hw-speed-note">Single-stream decode estimate: 3.1–8.4 tok/s (±40%). Bottleneck:
@@ -604,6 +639,11 @@
                                         as an order-of-magnitude band (±40%), not a benchmark. Reference: a 249 GB
                                         DeepSeek V4.1 IQ2_XXS build measures 6 tok/s on an RTX 3060 12GB + 32GB RAM and
                                         46 tok/s on a 128GB DGX Spark.</p>
+                                    <p><strong>Catalog models:</strong> when you pick a model from the GGUF catalog,
+                                        the file size comes from the real GGUF build, parameter counts are read from the
+                                        model name (or estimated from the file size when the name has none), and the
+                                        default context is 16K. Change context, KV profile and placement under
+                                        Advanced options.</p>
                                 </div>
                             </details>
                         </aside>
