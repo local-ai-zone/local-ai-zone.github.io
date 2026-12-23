@@ -2921,17 +2921,41 @@ body.home-v2 .metadata-item.capability-item {
 
 body.home-v2 .capability-io {
     display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+body.home-v2 .io-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+body.home-v2 .io-tag {
+    flex: 0 0 24px;
+    padding-top: 3px;
+    color: var(--h-muted);
+    font-family: var(--h-font-mono);
+    font-size: 8px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    line-height: 1.2;
+}
+
+body.home-v2 .io-mods {
+    display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 5px;
+    gap: 4px;
+    min-width: 0;
 }
 
 body.home-v2 .io-chip {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    padding: 3px 7px;
-    border-radius: 6px;
+    padding: 2px 6px;
+    border-radius: 5px;
     border: 1px solid var(--h-line);
     background: var(--h-surface);
     color: var(--h-ink);
@@ -2941,29 +2965,40 @@ body.home-v2 .io-chip {
     white-space: nowrap;
 }
 
-body.home-v2 .io-chip .io-tag {
-    color: var(--h-muted);
-    font-size: 8px;
-    font-weight: 400;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+body.home-v2 .io-chip::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--h-muted);
+    flex: 0 0 auto;
 }
 
-body.home-v2 .io-chip.io-in {
+body.home-v2 .io-mod-image::before {
+    background: var(--h-blue);
+}
+
+body.home-v2 .io-mod-audio::before {
+    background: var(--h-amber);
+}
+
+body.home-v2 .io-mod-video::before {
+    background: var(--h-green);
+}
+
+body.home-v2 .io-mod-embedding::before,
+body.home-v2 .io-mod-score::before {
+    background: var(--h-accent-strong);
+}
+
+body.home-v2 .io-row-in .io-chip {
     background: var(--h-blue-soft);
     border-color: color-mix(in srgb, var(--h-blue) 34%, transparent);
 }
 
-body.home-v2 .io-chip.io-out {
+body.home-v2 .io-row-out .io-chip {
     background: var(--h-green-soft);
     border-color: color-mix(in srgb, var(--h-green) 34%, transparent);
-}
-
-body.home-v2 .io-arrow {
-    color: var(--h-faint);
-    font-family: var(--h-font-mono);
-    font-size: 10px;
-    line-height: 1;
 }
 
 body.home-v2 .capability-task {

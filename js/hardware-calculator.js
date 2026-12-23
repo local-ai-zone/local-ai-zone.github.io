@@ -797,15 +797,27 @@
 
     function classifyModalities(model) {
         const rawName = String((model && model.modelName) || '');
-        const n = ` ${rawName.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()} `;
+        const modelId = String((model && model.modelId) || '');
+        const raw = `${rawName} ${modelId}`.toLowerCase();
+        const n = ` ${raw.replace(/[^a-z0-9]+/g, ' ').trim()} `;
         const cap = String((model && model.modelCapability) || '').toLowerCase();
         const has = (re) => re.test(n);
         const res = (input, output, task, taskLabel) => ({ input, output, task, taskLabel });
 
+        // NOTE: the catalog's modelCapability tag is intentionally NOT used for
+        // vision/code/moe: it comes from noisy repo tags (e.g. "mtp" tags mark
+        // text-only models as "vision", TTS models as "code", and every MoE as
+        // "moe" even when it is also multimodal). Only "audio" is kept as a
+        // last-resort hint for obscure speech checkpoints. Model name + repo id
+        // are the source of truth below.
+
         // Embedding / reranker models (before vision: "Qwen3 Vl Embedding",
         // "Jina Embeddings Omni" are embedding models, not chat models).
-        if (has(/\b(embedding|embeddings|embed|reranker|rerank|retrieval)\b/)) {
-            const input = (has(/\b(vl|vision|image|multimodal|omni)\b/) || cap === 'vision')
+        const clipCue = /\b\w*clip\b|\bsiglip\b/.test(raw);
+        if (has(/\b(embedding\w*|embeddings|embed|reranker|rerank|retrieval)\b/)
+            || /\b(bge|e5|gte|minilm|nomic-embed|sentence-transformers)\b/.test(raw)
+            || clipCue) {
+            const input = (clipCue || has(/\b(vl|vision|image|multimodal|omni|gemma 3|gemma 4)\b/))
                 ? ['text', 'image'] : ['text'];
             if (has(/\b(reranker|rerank)\b/)) return res(input, ['score'], 'rerank', 'Reranker');
             return res(input, ['embedding'], 'embedding', 'Embeddings');
@@ -817,10 +829,11 @@
         }
 
         // Image generation / editing.
-        const imageEdit = has(/\b(image edit|kontext|i2i|img2img|inpaint|outpaint|pe i2i)\b/) || has(/\bedit\b/);
+        const imageEdit = has(/\b(image edit|image editing|edit|editing|kontext|i2i|img2img|inpaint|outpaint|pe i2i|seededit)\b/);
         const imageGen = imageEdit
-            || has(/\b(flux|z image|zimage|qwen image|stable diffusion|sdxl|sd3|diffusion|hidream|chroma|playground|pixart|kandinsky|imagen|image gen|image generation|image turbo|t2i)\b/)
-            || has(/\bimage\b/);
+            || has(/\b(z image|zimage|qwen image|stable diffusion|sdxl|sd3|sd xl|diffusion|hidream|chroma|playground|pixart|kandinsky|imagen|image gen|image generation|image turbo|t2i|text to image|omnigen\d*|dreamomni\d*|seedream|lumina|sana|janus)\b/)
+            || /\bflux/.test(raw)
+            || (has(/\bimage\b/) && !has(/\b(caption|captioning|understanding|embedding|retrieval|ocr|classifier|detection|segmentation)\b/));
         if (imageGen) {
             if (imageEdit) return res(['text', 'image'], ['image'], 'image-edit', 'Image editing');
             return res(['text'], ['image'], 'image-gen', 'Text-to-image');
@@ -828,70 +841,106 @@
 
         // Video generation (families like LTX / Wan, or "video" without
         // understanding cues such as VL / Instruct / Omni).
-        const videoGen = has(/\b(ltx|wan\d|wan\b|cogvideo|mochi|hunyuan video|seedance|framepack|text to video|t2v|i2v|video gen)\b/)
-            || (has(/\bvideo\b/) && !has(/\b(vl|vision|vlm|instruct|omni|caption|understanding|chat)\b/));
+        const videoGen = has(/\b(ltx|wan\d*|cogvideo|mochi|hunyuan video|seedance|framepack|text to video|t2v|i2v|video gen|video generation|image to video|veo|sora|kling|hailuo)\b/)
+            || (has(/\bvideo\b/) && !has(/\b(vl|vision|vlm|instruct|omni|caption|understanding|chat|llava|qa)\b/));
         if (videoGen) {
             if (has(/\b(i2v|image to video)\b/)) return res(['text', 'image'], ['video'], 'video-gen', 'Image-to-video');
             return res(['text'], ['video'], 'video-gen', 'Text-to-video');
         }
 
         // OCR: image → text.
-        if (has(/\bocr\b/)) {
+        if (has(/\bocr\b/) || has(/\b(text recognition|document parser)\b/)) {
             return res(['image'], ['text'], 'ocr', 'OCR');
         }
 
-        // Speech-to-text (ASR).
-        if (has(/\b(asr|whisper|speech to text|stt|transcribe|transcription|parakeet|canary|sense ?voice)\b/)) {
+        // Speech-to-text (ASR / diarization / forced alignment).
+        if (has(/\b(asr|whisper|speech to text|stt|transcribe|transcription|parakeet|canary|sense ?voice|diariz\w*|sortformer|forced aligner|speech recognition|audio to text|speech streaming|superwhisper)\b/)) {
             return res(['audio'], ['text'], 'asr', 'Speech-to-text');
         }
 
-        // Omni / multimodal chat models. Checked before TTS so that an omni
-        // model with a "speech" / "audio" variant stays a chat model that can
-        // answer with audio, instead of being reduced to text-to-speech.
-        if (has(/\b(omni|any to any|multimodal)\b/) || has(/\bgemma 3n\b/)) {
-            const input = ['text', 'image', 'audio'];
+        // Vision / video-language cues. Used by the coding branch (so a
+        // vision-capable coder keeps its image input) and the vision branch.
+        // Name/repo cues only — the catalog's "vision" tag also lands on
+        // text-only models with MTP tags.
+        const visionCue = has(/\b(vl|vlm|vision\w*|visual|llava|pixtral|smolvlm\d*|internvl\d*|vintern|minicpm v|minicpmv|minicpm llama3 v|molmo\d*|paligemma\d*|idefics\d*|moondream|cogvlm|fuyu|kimi vl|step 1v|video llava|granite vision|phi 3 5 vision|llama 3 2 vision|mistral small 3 1|mistral small 3 2|medgemma)\b/)
+            || has(/\bgemma 3 (?:4b|12b|27b)\b/)
+            || has(/\bglm \d+(?: \d+)?v\b/)
+            || has(/\bqwen3 8 flash\b/);
+
+        // Coding models — checked before omni / gemma / vision so "Coder"
+        // finetunes (even of multimodal bases) stay coding models.
+        // "omnicoder" etc. are matched on raw text because they have no word
+        // boundary before "coder".
+        const codingCue = /coder|codestral|codellama|deepcoder|wizardcoder|starcoder|codegen|magicoder|omnicoder|phind|devstral|openhands|nl2sh|swebench/.test(raw)
+            || has(/\b(coding|code|codex|swe bench)\b/);
+        if (codingCue) {
+            const input = ['text'];
+            if (visionCue) input.push('image');
+            return res(input, ['text'], 'coding', 'Coding');
+        }
+
+        // True omni models (Qwen2.5/3-Omni, LFM3-Omni, D1-Omni, Nemotron Omni,
+        // MiniCPM-o) are any-to-any: text, image, audio and video in; text and
+        // synthesized speech out. Checked before TTS so an omni model with a
+        // "speech" / "audio" variant stays a chat model instead of becoming TTS.
+        if (has(/\b(omni|any to any|minicpm o)\b/)) {
+            return res(
+                ['text', 'image', 'audio', 'video'],
+                ['text', 'audio'],
+                'omni',
+                'Omni · multimodal chat'
+            );
+        }
+
+        // Gemma 3n / Gemma 4: text, image, audio and video in, text out.
+        // Gemma 4's 12B / E2B / E4B builds accept native audio; 26B / 31B do
+        // not. "Text Only" builds stay text-only. Names that explicitly say
+        // voice/tts stay TTS below.
+        const gemma4 = /gemma ?4/i.test(raw);
+        const gemma3n = has(/\bgemma 3n\b/);
+        if ((gemma3n || gemma4) && !has(/\b(tts|voice|speech|text only)\b/)) {
+            const input = ['text', 'image'];
+            if (gemma3n || has(/\b(12b|e2b|e4b)\b/)) input.push('audio');
+            input.push('video');
+            return res(input, ['text'], 'omni', 'Multimodal chat');
+        }
+
+        // Generic "multimodal" models only advertise the modalities named in
+        // the title (avoid claiming audio/video for every multimodal finetune).
+        if (has(/\bmultimodal\b/)) {
+            const input = ['text', 'image'];
+            if (has(/\b(audio|speech|voice|sound)\b/)) input.push('audio');
             if (has(/\bvideo\b/)) input.push('video');
-            const output = ['text'];
-            if (!has(/\bgemma 3n\b/) && has(/\b(audio|speech|voice)\b/)) output.push('audio');
-            return res(input, output, 'omni', 'Multimodal chat');
+            return res(input, ['text'], 'omni', 'Multimodal chat');
         }
 
         // Text-to-speech and music generation (text → audio).
-        const musicGen = (has(/music/) && !has(/\b(flamingo|recommender|annotation)\b/))
-            || has(/\b(acestep|ace step|zen musician|audiogen|stable audio|musicgen)\b/);
+        const musicGen = (has(/music/) && !has(/\b(flamingo|recommender|annotation|understanding|analysis)\b/))
+            || has(/\b(acestep|ace step|zen musician|audiogen|stable audio|musicgen|minimax music|yue\d*|riffusion|songgen|diffrhythm)\b/);
         const audioOut = musicGen
-            || has(/\b(tts|text to speech|speech|voice|parler|orpheus|kokoro|chatterbox|vieneu|muyan|svara|sanotts|kitten tts|magpie tts|kani tts|lunavox|spark tts|audio8|persona voice|azurra voice)\b/)
-            || /tts|voice/.test(n);
+            || has(/\b(tts|text to speech|speech synthesis|speech|voice|parler|orpheus|kokoro|chatterbox|vieneu|muyan|svara|sanotts|kitten tts|magpie tts|kani tts|lunavox|spark tts|audio8|persona voice|azurra voice|zonos\d*|neutts|sopro|voxtream\d*|plapre|tiny voca|orukeet|localvqe|velvetvoice|phonon|breeze tts|vibevoice|omniaudio)\b/)
+            || /tts|voice/.test(raw);
         if (audioOut) {
-            if (musicGen && !/tts/.test(n)) {
+            if (musicGen && !/tts/.test(raw)) {
                 return res(['text'], ['audio'], 'music', 'Text-to-music');
             }
             return res(['text'], ['audio'], 'tts', 'Text-to-speech');
         }
 
         // Audio understanding / speech chat (audio → text).
-        if (/audio/.test(n)
-            || has(/\b(sound|music flamingo|music recommender|voxtral|ultravox|ichigo|listenx|diariz\w*|sortformer|forced aligner)\b/)) {
+        if (has(/\b(audio|sound|music flamingo|music recommender|voxtral|ultravox|ichigo|listenx)\b/)) {
             return res(['text', 'audio'], ['text'], 'audio', 'Audio understanding');
         }
 
-        // Vision-language models (image → text).
-        if (has(/\b(vl|vision|llava|pixtral|smolvlm|internvl|minicpm v|minicpmv|molmo|paligemma|idefics|vlm|visual)\b/)
-            || cap === 'vision') {
+        // Vision / video-language understanding (name/repo cues only).
+        if (visionCue) {
             const input = ['text', 'image'];
             if (has(/\bvideo\b/)) input.push('video');
-            return res(input, ['text'], 'vision', 'Image understanding');
-        }
-
-        // Coding models.
-        if (has(/\b(coder|coding|code|codestral|codellama|deepcoder|wizardcoder|omnicoder)\b/)
-            || /coder|codestral|codellama|deepcoder/.test(n)
-            || cap === 'code') {
-            return res(['text'], ['text'], 'coding', 'Coding');
+            return res(input, ['text'], 'vision', input.includes('video') ? 'Video understanding' : 'Image understanding');
         }
 
         // Plain text models.
-        if (has(/\b(reasoning|thinking|reasoner|reason)\b/)) {
+        if (has(/\b(reasoning|thinking|thinker|reasoner|reason|r1|o1|o3)\b/) || /thinker/i.test(raw)) {
             return res(['text'], ['text'], 'reasoning', 'Reasoning');
         }
 

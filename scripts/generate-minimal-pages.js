@@ -446,11 +446,15 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .detail-value{color:var(--text-primary)}
 .quantization-badge{background:#EFF6FF;color:var(--primary-color);padding:0.125rem 0.5rem;border-radius:9999px;font-size:0.75rem;font-weight:500}
 .capability-badge{padding:0.125rem 0.5rem;border-radius:var(--border-radius);font-size:0.75rem;font-weight:600;text-transform:capitalize}
-.io-badge{display:inline-block;padding:0.1rem 0.4rem;border-radius:6px;font-size:0.7rem;font-weight:600;line-height:1.4;white-space:nowrap}
-.io-badge.io-in{background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE}
-.io-badge.io-out{background:#ECFDF5;color:#047857;border:1px solid #A7F3D0}
-.io-arrow{color:var(--text-secondary);font-size:0.75rem;margin:0 0.1rem}
-.io-task{margin-top:0.25rem;color:var(--text-secondary);font-size:0.7rem}
+.cap-io{display:flex;flex-direction:column;gap:0.25rem}
+.cap-row{display:flex;align-items:flex-start;gap:0.35rem}
+.cap-lab{flex:0 0 1.4rem;padding-top:0.1rem;color:var(--text-secondary);font-size:0.65rem;font-weight:600;letter-spacing:0.04em;text-transform:uppercase}
+.cap-mods{display:flex;flex-wrap:wrap;gap:0.2rem}
+.io-badge{display:inline-flex;align-items:center;gap:0.2rem;padding:0.1rem 0.4rem;border-radius:6px;font-size:0.7rem;font-weight:600;line-height:1.4;white-space:nowrap;border:1px solid transparent}
+.io-badge::before{content:"";width:0.3rem;height:0.3rem;border-radius:50%;background:currentColor;opacity:0.65}
+.cap-row-in .io-badge{background:#EFF6FF;color:#1D4ED8;border-color:#BFDBFE}
+.cap-row-out .io-badge{background:#ECFDF5;color:#047857;border-color:#A7F3D0}
+.io-task{display:block;margin-top:0.25rem;color:var(--text-secondary);font-size:0.7rem}
 .system-requirements{margin-bottom:1.5rem;padding:1rem;background:#F8FAFC;border:1px solid var(--border-color);border-radius:var(--border-radius)}
 .requirements-title{font-size:0.875rem;font-weight:600;color:var(--text-primary);margin-bottom:0.75rem}
 .requirements-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:0.75rem}
@@ -658,16 +662,20 @@ ${showCopyBlock ? `
     }
 
     /**
-     * Format capability as input → output chips plus a short task label.
-     * Accepts a model object (preferred) or a legacy capability tag string.
+     * Format capability as separate input/output modality chips plus a short
+     * task label. Accepts a model object (preferred) or a legacy capability
+     * tag string.
      */
     formatCapability(modelOrCapability) {
         if (modelOrCapability && typeof modelOrCapability === 'object'
             && HardwareCalc && typeof HardwareCalc.classifyModalities === 'function') {
             const mods = HardwareCalc.classifyModalities(modelOrCapability);
             const labels = HardwareCalc.MODALITY_LABELS || {};
-            const fmt = (list) => (list || []).map((k) => labels[k] || k).join(' + ');
-            return `<span class="io-badge io-in">In ${fmt(mods.input)}</span> <span class="io-arrow">→</span> <span class="io-badge io-out">Out ${fmt(mods.output)}</span><div class="io-task">${mods.taskLabel}</div>`;
+            const chips = (list) => (list || []).map((k) => `<span class="io-badge">${labels[k] || k}</span>`).join('');
+            return `<span class="cap-io">`
+                + `<span class="cap-row cap-row-in"><span class="cap-lab">In</span><span class="cap-mods">${chips(mods.input)}</span></span>`
+                + `<span class="cap-row cap-row-out"><span class="cap-lab">Out</span><span class="cap-mods">${chips(mods.output)}</span></span>`
+                + `</span><span class="io-task">${mods.taskLabel}</span>`;
         }
         const capability = typeof modelOrCapability === 'string' ? modelOrCapability : 'text';
         const capabilityConfig = {

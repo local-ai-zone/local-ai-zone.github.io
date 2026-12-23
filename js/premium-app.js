@@ -1539,6 +1539,7 @@ class PremiumGGUFApp {
                 text: 'Text → Text',
                 moe: 'MoE',
                 vision: 'Image / Vision',
+                video: 'Video',
                 code: 'Code',
                 embedding: 'Embeddings / Reranker',
                 audio: 'Audio'
@@ -1943,11 +1944,12 @@ class PremiumGGUFApp {
     }
     
     /**
-     * Capability badge: what a model takes in and what it returns, plus a
-     * short task label. Built from HardwareCalc.classifyModalities() because
-     * the catalog's single modelCapability tag is too coarse (image
-     * generators are tagged "vision", TTS can be "code", MoE is architecture
-     * rather than a modality). Accepts a model object or a legacy tag string.
+     * Capability badges: one chip per input modality and one per output
+     * modality, so multimodal models (e.g. Omni: text + image + audio + video
+     * in, text + speech out) visibly list every capability instead of a single
+     * coarse label. Built from HardwareCalc.classifyModalities() because the
+     * catalog's single modelCapability tag cannot describe multi-modal I/O.
+     * Accepts a model object or a legacy tag string.
      */
     formatCapability(capabilityOrModel) {
         const calc = window.HardwareCalc;
@@ -1955,15 +1957,23 @@ class PremiumGGUFApp {
             && calc && typeof calc.classifyModalities === 'function') {
             const mods = calc.classifyModalities(capabilityOrModel);
             const labels = calc.MODALITY_LABELS || {};
-            const fmt = (list) => (list || []).map((k) => labels[k] || k).join(' + ');
-            const inText = fmt(mods.input);
-            const outText = fmt(mods.output);
+            const chips = (list) => (list || []).map((key) => {
+                const label = labels[key] || key;
+                return `<span class="io-chip io-mod-${key}" title="${label} modality">${label}</span>`;
+            }).join('');
+            const inText = (mods.input || []).map((k) => labels[k] || k).join(', ');
+            const outText = (mods.output || []).map((k) => labels[k] || k).join(', ');
             const title = `${mods.taskLabel} — input: ${inText}; output: ${outText}`;
             return `
                 <div class="capability-io" title="${title}">
-                    <span class="io-chip io-in"><span class="io-tag">In</span>${inText}</span>
-                    <span class="io-arrow" aria-hidden="true">→</span>
-                    <span class="io-chip io-out"><span class="io-tag">Out</span>${outText}</span>
+                    <div class="io-row io-row-in">
+                        <span class="io-tag">In</span>
+                        <span class="io-mods">${chips(mods.input)}</span>
+                    </div>
+                    <div class="io-row io-row-out">
+                        <span class="io-tag">Out</span>
+                        <span class="io-mods">${chips(mods.output)}</span>
+                    </div>
                 </div>
                 <div class="capability-task">${mods.taskLabel}</div>
             `;
@@ -2016,6 +2026,8 @@ class PremiumGGUFApp {
         switch (selected) {
             case 'vision':
                 return input.includes('image') || output.includes('image') || input.includes('video') || output.includes('video');
+            case 'video':
+                return input.includes('video') || output.includes('video');
             case 'audio':
                 return input.includes('audio') || output.includes('audio');
             case 'embedding':
