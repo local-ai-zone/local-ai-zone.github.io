@@ -1086,6 +1086,123 @@ body.home-v2 .field select:focus {
     box-shadow: 0 0 0 3px var(--h-accent-soft);
 }
 
+/* Custom dropdown (replaces native <select> popups inside the calculator).
+   The popup is always exactly as wide as its field and scrolls inside itself. */
+body.home-v2 .hsel {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+}
+
+body.home-v2 .hsel select {
+    display: none !important;
+}
+
+body.home-v2 .hsel-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    height: 40px;
+    padding: 0 10px 0 12px;
+    border: 1px solid var(--h-line);
+    border-radius: 10px;
+    background: var(--h-surface);
+    color: var(--h-ink);
+    font-family: 'Inter', sans-serif;
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.2;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+body.home-v2 .hsel-trigger:hover {
+    border-color: var(--h-line-strong);
+}
+
+body.home-v2 .hsel-trigger:focus-visible,
+body.home-v2 .hsel.is-open .hsel-trigger {
+    outline: none;
+    border-color: var(--h-ink);
+    box-shadow: 0 0 0 3px var(--h-accent-soft);
+}
+
+body.home-v2 .hsel-value {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+body.home-v2 .hsel-caret {
+    flex: 0 0 auto;
+    width: 15px;
+    height: 15px;
+    color: var(--h-faint);
+    transition: transform 160ms ease;
+}
+
+body.home-v2 .hsel.is-open .hsel-caret {
+    transform: rotate(180deg);
+}
+
+body.home-v2 .hsel-popup {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 6px);
+    z-index: 40;
+    max-height: 280px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 5px;
+    border-radius: 12px;
+    border: 1px solid var(--h-line-strong);
+    background: var(--h-surface);
+    color: var(--h-ink);
+    box-shadow: 0 18px 40px -18px rgba(8, 12, 10, 0.35);
+}
+
+body.home-v2 .hsel-popup.is-up {
+    top: auto;
+    bottom: calc(100% + 6px);
+}
+
+body.home-v2 .hsel-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+body.home-v2 .hsel-option {
+    padding: 8px 9px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 450;
+    line-height: 1.35;
+    color: var(--h-ink);
+    cursor: pointer;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+body.home-v2 .hsel-option.is-active {
+    background: var(--h-surface-2);
+}
+
+body.home-v2 .hsel-option.is-selected {
+    color: var(--h-green);
+    font-weight: 600;
+}
+
+body.home-v2 .hsel-option.is-selected.is-active {
+    background: var(--h-green-soft);
+}
+
 body.home-v2 .field input[readonly] {
     color: var(--h-faint);
     background: var(--h-surface-2);

@@ -659,6 +659,224 @@
         return items.map(([value, label]) => `<option value="${value}">${label}</option>`).join('');
     }
 
+    /* ---------------------------------------------------------------------
+     * Custom dropdown for the calculator's <select> elements.
+     *
+     * Native <select> popups are drawn by the browser/OS and ignore page CSS:
+     * on some Chrome/Windows setups the popup grows wider than the viewport and
+     * drifts to the right, and its white list ignores the dark theme. This
+     * replaces the popup with an in-page listbox that is always exactly as wide
+     * as its field, while the real <select> stays in the DOM as the value
+     * source (hidden) so all existing change listeners keep working.
+     * ------------------------------------------------------------------- */
+    const selectRegistry = new Set();
+    let selectGlobalsBound = false;
+
+    function bindSelectGlobals() {
+        if (selectGlobalsBound) return;
+        selectGlobalsBound = true;
+        const closeAll = (keep) => {
+            selectRegistry.forEach((inst) => {
+                if (inst.isOpen() && (!keep || !keep(inst))) inst.close();
+            });
+        };
+        document.addEventListener('pointerdown', (event) => {
+            closeAll((inst) => inst.wrap.contains(event.target));
+        }, true);
+        window.addEventListener('scroll', (event) => {
+            closeAll((inst) => inst.popup.contains(event.target));
+        }, { capture: true, passive: true });
+        window.addEventListener('resize', () => closeAll(null));
+    }
+
+    function enhanceSelect(select) {
+        if (!select || select.dataset.hselReady === '1') return null;
+        bindSelectGlobals();
+        select.dataset.hselReady = '1';
+
+        const wrap = document.createElement('div');
+        wrap.className = 'hsel';
+        select.parentNode.insertBefore(wrap, select);
+        wrap.appendChild(select);
+        select.hidden = true;
+        select.setAttribute('tabindex', '-1');
+        select.setAttribute('aria-hidden', 'true');
+
+        const listId = `${select.id || 'hsel'}-list`;
+        const trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'hsel-trigger';
+        trigger.setAttribute('role', 'combobox');
+        trigger.setAttribute('aria-haspopup', 'listbox');
+        trigger.setAttribute('aria-expanded', 'false');
+        trigger.setAttribute('aria-controls', listId);
+        trigger.innerHTML = '<span class="hsel-value"></span>'
+            + '<svg class="hsel-caret" viewBox="0 0 20 20" fill="none" aria-hidden="true">'
+            + '<path d="m6 8 4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'
+            + '</svg>';
+        wrap.appendChild(trigger);
+
+        const popup = document.createElement('div');
+        popup.className = 'hsel-popup';
+        popup.hidden = true;
+        popup.innerHTML = `<ul class="hsel-list" id="${listId}" role="listbox" tabindex="-1"></ul>`;
+        wrap.appendChild(popup);
+
+        const list = popup.querySelector('.hsel-list');
+        const valueEl = trigger.querySelector('.hsel-value');
+        let activeIndex = -1;
+        let opened = false;
+
+        const items = () => Array.from(list.children);
+
+        function sync() {
+            const opt = select.options[select.selectedIndex];
+            const label = opt ? opt.textContent : '';
+            if (valueEl.textContent !== label) valueEl.textContent = label;
+            trigger.disabled = select.disabled;
+            if (opened) {
+                items().forEach((li, i) => {
+                    const selected = i === select.selectedIndex;
+                    li.classList.toggle('is-selected', selected);
+                    li.setAttribute('aria-selected', selected ? 'true' : 'false');
+                });
+            }
+        }
+
+        function build() {
+            list.innerHTML = '';
+            Array.from(select.options).forEach((opt, i) => {
+                const li = document.createElement('li');
+                li.className = 'hsel-option' + (i === select.selectedIndex ? ' is-selected' : '');
+                li.id = `${select.id || 'hsel'}-opt-${i}`;
+                li.setAttribute('role', 'option');
+                li.setAttribute('aria-selected', i === select.selectedIndex ? 'true' : 'false');
+                li.textContent = opt.textContent;
+                li.addEventListener('mousemove', () => setActive(i));
+                li.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    choose(i);
+                });
+                list.appendChild(li);
+            });
+        }
+
+        function setActive(index) {
+            const all = items();
+            if (!all.length) return;
+            activeIndex = (index + all.length) % all.length;
+            all.forEach((li, i) => li.classList.toggle('is-active', i === activeIndex));
+            trigger.setAttribute('aria-activedescendant', all[activeIndex].id);
+            // Scroll only the list box (scrollIntoView would also scroll the page,
+            // which closes the popup through the window scroll listener).
+            const li = all[activeIndex];
+            const top = li.offsetTop;
+            const bottom = top + li.offsetHeight;
+            if (top < popup.scrollTop) popup.scrollTop = Math.max(0, top - 6);
+            else if (bottom > popup.scrollTop + popup.clientHeight) popup.scrollTop = bottom - popup.clientHeight + 6;
+        }
+
+        function open() {
+            if (opened || trigger.disabled) return;
+            selectRegistry.forEach((inst) => { if (inst !== instance && inst.isOpen()) inst.close(); });
+            build();
+            opened = true;
+            popup.hidden = false;
+            popup.classList.remove('is-up');
+            wrap.classList.add('is-open');
+            trigger.setAttribute('aria-expanded', 'true');
+            // Flip above the field when there is not enough room below.
+            const rect = popup.getBoundingClientRect();
+            if (rect.bottom > window.innerHeight - 8 && rect.top > rect.height + 16) {
+                popup.classList.add('is-up');
+            }
+            setActive(select.selectedIndex);
+        }
+
+        function close(focusTrigger) {
+            if (!opened) return;
+            opened = false;
+            popup.hidden = true;
+            popup.classList.remove('is-up');
+            wrap.classList.remove('is-open');
+            trigger.setAttribute('aria-expanded', 'false');
+            trigger.removeAttribute('aria-activedescendant');
+            activeIndex = -1;
+            if (focusTrigger) trigger.focus();
+        }
+
+        function choose(index) {
+            const opt = select.options[index];
+            if (!opt) return;
+            const changed = select.selectedIndex !== index;
+            select.selectedIndex = index;
+            sync();
+            close(true);
+            if (changed) select.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+
+        trigger.addEventListener('click', (event) => {
+            event.preventDefault();
+            if (opened) close(true); else open();
+        });
+
+        trigger.addEventListener('keydown', (event) => {
+            const key = event.key;
+            if (key === 'ArrowDown' || key === 'ArrowUp') {
+                event.preventDefault();
+                if (!opened) open();
+                else setActive(activeIndex + (key === 'ArrowDown' ? 1 : -1));
+            } else if (key === 'Enter' || key === ' ') {
+                event.preventDefault();
+                if (opened && activeIndex >= 0) choose(activeIndex);
+                else if (opened) close(true);
+                else open();
+            } else if (key === 'Escape') {
+                if (opened) { event.preventDefault(); close(true); }
+            } else if (key === 'Tab') {
+                if (opened) close(false);
+            } else if (key === 'Home' && opened) {
+                event.preventDefault();
+                setActive(0);
+            } else if (key === 'End' && opened) {
+                event.preventDefault();
+                setActive(items().length - 1);
+            } else if (key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+                const ch = key.toLowerCase();
+                const options = Array.from(select.options);
+                const start = activeIndex >= 0 ? activeIndex + 1 : 0;
+                for (let k = 0; k < options.length; k += 1) {
+                    const idx = (start + k) % options.length;
+                    if (options[idx].textContent.trim().toLowerCase().startsWith(ch)) {
+                        if (!opened) open();
+                        setActive(idx);
+                        break;
+                    }
+                }
+            }
+        });
+
+        // Keep focus on the trigger while clicking an option.
+        popup.addEventListener('mousedown', (event) => event.preventDefault());
+        select.addEventListener('change', sync);
+
+        const instance = {
+            wrap,
+            popup,
+            sync,
+            close: () => close(false),
+            isOpen: () => opened
+        };
+        selectRegistry.add(instance);
+        sync();
+        return instance;
+    }
+
+    function syncEnhancedSelects() {
+        selectRegistry.forEach((inst) => inst.sync());
+    }
+
     function initCalculator() {
         const root = document.getElementById('hw-calc');
         if (!root) return;
@@ -730,6 +948,10 @@
         els.ssd.innerHTML = optionHTML(
             Object.entries(SSD_PRESETS).map(([id, s]) => [id, s.label])
         );
+
+        // Replace native select popups with in-page listboxes (see enhanceSelect).
+        [els.modelPreset, els.quant, els.kvProfile, els.placement, els.gpu, els.ram, els.ssd]
+            .forEach((select) => enhanceSelect(select));
 
         const CTX_MIN = 2048;
         const CTX_MAX = 4194304;
@@ -978,6 +1200,9 @@
             const input = readInputs();
             const result = calculate(input);
             render(result, input);
+            // Presets and scenarios set select values programmatically; keep the
+            // custom dropdown labels in sync with the underlying selects.
+            syncEnhancedSelects();
         }
 
         // ---- Event wiring ---------------------------------------------------

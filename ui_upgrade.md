@@ -307,3 +307,14 @@ Reported after deploy: the calculator container and its preset chips visibly sho
   - `js/hardware-calculator.js`: `scrollToTarget` no longer subtracts the (now non-collapsing) banner height; anchor and search scrolls land consistently at 89 px under the 69 px header.
   - `js/hardware-calculator.js`: `#hw-kv-size` output now updates on every recalculation (it was static HTML and showed 0.89 GB after switching to DeepSeek V4 Flash, which should read 3.46 GB).
 - **Re-verification:** wheel-scroll sampling now shows `shellDocTopRange: 0` (calculator document position constant through scroll), page height constant across all presets, mobile menu opens in a single state change and stays still, anchors/search land at 89 px, KV output tracks preset/context (0.89 / 3.46 / 0.05 / 0.12 GB), calculator regression values unchanged, no console errors.
+
+### 7.2 Follow-up fix — native `<select>` popups growing across the viewport (2026-12-23)
+
+Reported after the shake fix: after using the calculator for a while, opening a dropdown (screenshot: Quantization) made the browser-drawn option list expand far to the right, past the window edge.
+
+- **Cause:** the calculator used native `<select>` popups. Those are drawn by the browser/OS and ignore page CSS; on the reporter's Chrome/Windows setup the popup was laid out wider than the viewport (and its list ignored the dark theme).
+- **Fix:** `js/hardware-calculator.js` now enhances the seven calculator selects (`#hw-model-preset`, `#hw-quant`, `#hw-kv-profile`, `#hw-placement`, `#hw-gpu`, `#hw-ram`, `#hw-ssd`) into an in-page listbox (`enhanceSelect`):
+  - The real `<select>` stays in the DOM (hidden, `tabindex="-1"`) as the value source, so every existing `change` listener and preset/scenario sync keeps working; `recalc()` calls `syncEnhancedSelects()` so programmatic value changes update the trigger labels.
+  - The popup is `position: absolute; left: 0; right: 0` under the trigger — always exactly the field width, never wider than the viewport, `max-height: 280px` with internal scrolling, flips above the field when there is no room below, closes on outside click / scroll / resize / Escape, and supports Arrow keys, Enter/Space, Home/End and type-ahead.
+  - `css/home-redesign.css` adds `.hsel` styles matching the existing field look in both themes (previously the native list was white in dark mode).
+- **Re-verification:** popup width equals trigger width at 1440 px (321 px) and 390 px (300 px, right edge 345 < 390); picking an option updates the select value, weight, speed and focus; preset chips, scenarios, custom KV bytes and custom VRAM all sync the labels; keyboard open/navigate/select/Escape work; light and dark screenshots verified; calculator and catalog regressions pass, no console errors, no horizontal overflow, scroll stability unchanged (`shellDocTopRange: 0`).
