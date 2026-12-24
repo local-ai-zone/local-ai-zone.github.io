@@ -5,16 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     
     <!-- SEO Meta Tags - PLACEHOLDER: Replace with article-specific values -->
-    <title>AI Model Quantization Guide 2026</title>
-    <meta name="description" content="Master AI model quantization with our ultimate 2026 guide! Learn proven compression techniques, GGUF formats, and expert strategies to reduce model size by 90% while maintaining quality for optimal deployment.">
-    <meta name="keywords" content="AI model quantization, GGUF quantization, model compression, Q4_K_M, Q5_K_M, GPTQ, AWQ, INT8 quantization, LLM optimization, model deployment, AI efficiency, quantization guide 2026">
+    <title>GGUF Quantization Guide 2026: Q4_K_M, MXFP4 &amp; Ternary</title>
+    <meta name="description" content="GGUF quantization guide 2026: Q4_K_M vs Q5_K_M, I-quants, Unsloth UD quants, MXFP4/NVFP4, QAT, ternary models and KV cache quantization.">
+    <meta name="keywords" content="GGUF quantization guide 2026, Q4_K_M vs Q5_K_M, IQ4_XS, IQ2_XXS, Unsloth dynamic quants UD-Q4_K_XL, MXFP4 vs NVFP4, quantization aware training QAT Gemma 4, ternary LLM quantization, Bonsai 2.5 PTQ1_0, GSQ RCO quantization, KV cache quantization">
     <meta name="author" content="Hussain Nazary">
     <meta name="creator" content="Hussain Nazary">
     <meta name="publisher" content="Local AI Zone">
     
     <!-- Open Graph Meta Tags -->
-    <meta property="og:title" content="AI Model Quantization Guide 2026">
-    <meta property="og:description" content="Master AI model quantization with our ultimate 2026 guide! Learn proven compression techniques, GGUF formats, and expert strategies to reduce model size by 90% while maintaining quality for optimal deployment.">
+    <meta property="og:title" content="GGUF Quantization Guide 2026: Q4_K_M, MXFP4 &amp; Ternary">
+    <meta property="og:description" content="GGUF quantization guide 2026: Q4_K_M vs Q5_K_M, I-quants, Unsloth UD quants, MXFP4/NVFP4, QAT, ternary models and KV cache quantization.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://local-ai-zone.github.io/guides/what-is-ai-quantization-q4-k-m-q8-gguf-guide-2025.html">
     <meta property="og:image" content="https://local-ai-zone.github.io/og-image.png">
@@ -50,32 +50,34 @@
         
     <!-- Structured Data - Article Schema -->
     <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "Article",
-        "headline": "AI Model Quantization Guide 2026",
-        "description": "Master AI model quantization with our ultimate 2025 guide! Learn proven compression techniques, GGUF formats, and expert strategies to reduce model size by 90% while maintaining quality for optimal deployment.",
-        "author": {
-            "@type": "Person",
-            "name": "Hussain Nazary",
-            "url": "https://github.com/haal-lab"
-        },
-        "publisher": {
-            "@type": "Organization",
-            "name": "Local AI Zone",
-            "logo": {
-                "@type": "ImageObject",
-                "url": "https://local-ai-zone.github.io/logo.svg"
-            }
-        },
-        "datePublished": "2025-10-17T00:00:00Z",
-        "dateModified": "2025-10-17T00:00:00Z",
-        "mainEntityOfPage": {
-            "@type": "WebPage",
-            "@id": "https://local-ai-zone.github.io/guides/what-is-ai-quantization-q4-k-m-q8-gguf-guide-2025.html"
+{
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "AI Model Quantization Guide 2026: GGUF Quants, MXFP4, QAT & Ternary Models",
+    "description": "GGUF quantization guide 2026: Q4_K_M vs Q5_K_M, I-quants, Unsloth UD quants, MXFP4/NVFP4, QAT, ternary models and KV cache quantization.",
+    "author": {
+        "@type": "Person",
+        "name": "Hussain Nazary",
+        "url": "https://github.com/haal-lab"
+    },
+    "publisher": {
+        "@type": "Organization",
+        "name": "Local AI Zone",
+        "logo": {
+            "@type": "ImageObject",
+            "url": "https://local-ai-zone.github.io/logo.svg"
         }
+    },
+    "datePublished": "2025-10-17T00:00:00Z",
+    "dateModified": "2026-12-24T00:00:00Z",
+    "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://local-ai-zone.github.io/guides/what-is-ai-quantization-q4-k-m-q8-gguf-guide-2025.html"
     }
-    </script>
+}
+</script>
+    <meta property="twitter:title" content="GGUF Quantization Guide 2026: Q4_K_M, MXFP4 &amp; Ternary">
+    <meta property="twitter:description" content="GGUF quantization guide 2026: Q4_K_M vs Q5_K_M, I-quants, Unsloth UD quants, MXFP4/NVFP4, QAT, ternary models and KV cache quantization.">
 </head>
 <body class="blog-article-page gguf-banner-active">
     <!-- Skip link for accessibility -->
@@ -194,7 +196,7 @@
                     </li>
                     <li class="breadcrumb-separator" aria-hidden="true">›</li>
                     <li class="breadcrumb-item" aria-current="page">
-                        <span class="breadcrumb-current">AI Model Quantization 2025: Master Compression Techniques for Maximum Performance & Efficiency</span>
+                        <span class="breadcrumb-current">AI Model Quantization Guide 2026: GGUF Quants, MXFP4, QAT &amp; Ternary Models</span>
                     </li>
                 </ol>
             </nav>
@@ -226,15 +228,12 @@
                             </svg>
                             <span>October 8, 2025</span>
                         </time>
-                        <!-- Optional: Last Updated Date (uncomment when applicable) -->
-                        <!-- <span class="meta-separator" aria-hidden="true">•</span>
+                        <span class="meta-separator" aria-hidden="true">&bull;</span>
                         <span class="article-updated">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                <polyline points="23 4 23 10 17 10"></polyline>
-                                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
-                            </svg>
-                            <span>Updated: <time datetime="2025-10-17T00:00:00Z">October 8, 2025</time></span>
-                        </span> -->
+                            Updated: <time datetime="2026-12-24">December 24, 2026</time>
+                        </span>
+                        
+                        
                         <span class="meta-separator" aria-hidden="true">•</span>
                         <span class="article-author">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -246,850 +245,144 @@
                     </div>
                     
                     <!-- Article Title -->
-                    <h1 class="article-title">AI Model Quantization 2026: Master Compression Techniques for Maximum Performance &amp; Efficiency</h1>
+                    <h1 class="article-title">AI Model Quantization Guide 2026: GGUF Quants, MXFP4, QAT &amp; Ternary Models</h1>
                 </header>
                 
                 <!-- Article Content - PLACEHOLDER: Insert article content here -->
                 <div class="article-content">
-                    
-        
-        <p><strong>Last Updated:</strong> August 4, 2026</p>
-
-        <h2>Introduction to LLM Quantization</h2>
-        <p>Quantization is a crucial optimization technique that reduces the memory footprint and computational requirements of Large Language Models (LLMs) by representing model parameters with fewer bits. Instead of using 32-bit or 16-bit floating-point numbers, quantization converts these values to lower-precision formats like 8-bit, 4-bit, or even 2-bit integers, dramatically reducing model size while maintaining acceptable performance.</p>
-
-        <p>Understanding quantization is essential for deploying LLMs efficiently, especially when working with limited hardware resources or when optimizing for speed and cost. This guide covers everything from basic concepts to advanced techniques, helping you choose the right quantization method for your specific needs.</p>
-
-        <h2>What Is Quantization?</h2>
-
-        <h3>Definition and Core Concepts</h3>
-        <p>Quantization is the process of mapping continuous values (like 32-bit floating-point numbers) to a smaller set of discrete values (like 8-bit or 4-bit integers). In the context of LLMs, this means converting the model's weights and sometimes activations from high-precision formats to lower-precision representations.</p>
-
-        <p><strong>Key Benefits of Quantization:</strong></p>
-        <ul>
-            <li><strong>Reduced Memory Usage</strong>: Models require significantly less RAM and storage</li>
-            <li><strong>Faster Inference</strong>: Lower-precision operations are computationally cheaper</li>
-            <li><strong>Lower Power Consumption</strong>: Reduced energy requirements for mobile and edge deployment</li>
-            <li><strong>Cost Savings</strong>: Smaller models cost less to run in cloud environments</li>
-            <li><strong>Broader Accessibility</strong>: Enables running larger models on consumer hardware</li>
-        </ul>  
-      <h3>Types of Quantization</h3>
-        <p><strong>Post-Training Quantization (PTQ):</strong></p>
-        <ul>
-            <li>Applied after model training is complete</li>
-            <li>Faster to implement but may result in larger quality degradation</li>
-            <li>Most common approach for existing pre-trained models</li>
-            <li>Requires minimal additional training data</li>
-        </ul>
-
-        <p><strong>Quantization-Aware Training (QAT):</strong></p>
-        <ul>
-            <li>Quantization is simulated during the training process</li>
-            <li>Better quality preservation but requires retraining</li>
-            <li>More computationally expensive but yields superior results</li>
-            <li>Ideal for custom models or when maximum quality is needed</li>
-        </ul>
-
-        <p><strong>Dynamic vs. Static Quantization:</strong></p>
-        <ul>
-            <li><strong>Dynamic</strong>: Quantization parameters determined at runtime</li>
-            <li><strong>Static</strong>: Quantization parameters pre-computed using calibration data</li>
-            <li>Static generally provides better performance but requires representative data</li>
-        </ul>
-
-        <h2>Common Quantization Formats</h2>
-
-        <h3>Floating-Point Formats</h3>
-        <p><strong>FP32 (32-bit Float) - Baseline:</strong></p>
-        <ul>
-            <li><strong>Precision</strong>: Full precision, no quantization</li>
-            <li><strong>Memory</strong>: 4 bytes per parameter</li>
-            <li><strong>Quality</strong>: Maximum quality, reference standard</li>
-            <li><strong>Use Case</strong>: Training and high-precision inference</li>
-            <li><strong>Trade-offs</strong>: Highest memory usage and computational cost</li>
-        </ul>
-
-        <p><strong>FP16 (16-bit Float):</strong></p>
-        <ul>
-            <li><strong>Precision</strong>: Half precision floating-point</li>
-            <li><strong>Memory</strong>: 2 bytes per parameter (50% reduction)</li>
-            <li><strong>Quality</strong>: Minimal quality loss for most models</li>
-            <li><strong>Use Case</strong>: Standard optimization for modern GPUs</li>
-            <li><strong>Trade-offs</strong>: Excellent balance of quality and efficiency</li>
-        </ul>
-
-        <p><strong>BF16 (Brain Float 16):</strong></p>
-        <ul>
-            <li><strong>Precision</strong>: 16-bit with same exponent range as FP32</li>
-            <li><strong>Memory</strong>: 2 bytes per parameter (50% reduction)</li>
-            <li><strong>Quality</strong>: Better numerical stability than FP16</li>
-            <li><strong>Use Case</strong>: Training and inference on supported hardware</li>
-            <li><strong>Trade-offs</strong>: Limited hardware support but superior to FP16</li>
-        </ul>
-
-        <h3>Integer Quantization Formats</h3>
-        <p><strong>INT8 (8-bit Integer):</strong></p>
-        <ul>
-            <li><strong>Precision</strong>: 8-bit signed or unsigned integers</li>
-            <li><strong>Memory</strong>: 1 byte per parameter (75% reduction from FP32)</li>
-            <li><strong>Quality</strong>: Good quality with proper calibration</li>
-            <li><strong>Use Case</strong>: Production deployment, mobile applications</li>
-            <li><strong>Trade-offs</strong>: Noticeable but acceptable quality degradation</li>
-        </ul>
-
-        <p><strong>INT4 (4-bit Integer):</strong></p>
-        <ul>
-            <li><strong>Precision</strong>: 4-bit integers (16 possible values)</li>
-            <li><strong>Memory</strong>: 0.5 bytes per parameter (87.5% reduction from FP32)</li>
-            <li><strong>Quality</strong>: Moderate quality loss, still usable for many applications</li>
-            <li><strong>Use Case</strong>: Resource-constrained environments, consumer hardware</li>
-            <li><strong>Trade-offs</strong>: Significant compression with noticeable quality impact</li>
-        </ul>
-
-        <p><strong>INT2 (2-bit Integer):</strong></p>
-        <ul>
-            <li><strong>Precision</strong>: 2-bit integers (4 possible values)</li>
-            <li><strong>Memory</strong>: 0.25 bytes per parameter (93.75% reduction from FP32)</li>
-            <li><strong>Quality</strong>: Substantial quality degradation</li>
-            <li><strong>Use Case</strong>: Extreme resource constraints, experimental applications</li>
-            <li><strong>Trade-offs</strong>: Maximum compression but significant quality loss</li>
-        </ul>       
- <h3>Specialized Quantization Schemes</h3>
-        <p><strong>GPTQ (GPT Quantization):</strong></p>
-        <ul>
-            <li><strong>Method</strong>: Layer-wise quantization with error correction</li>
-            <li><strong>Precision</strong>: Typically 4-bit with high quality preservation</li>
-            <li><strong>Quality</strong>: Excellent quality retention for 4-bit quantization</li>
-            <li><strong>Use Case</strong>: High-quality 4-bit quantization of large models</li>
-            <li><strong>Trade-offs</strong>: More complex quantization process but superior results</li>
-        </ul>
-
-        <p><strong>AWQ (Activation-aware Weight Quantization):</strong></p>
-        <ul>
-            <li><strong>Method</strong>: Protects important weights based on activation patterns</li>
-            <li><strong>Precision</strong>: 4-bit with selective precision preservation</li>
-            <li><strong>Quality</strong>: Superior quality for 4-bit quantization</li>
-            <li><strong>Use Case</strong>: Optimal 4-bit quantization for inference</li>
-            <li><strong>Trade-offs</strong>: Requires activation analysis but provides excellent results</li>
-        </ul>
-
-        <p><strong>GGML/GGUF Quantization:</strong></p>
-        <ul>
-            <li><strong>Method</strong>: Optimized quantization format for CPU inference</li>
-            <li><strong>Precision</strong>: Various levels (Q2_K, Q3_K, Q4_K, Q5_K, Q6_K, Q8_0)</li>
-            <li><strong>Quality</strong>: Good balance across different precision levels</li>
-            <li><strong>Use Case</strong>: CPU-optimized inference, consumer hardware deployment</li>
-            <li><strong>Trade-offs</strong>: Optimized for CPU but may not leverage GPU acceleration</li>
-        </ul>
-
-        <h2>Quantization Methods and Techniques</h2>
-
-        <h3>GGML/GGUF Quantization Levels</h3>
-        <p><strong>Q2_K (2-bit K-quantization):</strong></p>
-        <ul>
-            <li><strong>Memory Reduction</strong>: ~75% smaller than FP16</li>
-            <li><strong>Quality</strong>: Significant degradation, experimental use</li>
-            <li><strong>Speed</strong>: Very fast inference</li>
-            <li><strong>Best For</strong>: Extreme resource constraints, proof-of-concept applications</li>
-        </ul>
-
-        <p><strong>Q3_K_S/Q3_K_M/Q3_K_L (3-bit K-quantization):</strong></p>
-        <ul>
-            <li><strong>Memory Reduction</strong>: ~65% smaller than FP16</li>
-            <li><strong>Quality</strong>: Noticeable degradation but often usable</li>
-            <li><strong>Speed</strong>: Fast inference with reasonable quality</li>
-            <li><strong>Best For</strong>: Resource-constrained deployment with acceptable quality trade-offs</li>
-        </ul>
-
-        <p><strong>Q4_K_S/Q4_K_M (4-bit K-quantization):</strong></p>
-        <ul>
-            <li><strong>Memory Reduction</strong>: ~50% smaller than FP16</li>
-            <li><strong>Quality</strong>: Good balance of compression and quality</li>
-            <li><strong>Speed</strong>: Good inference speed</li>
-            <li><strong>Best For</strong>: Most common choice for consumer hardware deployment</li>
-        </ul>
-
-        <p><strong>Real-World Implementation Example</strong>:</p>
-        <pre><code>Model: Llama 2 13B
-Original FP16 size: 26GB
-Q4_K_M quantized size: 7.9GB (70% reduction)
-
-Hardware Requirements:
-- Before quantization: 32GB+ RAM needed
-- After quantization: 12GB RAM sufficient
-
-Performance Comparison:
-- FP16: 8 tokens/second, perfect quality
-- Q4_K_M: 15 tokens/second, 95% quality retention
-
-Practical Use Case:
-A developer wants to run Llama 2 13B on a gaming PC with 16GB RAM:
-- FP16: Impossible (requires 32GB RAM)
-- Q4_K_M: Works perfectly (uses 12GB RAM)
-- Result: 95% of original quality at 2x speed improvement</code></pre>
-
-        <p><strong>Step-by-Step Quantization Process</strong>:</p>
-        <pre><code># Download original model
-wget https://huggingface.co/model/original-fp16.bin
-
-# Convert to GGUF format
-python convert.py --input original-fp16.bin --output model.gguf
-
-# Quantize to Q4_K_M
-./quantize model.gguf model-q4_k_m.gguf Q4_K_M
-
-# Test the quantized model
-./main -m model-q4_k_m.gguf -p "Hello, how are you?"
-
-Expected results:
-- File size: ~70% smaller
-- Load time: 50% faster
-- Inference speed: 1.5-2x faster
-- Quality: 90-95% of original</code></pre>     
-   <p><strong>Q5_K_S/Q5_K_M (5-bit K-quantization):</strong></p>
-        <ul>
-            <li><strong>Memory Reduction</strong>: ~40% smaller than FP16</li>
-            <li><strong>Quality</strong>: Minimal quality loss for most applications</li>
-            <li><strong>Speed</strong>: Slightly slower than Q4 but still efficient</li>
-            <li><strong>Best For</strong>: Applications requiring higher quality with good compression</li>
-        </ul>
-
-        <p><strong>Q6_K (6-bit K-quantization):</strong></p>
-        <ul>
-            <li><strong>Memory Reduction</strong>: ~30% smaller than FP16</li>
-            <li><strong>Quality</strong>: Very minimal quality loss</li>
-            <li><strong>Speed</strong>: Good performance with near-original quality</li>
-            <li><strong>Best For</strong>: High-quality applications with moderate compression needs</li>
-        </ul>
-
-        <p><strong>Q8_0 (8-bit quantization):</strong></p>
-        <ul>
-            <li><strong>Memory Reduction</strong>: ~20% smaller than FP16</li>
-            <li><strong>Quality</strong>: Minimal quality degradation</li>
-            <li><strong>Speed</strong>: Excellent performance</li>
-            <li><strong>Best For</strong>: Production applications requiring high quality</li>
-        </ul>
-
-        <h3>Advanced Quantization Techniques</h3>
-        <p><strong>Mixed-Precision Quantization:</strong></p>
-        <ul>
-            <li><strong>Concept</strong>: Different layers use different precision levels</li>
-            <li><strong>Implementation</strong>: Critical layers maintain higher precision</li>
-            <li><strong>Benefits</strong>: Optimizes quality-size trade-off</li>
-            <li><strong>Use Cases</strong>: Custom optimization for specific model architectures</li>
-        </ul>
-
-        <p><strong>Group-wise Quantization:</strong></p>
-        <ul>
-            <li><strong>Concept</strong>: Parameters grouped and quantized together</li>
-            <li><strong>Implementation</strong>: Reduces quantization error through grouping</li>
-            <li><strong>Benefits</strong>: Better quality preservation than uniform quantization</li>
-            <li><strong>Use Cases</strong>: High-quality quantization of large models</li>
-        </ul>
-
-        <p><strong>Outlier-Aware Quantization:</strong></p>
-        <ul>
-            <li><strong>Concept</strong>: Special handling of extreme parameter values</li>
-            <li><strong>Implementation</strong>: Outliers stored in higher precision</li>
-            <li><strong>Benefits</strong>: Prevents quality degradation from extreme values</li>
-            <li><strong>Use Cases</strong>: Models with significant parameter outliers</li>
-        </ul>
-
-        <h2>Performance Comparisons and Quality Trade-offs</h2>
-
-        <h3>Memory Usage Comparison</h3>
-        <p><strong>7B Parameter Model Storage Requirements:</strong></p>
-        <ul>
-            <li><strong>FP32</strong>: ~28 GB (baseline)</li>
-            <li><strong>FP16</strong>: ~14 GB (50% reduction)</li>
-            <li><strong>INT8</strong>: ~7 GB (75% reduction)</li>
-            <li><strong>Q6_K</strong>: ~5.5 GB (80% reduction)</li>
-            <li><strong>Q5_K_M</strong>: ~4.8 GB (83% reduction)</li>
-            <li><strong>Q4_K_M</strong>: ~4.1 GB (85% reduction)</li>
-            <li><strong>Q3_K_M</strong>: ~3.3 GB (88% reduction)</li>
-            <li><strong>Q2_K</strong>: ~2.8 GB (90% reduction)</li>
-        </ul>
-
-        <p><strong>13B Parameter Model Storage Requirements:</strong></p>
-        <ul>
-            <li><strong>FP32</strong>: ~52 GB (baseline)</li>
-            <li><strong>FP16</strong>: ~26 GB (50% reduction)</li>
-            <li><strong>INT8</strong>: ~13 GB (75% reduction)</li>
-            <li><strong>Q6_K</strong>: ~10.5 GB (80% reduction)</li>
-            <li><strong>Q5_K_M</strong>: ~9.1 GB (82% reduction)</li>
-            <li><strong>Q4_K_M</strong>: ~7.9 GB (85% reduction)</li>
-            <li><strong>Q3_K_M</strong>: ~6.3 GB (88% reduction)</li>
-            <li><strong>Q2_K</strong>: ~5.4 GB (90% reduction)</li>
-        </ul>        &lt;
-h3&gt;Quality Impact Analysis
-        <p><strong>Minimal Quality Loss (&lt; 5% degradation):</strong></p>
-        <ul>
-            <li><strong>FP16</strong>: Virtually no quality loss for most models</li>
-            <li><strong>Q8_0</strong>: Minimal impact on model performance</li>
-            <li><strong>Q6_K</strong>: Very slight degradation, often imperceptible</li>
-        </ul>
-
-        <p><strong>Acceptable Quality Loss (5-15% degradation):</strong></p>
-        <ul>
-            <li><strong>Q5_K_M</strong>: Good balance for most applications</li>
-            <li><strong>Q4_K_M</strong>: Most popular choice for consumer deployment</li>
-            <li><strong>INT8</strong>: Standard for production deployment</li>
-        </ul>
-
-        <p><strong>Noticeable Quality Loss (15-30% degradation):</strong></p>
-        <ul>
-            <li><strong>Q4_K_S</strong>: More aggressive compression with visible impact</li>
-            <li><strong>Q3_K_M</strong>: Significant compression with noticeable quality reduction</li>
-        </ul>
-
-        <p><strong>Significant Quality Loss (30%+ degradation):</strong></p>
-        <ul>
-            <li><strong>Q3_K_S</strong>: High compression with substantial quality impact</li>
-            <li><strong>Q2_K</strong>: Extreme compression, experimental use only</li>
-        </ul>
-
-        <h3>Inference Speed Comparison</h3>
-        <p><strong>Relative Inference Speed (7B model on consumer hardware):</strong></p>
-        <ul>
-            <li><strong>FP32</strong>: 1.0x (baseline, slowest)</li>
-            <li><strong>FP16</strong>: 1.5-2.0x faster</li>
-            <li><strong>Q8_0</strong>: 2.0-2.5x faster</li>
-            <li><strong>Q6_K</strong>: 2.2-2.8x faster</li>
-            <li><strong>Q5_K_M</strong>: 2.5-3.2x faster</li>
-            <li><strong>Q4_K_M</strong>: 3.0-4.0x faster</li>
-            <li><strong>Q3_K_M</strong>: 3.5-4.5x faster</li>
-            <li><strong>Q2_K</strong>: 4.0-5.0x faster</li>
-        </ul>
-
-        <p><strong>Factors Affecting Speed:</strong></p>
-        <ul>
-            <li><strong>Hardware architecture</strong>: CPU vs GPU optimization</li>
-            <li><strong>Memory bandwidth</strong>: Lower precision reduces memory bottlenecks</li>
-            <li><strong>Batch size</strong>: Larger batches may benefit more from quantization</li>
-            <li><strong>Model architecture</strong>: Some architectures quantize better than others</li>
-        </ul>
-
-        <h2>Hardware-Specific Considerations</h2>
-
-        <h3>CPU Deployment</h3>
-        <p><strong>Optimal Quantization for CPU:</strong></p>
-        <ul>
-            <li><strong>GGML/GGUF formats</strong>: Specifically optimized for CPU inference</li>
-            <li><strong>Q4_K_M</strong>: Best balance for most CPU deployments</li>
-            <li><strong>Q5_K_M</strong>: Higher quality option for powerful CPUs</li>
-            <li><strong>AVX2/AVX-512</strong>: Hardware acceleration improves quantized inference</li>
-        </ul>
-
-        <p><strong>CPU Memory Considerations:</strong></p>
-        <ul>
-            <li><strong>System RAM</strong>: Primary bottleneck for large models</li>
-            <li><strong>Cache efficiency</strong>: Lower precision improves cache utilization</li>
-            <li><strong>Memory bandwidth</strong>: Quantization reduces memory transfer overhead</li>
-        </ul>
-
-        <h3>GPU Deployment</h3>
-        <p><strong>GPU Quantization Options:</strong></p>
-        <ul>
-            <li><strong>FP16</strong>: Standard optimization for modern GPUs</li>
-            <li><strong>INT8</strong>: Supported on most modern GPUs with Tensor Cores</li>
-            <li><strong>INT4</strong>: Requires specialized support (A100, H100, RTX 40-series)</li>
-            <li><strong>Mixed precision</strong>: Automatic optimization on supported hardware</li>
-        </ul>
-
-        <p><strong>GPU Memory Optimization:</strong></p>
-        <ul>
-            <li><strong>VRAM limitations</strong>: Quantization enables larger models on consumer GPUs</li>
-            <li><strong>Batch processing</strong>: Quantization allows larger batch sizes</li>
-            <li><strong>Multi-GPU</strong>: Quantization reduces communication overhead</li>
-        </ul>
-
-        <h3>Mobile and Edge Deployment</h3>
-        <p><strong>Mobile-Optimized Quantization:</strong></p>
-        <ul>
-            <li><strong>INT8</strong>: Standard for mobile deployment</li>
-            <li><strong>INT4</strong>: Aggressive optimization for resource-constrained devices</li>
-            <li><strong>Dynamic quantization</strong>: Runtime optimization for varying workloads</li>
-            <li><strong>Hardware acceleration</strong>: Leverage mobile AI accelerators</li>
-        </ul>
-
-        <p><strong>Edge Computing Considerations:</strong></p>
-        <ul>
-            <li><strong>Power efficiency</strong>: Lower precision reduces energy consumption</li>
-            <li><strong>Thermal constraints</strong>: Quantization reduces heat generation</li>
-            <li><strong>Real-time requirements</strong>: Faster inference enables real-time applications</li>
-        </ul>       
- <h2>Choosing the Right Quantization Method</h2>
-
-        <h3>Decision Framework</h3>
-        <p><strong>Step 1: Define Requirements</strong></p>
-        <ul>
-            <li><strong>Quality threshold</strong>: Minimum acceptable performance level</li>
-            <li><strong>Hardware constraints</strong>: Available memory and processing power</li>
-            <li><strong>Speed requirements</strong>: Latency and throughput needs</li>
-            <li><strong>Deployment environment</strong>: Cloud, edge, mobile, or consumer hardware</li>
-        </ul>
-
-        <p><strong>Step 2: Evaluate Trade-offs</strong></p>
-        <ul>
-            <li><strong>Quality vs. Size</strong>: How much quality loss is acceptable?</li>
-            <li><strong>Speed vs. Quality</strong>: Is inference speed or quality more important?</li>
-            <li><strong>Memory vs. Computation</strong>: Are you memory-bound or compute-bound?</li>
-            <li><strong>Development vs. Production</strong>: Different requirements for different phases</li>
-        </ul>
-
-        <p><strong>Step 3: Test and Validate</strong></p>
-        <ul>
-            <li><strong>Benchmark with representative data</strong>: Use real-world test cases</li>
-            <li><strong>Measure actual performance</strong>: Don't rely on theoretical improvements</li>
-            <li><strong>User acceptance testing</strong>: Validate quality with end users</li>
-            <li><strong>A/B testing</strong>: Compare different quantization levels</li>
-        </ul>
-
-        <h3>Use Case Recommendations</h3>
-        <p><strong>Research and Development:</strong></p>
-        <ul>
-            <li><strong>Recommended</strong>: FP16 or Q8_0</li>
-            <li><strong>Rationale</strong>: Maintain high quality for accurate evaluation</li>
-            <li><strong>Trade-offs</strong>: Higher resource usage but maximum fidelity</li>
-        </ul>
-
-        <p><strong>Production Deployment (Cloud):</strong></p>
-        <ul>
-            <li><strong>Recommended</strong>: Q5_K_M or Q4_K_M</li>
-            <li><strong>Rationale</strong>: Good balance of quality and cost efficiency</li>
-            <li><strong>Trade-offs</strong>: Slight quality reduction for significant cost savings</li>
-        </ul>
-
-        <p><strong>Consumer Hardware Deployment:</strong></p>
-        <ul>
-            <li><strong>Recommended</strong>: Q4_K_M or Q3_K_M</li>
-            <li><strong>Rationale</strong>: Enables deployment on limited hardware</li>
-            <li><strong>Trade-offs</strong>: Noticeable quality reduction but broad accessibility</li>
-        </ul>
-
-        <p><strong>Mobile and Edge Applications:</strong></p>
-        <ul>
-            <li><strong>Recommended</strong>: INT8 or Q4_K_S</li>
-            <li><strong>Rationale</strong>: Optimized for resource-constrained environments</li>
-            <li><strong>Trade-offs</strong>: Quality reduction for power and memory efficiency</li>
-        </ul>
-
-        <p><strong>Experimental and Proof-of-Concept:</strong></p>
-        <ul>
-            <li><strong>Recommended</strong>: Q3_K_S or Q2_K</li>
-            <li><strong>Rationale</strong>: Maximum compression for testing feasibility</li>
-            <li><strong>Trade-offs</strong>: Significant quality loss but minimal resource usage</li>
-        </ul>
-
-        <h2>Advanced Optimization Techniques</h2>
-
-        <h3>Calibration and Fine-tuning</h3>
-        <p><strong>Calibration Dataset Selection:</strong></p>
-        <ul>
-            <li><strong>Representative data</strong>: Use data similar to production workload</li>
-            <li><strong>Diversity</strong>: Include various types of inputs and tasks</li>
-            <li><strong>Size considerations</strong>: Larger calibration sets generally improve quality</li>
-            <li><strong>Domain specificity</strong>: Use domain-specific data for specialized models</li>
-        </ul>
-
-        <p><strong>Post-Quantization Fine-tuning:</strong></p>
-        <ul>
-            <li><strong>Knowledge distillation</strong>: Use original model to guide quantized model</li>
-            <li><strong>Selective fine-tuning</strong>: Only adjust most critical parameters</li>
-            <li><strong>Regularization techniques</strong>: Prevent overfitting during fine-tuning</li>
-            <li><strong>Validation strategies</strong>: Ensure improvements generalize</li>
-        </ul>
-
-        <h3>Hybrid Approaches</h3>
-        <p><strong>Multi-Model Systems:</strong></p>
-        <ul>
-            <li><strong>Routing models</strong>: Use small model for simple queries, large for complex</li>
-            <li><strong>Cascading inference</strong>: Start with quantized model, escalate if needed</li>
-            <li><strong>Ensemble methods</strong>: Combine multiple quantized models</li>
-            <li><strong>Dynamic selection</strong>: Choose quantization level based on query complexity</li>
-        </ul>
-
-        <p><strong>Layer-wise Optimization:</strong></p>
-        <ul>
-            <li><strong>Critical layer identification</strong>: Maintain higher precision for important layers</li>
-            <li><strong>Gradient-based selection</strong>: Use training gradients to identify critical parameters</li>
-            <li><strong>Attention-based optimization</strong>: Preserve attention mechanism precision</li>
-            <li><strong>Output layer preservation</strong>: Maintain final layer precision for quality</li>
-        </ul>  
-      <h2>Common Pitfalls and Best Practices</h2>
-
-        <h3>Common Mistakes to Avoid</h3>
-        <p><strong>Over-Quantization:</strong></p>
-        <ul>
-            <li><strong>Problem</strong>: Using too aggressive quantization for the use case</li>
-            <li><strong>Solution</strong>: Start conservative and gradually increase compression</li>
-            <li><strong>Prevention</strong>: Always validate quality with representative tasks</li>
-        </ul>
-
-        <p><strong>Inadequate Calibration:</strong></p>
-        <ul>
-            <li><strong>Problem</strong>: Using insufficient or unrepresentative calibration data</li>
-            <li><strong>Solution</strong>: Use diverse, high-quality calibration datasets</li>
-            <li><strong>Prevention</strong>: Validate calibration data represents production workload</li>
-        </ul>
-
-        <p><strong>Ignoring Hardware Optimization:</strong></p>
-        <ul>
-            <li><strong>Problem</strong>: Not considering target hardware capabilities</li>
-            <li><strong>Solution</strong>: Choose quantization methods optimized for deployment hardware</li>
-            <li><strong>Prevention</strong>: Test on actual deployment hardware early in development</li>
-        </ul>
-
-        <p><strong>Neglecting Quality Validation:</strong></p>
-        <ul>
-            <li><strong>Problem</strong>: Focusing only on compression metrics without quality assessment</li>
-            <li><strong>Solution</strong>: Implement comprehensive quality evaluation frameworks</li>
-            <li><strong>Prevention</strong>: Establish quality thresholds before beginning quantization</li>
-        </ul>
-
-        <h3>Best Practices</h3>
-        <p><strong>Development Workflow:</strong></p>
-        <ol>
-            <li><strong>Establish baseline</strong>: Measure original model performance</li>
-            <li><strong>Define quality thresholds</strong>: Set minimum acceptable performance levels</li>
-            <li><strong>Systematic testing</strong>: Test multiple quantization levels</li>
-            <li><strong>Hardware validation</strong>: Test on target deployment hardware</li>
-            <li><strong>User validation</strong>: Validate with real users and use cases</li>
-        </ol>
-
-        <p><strong>Quality Assurance:</strong></p>
-        <ul>
-            <li><strong>Automated testing</strong>: Implement continuous quality monitoring</li>
-            <li><strong>Regression testing</strong>: Ensure quantization doesn't break existing functionality</li>
-            <li><strong>Edge case testing</strong>: Test with challenging or unusual inputs</li>
-            <li><strong>Performance monitoring</strong>: Track quality metrics in production</li>
-        </ul>
-
-        <p><strong>Deployment Strategies:</strong></p>
-        <ul>
-            <li><strong>Gradual rollout</strong>: Deploy quantized models incrementally</li>
-            <li><strong>Fallback mechanisms</strong>: Maintain ability to revert to higher precision</li>
-            <li><strong>Monitoring and alerting</strong>: Track performance degradation</li>
-            <li><strong>Regular updates</strong>: Keep quantization techniques current with latest methods</li>
-        </ul>
-
-        <h2>Future Trends and Developments</h2>
-
-        <h3>Emerging Quantization Techniques</h3>
-        <p><strong>Neural Architecture Search (NAS) for Quantization:</strong></p>
-        <ul>
-            <li><strong>Concept</strong>: Automatically find optimal quantization strategies</li>
-            <li><strong>Benefits</strong>: Customized quantization for specific models and hardware</li>
-            <li><strong>Status</strong>: Active research area with promising results</li>
-        </ul>
-
-        <p><strong>Learned Quantization:</strong></p>
-        <ul>
-            <li><strong>Concept</strong>: Use machine learning to optimize quantization parameters</li>
-            <li><strong>Benefits</strong>: Better quality preservation through adaptive quantization</li>
-            <li><strong>Status</strong>: Emerging technique with growing adoption</li>
-        </ul>
-
-        <p><strong>Hardware-Software Co-design:</strong></p>
-        <ul>
-            <li><strong>Concept</strong>: Design quantization methods and hardware together</li>
-            <li><strong>Benefits</strong>: Optimal performance through integrated optimization</li>
-            <li><strong>Status</strong>: Industry trend toward specialized AI hardware</li>
-        </ul>
-
-        <h3>Industry Developments</h3>
-        <p><strong>Hardware Support:</strong></p>
-        <ul>
-            <li><strong>Improved INT4 support</strong>: Broader hardware support for 4-bit quantization</li>
-            <li><strong>Specialized accelerators</strong>: Custom chips optimized for quantized inference</li>
-            <li><strong>Mobile AI chips</strong>: Enhanced quantization support in mobile processors</li>
-        </ul>
-
-        <p><strong>Software Frameworks:</strong></p>
-        <ul>
-            <li><strong>Better tooling</strong>: Improved quantization tools and frameworks</li>
-            <li><strong>Automated optimization</strong>: Tools that automatically select optimal quantization</li>
-            <li><strong>Integration</strong>: Better integration with existing ML workflows</li>
-        </ul>
-
-        <p><strong>Model Architecture Evolution:</strong></p>
-        <ul>
-            <li><strong>Quantization-friendly architectures</strong>: Models designed for efficient quantization</li>
-            <li><strong>Native low-precision training</strong>: Models trained directly in low precision</li>
-            <li><strong>Adaptive precision</strong>: Models that dynamically adjust precision</li>
-        </ul>  
-      <h2>Practical Implementation Workflows</h2>
-
-        <h3>Complete Quantization Workflow - From Model to Deployment</h3>
-        <p><strong>Scenario</strong>: Deploying Llama 2 13B for a customer service chatbot on consumer hardware</p>
-
-        <p><strong>Step 1: Requirements Analysis</strong></p>
-        <pre><code>Business Requirements:
-- Response time: &lt;3 seconds
-- Quality threshold: &gt;90% of original performance
-- Hardware budget: $2000
-- Concurrent users: 10-20
-
-Technical Constraints:
-- Available RAM: 16GB
-- GPU: RTX 3060 12GB
-- Storage: 1TB SSD
-- Operating System: Windows 11</code></pre>
-
-        <p><strong>Step 2: Model Selection and Baseline Testing</strong></p>
-        <pre><code># Download original model for baseline
-wget https://huggingface.co/meta-llama/Llama-2-13b-chat-hf
-
-# Test original model (requires 26GB RAM - won't work on target hardware)
-python test_model.py --model llama-2-13b --prompt "Hello, how can I help you today?"
-
-Expected result: Out of memory error on 16GB system</code></pre>
-
-        <p><strong>Step 3: Quantization Strategy Selection</strong></p>
-        <pre><code>Analysis of options:
-- Q8_0: 13GB (still too large for 16GB system with OS overhead)
-- Q6_K: 10.5GB (marginal fit, may cause swapping)
-- Q5_K_M: 9.1GB (comfortable fit with room for OS)
-- Q4_K_M: 7.9GB (optimal for performance/quality balance)
-
-Decision: Start with Q4_K_M, fallback to Q5_K_M if quality insufficient</code></pre>
-
-        <p><strong>Step 4: Quantization Process</strong></p>
-        <pre><code># Install required tools
-pip install llama-cpp-python
-git clone https://github.com/ggerganov/llama.cpp
-cd llama.cpp &amp;&amp; make
-
-# Convert to GGUF format
-python convert.py --input /path/to/llama-2-13b --output llama-2-13b.gguf
-
-# Quantize to Q4_K_M
-./quantize llama-2-13b.gguf llama-2-13b-q4_k_m.gguf Q4_K_M
-
-# Verify quantization
-ls -lh *.gguf
-# Original: 26GB
-# Q4_K_M: 7.9GB (70% reduction achieved)</code></pre>
-
-        <p><strong>Step 5: Quality Validation</strong></p>
-        <pre><code># Quality assessment script
-import time
-from llama_cpp import Llama
-
-# Load quantized model
-llm = Llama(model_path="llama-2-13b-q4_k_m.gguf", n_ctx=2048)
-
-# Test cases for customer service
-test_cases = [
-    "I need help with my order #12345",
-    "How do I return a defective product?",
-    "What's your refund policy?",
-    "I'm having trouble logging into my account"
-]
-
-results = []
-for prompt in test_cases:
-    start_time = time.time()
-    response = llm(prompt, max_tokens=150)
-    end_time = time.time()
+<div class="navigation-header">
+            <p><strong><a href="../index.html">&larr; Home</a></strong> | <strong><a href="../blog.html">All Articles &amp; Guides</a></strong> | <strong><a href="../index.html#catalog">Browse GGUF Models</a></strong></p>
+            <p><strong>Model Rankings</strong>: <a href="best-ai-coding-assistant-models-ultimate-ranking-2025.html">Coding</a> | <a href="best-ai-research-assistant-models-ultimate-ranking.html">Research</a> | <a href="best-ai-analysis-models-ultimate-ranking-2025.html">Analysis</a> | <a href="best-ai-brainstorming-models-ultimate-ranking-2025.html">Brainstorming</a> | <a href="best-ai-multilingual-models-ultimate-ranking-2025.html">Multilingual</a> | <a href="best-ai-embedding-models-ultimate-ranking-2026.html">Embedding</a> | <a href="best-ai-reranker-models-ultimate-ranking-2026.html">Reranker</a> | <a href="best-ai-ocr-models-ultimate-ranking-2026.html">OCR</a></p>
+            <p><strong>Technical Guides</strong>: <a href="context-length-optimization-ultimate-guide-2025.html">Context Length</a> | <a href="what-is-ai-model-3b-7b-30b-parameters-guide-2025.html">Model Parameters</a> | <a href="what-is-ai-quantization-q4-k-m-q8-gguf-guide-2025.html">Quantization</a> | <a href="ai-model-licensing-complete-legal-guide-2025.html">License Types</a> | <a href="top-20-local-ai-models-mobile-ai-agents-guide-2025.html">Mobile &amp; Edge</a> | <a href="ai-coding-prompts-master-techniques-2025.html">Coding Prompts</a> | <a href="ai-research-prompts-expert-strategies-2025.html">Research Prompts</a></p>
+            <h2 id="quick-navigation">Table of Contents</h2>
+            <ul>
+                <li><a href="#fundamentals">Quantization Fundamentals &amp; Effective Bits-Per-Weight</a></li><li><a href="#gguf-types">GGUF Quant Types Explained (K-Quants vs I-Quants)</a></li><li><a href="#dynamic-gsq">Unsloth Dynamic (UD) &amp; GSQ-RCO Quants</a></li><li><a href="#floating-point-native">MXFP4, NVFP4 &amp; Native FP8</a></li><li><a href="#qat-ternary">QAT (Gemma 4 QAT) &amp; Ternary Sub-2-Bit Models</a></li><li><a href="#methods-formats">AWQ, GPTQ, EXL2 &amp; Imatrix Calibration</a></li><li><a href="#kv-quant">KV Cache Quantization vs Weight Quantization</a></li><li><a href="#quality-by-task">Quant Choice by Task &amp; Model Size</a></li><li><a href="#practical-files">Reading GGUF Filenames, Shards &amp; Downloading</a></li><li><a href="#faq">FAQ</a></li>
+            </ul>
+        </div>
     
-    results.append({
-        'prompt': prompt,
-        'response': response['choices'][0]['text'],
-        'response_time': end_time - start_time,
-        'tokens_per_second': response['usage']['completion_tokens'] / (end_time - start_time)
-    })
-
-# Quality metrics
-average_response_time = sum(r['response_time'] for r in results) / len(results)
-average_tokens_per_second = sum(r['tokens_per_second'] for r in results) / len(results)
-
-print(f"Average response time: {average_response_time:.2f} seconds")
-print(f"Average speed: {average_tokens_per_second:.1f} tokens/second")</code></pre>
-
-        <p><strong>Step 6: Performance Optimization</strong></p>
-        <pre><code># Optimized configuration for production
-llm = Llama(
-    model_path="llama-2-13b-q4_k_m.gguf",
-    n_ctx=2048,           # Context length
-    n_threads=8,          # CPU threads
-    n_gpu_layers=35,      # GPU acceleration
-    n_batch=512,          # Batch size
-    verbose=False
-)
-
-# Results after optimization:
-# Response time: 1.8 seconds (meets &lt;3s requirement)
-# Quality: 92% of original (meets &gt;90% requirement)
-# Memory usage: 8.2GB (fits in 16GB with room for OS)
-# Tokens/second: 18.5 (excellent for customer service)</code></pre>
-
-        <p><strong>Step 7: Production Deployment</strong></p>
-        <pre><code># Production-ready deployment script
-from flask import Flask, request, jsonify
-from llama_cpp import Llama
-import threading
-import queue
-
-app = Flask(__name__)
-
-# Initialize model with production settings
-model = Llama(
-    model_path="llama-2-13b-q4_k_m.gguf",
-    n_ctx=2048,
-    n_threads=6,  # Leave 2 threads for system
-    n_gpu_layers=35,
-    n_batch=512,
-    verbose=False
-)
-
-# Request queue for handling concurrent users
-request_queue = queue.Queue(maxsize=20)
-
-@app.route('/chat', methods=['POST'])
-def chat():
-    user_message = request.json.get('message')
-    
-    try:
-        # Add timeout for production reliability
-        response = model(
-            user_message,
-            max_tokens=200,
-            temperature=0.7,
-            top_p=0.9,
-            stop=["Human:", "Assistant:"]
-        )
-        
-        return jsonify({
-            'response': response['choices'][0]['text'].strip(),
-            'status': 'success'
-        })
-    
-    except Exception as e:
-        return jsonify({
-            'error': str(e),
-            'status': 'error'
-        }), 500
-
-if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000, threaded=True)</code></pre>
-
-        <p><strong>Step 8: Monitoring and Maintenance</strong></p>
-        <pre><code># Production monitoring script
-import psutil
-import time
-import logging
-
-def monitor_system():
-    while True:
-        # Memory usage
-        memory = psutil.virtual_memory()
-        
-        # GPU usage (if available)
-        try:
-            import GPUtil
-            gpus = GPUtil.getGPUs()
-            gpu_usage = gpus[0].memoryUtil if gpus else 0
-        except:
-            gpu_usage = 0
-        
-        # Log metrics
-        logging.info(f"Memory: {memory.percent}%, GPU: {gpu_usage*100:.1f}%")
-        
-        # Alert if memory usage too high
-        if memory.percent &gt; 85:
-            logging.warning("High memory usage detected!")
-        
-        time.sleep(60)  # Check every minute
-
-# Results after 1 week of production use:
-# Average memory usage: 52% (8.3GB/16GB)
-# Average response time: 1.9 seconds
-# 99th percentile response time: 3.2 seconds
-# Customer satisfaction: 4.2/5 (comparable to human agents)
-# Cost savings: 75% vs cloud API solution</code></pre>
-
-        <p><strong>Key Success Factors</strong>:</p>
+        <h2 id="fundamentals">Quantization Fundamentals &amp; Effective Bits-Per-Weight</h2>
+        <p><em>Updated December 24, 2026. This guide replaces our older quantization article that focused on Q4_0 and treated GPTQ/AWQ as the cutting edge.</em></p>
+        <p>Model parameters are normally trained in BF16 or FP16 (16 bits per weight) or FP32 (32 bits). Quantization stores those weights with fewer bits — at 4-bit, you get roughly a <strong>4× reduction</strong> in weight memory compared with FP16 — plus small scaling factors that map integer codes back to real numbers.</p>
+        <p><strong>Effective bits per weight (bpw) is higher than the label:</strong> A quant named "Q4" does not literally cost 4.0 bits per parameter. Blocks of weights store scale factors (and sometimes minimum/zero-point offsets), and sensitive layers (token embeddings, attention output projections, MoE router gates) are often kept at Q6_K or Q8_0 while other layers use Q4_K.</p>
         <ul>
-            <li>✅ Systematic requirements analysis before quantization</li>
-            <li>✅ Proper baseline testing and quality validation</li>
-            <li>✅ Performance optimization for target hardware</li>
-            <li>✅ Production-ready deployment with monitoring</li>
-            <li>✅ Continuous quality assessment and improvement</li>
-        </ul>        &lt;
-h2&gt;Conclusion
-        <p>Quantization is a powerful technique for optimizing LLM deployment, offering significant reductions in memory usage, computational requirements, and operational costs. The key to successful quantization lies in understanding the trade-offs between compression, quality, and performance for your specific use case.</p>
+            <li><strong>Q4_0:</strong> ~4.5–4.7 effective bpw (older legacy format).</li>
+            <li><strong>Q4_K_M:</strong> ~4.8–4.9 effective bpw — a 27B model like Qwen3.8-27B lands around <strong>15.9GB</strong> on disk (27.8B &times; 4.85 / 8 &asymp; 16.8GB decimal, ~15.9GiB).</li>
+            <li><strong>MXFP4:</strong> ~4.25 bits/weight with E8M0 micro-scaling blocks — DeepSeek V4.1 Flash and Kimi K3.1 Pro ship natively in MXFP4.</li>
+            <li><strong>Ternary (PTQ1_0 on Bonsai 2.5):</strong> 1.76 bits per weight — Ternary Bonsai 2.5 27B's entire 27.36B model fits in a <strong>5.93GB</strong> file.</li>
+        </ul>
+        <p><strong>Why quality degrades:</strong> Rounding weights to a coarse grid introduces noise. At 8-bit and 6-bit that noise is negligible on most tasks. At 4-bit it is small on larger models (&ge;14B) and well-managed by good quants. Below 3-bit, naive rounding collapses reasoning, so modern 2–3 bit quants rely on clever tricks: non-uniform codebooks (I-quants), Hadamard rotations, salience weighting (imatrix / GSQ) and layer-by-layer bit mixing (dynamic quants).</p>
 
-        <p><strong>Key Takeaways:</strong></p>
+        <h2 id="gguf-types">GGUF Quant Types Explained (K-Quants vs I-Quants)</h2>
+        <h3>K-Quants (Block-wise Super-Block Scales)</h3>
+        <p>K-quants divide tensors into super-blocks with hierarchical FP16/scale factors. They have the best all-round speed and quality on CPUs, Apple Silicon (Metal) and CUDA GPUs in llama.cpp:</p>
         <ul>
-            <li><strong>Start with conservative quantization</strong> (Q5_K_M or Q4_K_M) and adjust based on requirements</li>
-            <li><strong>Always validate quality</strong> with representative tasks and real users</li>
-            <li><strong>Consider your deployment environment</strong> when choosing quantization methods</li>
-            <li><strong>Test on actual hardware</strong> to ensure performance benefits are realized</li>
-            <li><strong>Monitor quality in production</strong> to catch any degradation over time</li>
+            <li><strong>Q2_K:</strong> ~2.6 bpw. Desperate measure for huge models on small machines; noticeable perplexity and reasoning loss.</li>
+            <li><strong>Q3_K_S / Q3_K_M / Q3_K_L:</strong> ~3.4–3.9 bpw. Q3_K_M and Q3_K_L are usable on big models (100B+) when nothing smaller fits, but degrade small 7–9B models noticeably. Q3_K_S is too lossy for serious work.</li>
+            <li><strong>Q4_K_S / Q4_K_M:</strong> ~4.6–4.85 bpw. <strong>Q4_K_M is still the default sweet spot in December 2026.</strong> Suffix <code>_M</code> (medium) keeps more sensitive tensors at Q6_K compared to <code>_S</code> (small).</li>
+            <li><strong>Q5_K_S / Q5_K_M:</strong> ~5.5–5.7 bpw. Near-indistinguishable from FP16 on 14B+ models — excellent choice on 24GB GPUs running 27B–31B models, or for creative/multilingual tasks where nuance matters.</li>
+            <li><strong>Q6_K:</strong> ~6.6 bpw. Practically lossless — the first choice for fine-tuning adapters (LoRA) on top of quantized weights or high-fidelity production serving.</li>
+            <li><strong>Q8_0:</strong> ~8.5 bpw. Reference-grade precision, ~50% smaller than FP16. Used for embeddings/rerankers or when VRAM is plentiful.</li>
+        </ul>
+        <h3>I-Quants (Importance / Lattice &amp; Non-Linear Quants: IQ1–IQ4)</h3>
+        <p>I-quants (i-quants) use vector/lattice quantization grids and more efficient packing instead of plain linear integers — especially valuable below 4 bits:</p>
+        <ul>
+            <li><strong>IQ4_XS / IQ4_NL:</strong> ~4.2 bpw — smaller than Q4_K_M at similar quality on many models; <code>IQ4_XS</code> is hugely popular on Hugging Face (~3,100 files in the Local AI Zone catalog, more than Q3_K_M or Q4_0!).</li>
+            <li><strong>IQ3_XXS / IQ3_S / IQ3_M:</strong> ~3.1–3.7 bpw — reasonable 3-bit territory for models 70B+.</li>
+            <li><strong>IQ2_XXS / IQ2_XS / IQ2_M:</strong> ~2.1–2.7 bpw — squeezes 70B–748B models into sub-2-bit-per-parameter budgets; expect measurable quality drop on smaller models.</li>
+            <li><strong>IQ1_S / IQ1_M:</strong> ~1.5–1.7 bpw — experimental ultra-low bitrates, mainly used on giant models with dynamic layer mixing (see UD-IQ1_S on DeepSeek-V4.1-Flash below).</li>
+        </ul>
+        <p><strong>Hardware caveat on I-quants:</strong> I-quants have superb size-to-quality ratios on CPU and Vulkan/Metal backends, but on pure CUDA GPU inference older I-quant kernels (especially IQ2/IQ3) sometimes run slightly slower than Q4_K_M despite smaller size. Benchmark tokens/sec on your actual machine.</p>
+
+        <h2 id="dynamic-gsq">Unsloth Dynamic (UD) &amp; GSQ-RCO Quants</h2>
+        <h3>Unsloth Dynamic Quants (<code>UD-Q4_K_XL</code>, <code>UD-IQ4_XS</code>, <code>UD-IQ2_XXS</code>)</h3>
+        <p>Unsloth's <strong>Dynamic</strong> GGUF quants dominated frontier model releases in 2026 because they apply calibration-driven layer selection: sensitive layers (like MoE down projections, router gates or attention projections) get higher precision (Q6_K/Q8_0 or higher Q4_K_XL blocks), while robust layers (e.g., shared expert layers or MLP layers that tolerate noise) drop to 2-bit or 1.58-bit I-quants.</p>
+        <p><strong>Real-world result on DeepSeek-V4.1-Flash (from our <a href="best-ai-coding-assistant-models-ultimate-ranking-2025.html">December coding ranking</a>):</strong></p>
+        <ul>
+            <li><strong>UD-IQ1_S (233GB):</strong> ~88.5% top-1 agreement with full Q8_K_XL — runs on ~64GB RAM + VRAM with NVMe streaming. Astonishing for a 1-bit-labelled build of a 748B model, though heavy reasoning degrades compared with Q8.</li>
+            <li><strong>UD-IQ4_XS (for Qwen4-35B-A3B, ~32.0GB):</strong> Hits the 24GB GPU sweet spot with MoE offload — measured 131–138 tok/s at 64K context with the MoE cache enabled.</li>
+            <li><strong>UD-Q4_K_XL (DeepSeek V4.1 Flash, ~506.9GB):</strong> ~97.8% top-1 agreement with Q8_K_XL — the sweet spot for near-lossless giant-model local inference.</li>
         </ul>
 
-        <p><strong>Recommended Approach:</strong></p>
-        <ol>
-            <li><strong>Define clear quality and performance requirements</strong></li>
-            <li><strong>Test multiple quantization levels systematically</strong></li>
-            <li><strong>Validate with real-world use cases and users</strong></li>
-            <li><strong>Choose the most aggressive quantization that meets quality thresholds</strong></li>
-            <li><strong>Implement monitoring and fallback mechanisms</strong></li>
-        </ol>
+        <h3>GSQ-RCO Quants (ISTA-DASLab)</h3>
+        <p>Another low-bit family you'll see at the top of Local AI Zone's download charts is <strong>GSQ-RCO</strong> (from ISTA-DASLab, known for GPTQ research). Repos like <code>ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF</code>, <code>ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF</code> and DeepSeek-V4.1 GSQ-RCO builds have millions of downloads in our catalog.</p>
+        <p>GSQ-RCO combines modern salience-aware post-training quantization with rotation/compression techniques to push MoE models into very small GGUF footprints. They are great for fitting big MoEs into tight VRAM/RAM — just verify benchmark/perplexity notes on the specific repo for your target task.</p>
 
-        <p>The quantization landscape continues to evolve rapidly, with new techniques and hardware support regularly improving the quality-compression trade-off. Stay informed about developments in the field and be prepared to reassess your quantization strategy as new options become available.</p>
+        <h2 id="floating-point-native">MXFP4, NVFP4 &amp; Native FP8</h2>
+        <p>Not all quantization is post-training integer rounding. Hardware vendors and labs now train or release models natively in low-precision <strong>floating-point</strong> formats:</p>
+        <ul>
+            <li><strong>FP8 (E4M3 / E5M2):</strong> 8-bit floating point. DeepSeek V4 and GLM-5.3-Flash ship native FP8 checkpoints (~331GB for GLM-5.3-Flash, 510GB for DeepSeek V4.1 Flash). Running native FP8 weights without down-quantizing preserves accuracy best on H100/H200/B200-class GPUs that accelerate FP8 in hardware.</li>
+            <li><strong>MXFP4 (Microscaling FP4):</strong> 4-bit floating point (1 sign, 2 exponent, 1 mantissa bit — E2M1) with a shared scale factor per tiny block of 32 values (MX format). Why floats beat integers at 4-bit: floating-point spacing is denser near zero, which matches the bell-shaped distribution of neural network weights. Kimi K3.1 Pro ships native MXFP4 weights (MXFP8 activations), and gpt-oss models are famously MXFP4-native. Runs natively on NVIDIA Blackwell and supported modern accelerators.</li>
+            <li><strong>NVFP4 (NVIDIA FP4):</strong> NVIDIA's 4-bit floating-point format with fine-grained block scaling (16-element blocks with FP8 scale factors + a tensor-level FP32 scale — higher precision scaling than MXFP4's 32-element E8M0 scales). Used for compact local deployments like Muse Glimmer 1.5's ~21.8GiB NVFP4 build and Inkling 2 Mini's ~20GB NVFP4/MXFP8 checkpoint, targeting RTX 50-series Blackwell GPUs and DGX Spark.</li>
+        </ul>
 
-        <p>Remember that quantization is not just about making models smaller—it's about making AI more accessible, efficient, and cost-effective while maintaining the quality needed for your specific applications. By understanding and applying these principles, you can successfully deploy quantized LLMs that meet your performance requirements while optimizing resource usage.</p>
+        <h2 id="qat-ternary">QAT (Gemma 4 QAT) &amp; Ternary Sub-2-Bit Models</h2>
+        <h3>Quantization-Aware Training (QAT) — Why Gemma 4 QAT Is Different</h3>
+        <p>Standard GGUF quantization is <strong>post-training quantization (PTQ)</strong>: take an FP16 model and round weights after training is finished. It is fast and free to run, but at low bitrates the model never "learns" to compensate for the rounding noise.</p>
+        <p><strong>QAT</strong> simulates quantization <em>during</em> training (or a fine-tuning recovery stage), so model weights adapt to the 4-bit grid. Google's <strong>Gemma 4 QAT</strong> releases (including Gemma 4 12B QAT) are the standout example in 2026: at Q4 file sizes (~7.09GB Q4_K_M for 12B), QAT models preserve substantially more reasoning quality on phones and 12GB GPUs than naive PTQ conversions. When a QAT GGUF is available from Google, prefer it over a generic community Q4 conversion.</p>
 
-        <section class="related-content">
-            <h2>🔗 Related Guides &amp; Resources</h2>
-            
-            <div class="related-grid">
-                <div class="related-category">
-                    <h3>🛠️ Essential Technical Guides</h3>
-                    <ul>
-                        <li><a href="what-is-ai-model-3b-7b-30b-parameters-guide-2025.html">AI Model Parameters Guide 2025</a> - Understand how parameter count affects quantization results</li>
-                        <li><a href="context-length-optimization-ultimate-guide-2025.html">Context Length Optimization Guide</a> - How quantization impacts context processing capabilities</li>
-                        <li><a href="ai-model-licensing-complete-legal-guide-2025.html">AI Model Licensing Guide</a> - Legal considerations for quantized model deployment</li>
-                    </ul>
-                </div>
+        <h3>Ternary &amp; Sub-2-Bit Weight Models (Ternary Bonsai 2.5 27B)</h3>
+        <p>The most exciting architectural quantization story of November 2026 is Prism ML's <strong>Ternary Bonsai 2.5 27B</strong>:</p>
+        <ul>
+            <li><strong>Format:</strong> Same 27.36B Qwen3.8-27B architecture, packed as <strong>ternary</strong> values (-1, 0, +1) with 1 FP16 scale per group of 128 weights in a blockwise Hadamard basis — averaging <strong>1.76 bits per weight</strong>.</li>
+            <li><strong>File size:</strong> Exactly <strong>5.93 GB</strong> in <code>PTQ1_0</code> GGUF format (unchanged file size from Bonsai 2, but retrained/behaviourally refined agentic weights).</li>
+            <li><strong>Quality retention:</strong> Retains <strong>90% of FP16 coding</strong> (up from 63% in Bonsai 2), scores 27.0 on DeepSWE (vs 30.1 FP16, up from 0 on Bonsai 2), hits 90.5 on AppWorld, and scores 77.2 on tool calling against FP16's 77.7. See our <a href="../blog/bonsai-2-5-27b-agentic-deep-dive.html">Ternary Bonsai 2.5 deep dive</a>.</li>
+            <li><strong>Important runtime caveat:</strong> <code>PTQ1_0</code> is <em>not</em> a standard Q2_K/Q4_K_M quant. You must use a llama.cpp build (or MLX packaging from Prism ML) explicitly supporting this ternary format — otherwise llama.cpp may refuse the file or misinterpret it.</li>
+            <li>Also on Hugging Face: ultra-low-bit translation builds like Tencent's <code>Hy-MT2-1.8B-1.25Bit</code> push specialist models below 1.5 bits/weight.</li>
+        </ul>
 
-                <div class="related-category">
-                    <h3>🤖 Best Models for Quantization</h3>
-                    <ul>
-                        <li><a href="../brands/llama-ai-open-source-complete-guide-2025.html">Llama AI Guide</a> - Excellent quantization performance and GGUF support</li>
-                        <li><a href="../brands/mistral-ai-european-excellence-guide-2025.html">Mistral AI Guide</a> - Strong quantization results with maintained quality</li>
-                        <li><a href="../brands/codellama-ai-programming-ultimate-guide-2025.html">Code Llama Guide</a> - Specialized programming model with great quantization</li>
-                    </ul>
-                </div>
+        <h2 id="methods-formats">AWQ, GPTQ, EXL2 &amp; Imatrix Calibration</h2>
+        <p>If you step outside GGUF for pure NVIDIA GPU serving, here is where alternative formats stand in December 2026 (compare with our blog post <a href="../blog/quantization-formats-guide.html">GGUF vs EXL2 vs AWQ vs GPTQ</a>):</p>
+        <ul>
+            <li><strong>AWQ (Activation-aware Weight Quantization):</strong> 4-bit quant protecting the ~1% of weight channels that see the largest activations. Excellent quality-per-bit on NVIDIA GPUs via vLLM, SGLang and TensorRT-LLM. Great for GPU-only servers, useless for pure CPU inference.</li>
+            <li><strong>GPTQ:</strong> Calibration-based Hessian error-compensation quant. Mostly legacy in 2026 — AWQ and EXL2 generally beat it at 4-bit, though GGUF quants computed with imatrix borrow similar error-minimization ideas.</li>
+            <li><strong>EXL2 / EXL3 (ExLlama ecosystem):</strong> Flexible target bits-per-weight (e.g., 4.25 bpw, 5.0 bpw) rather than fixed K-quant steps, giving the best tokens/sec per GB on NVIDIA GPUs with ExLlama kernels (ExLlamaV3 / TabbyAPI). NVIDIA-only, smaller pre-quantized selection than GGUF.</li>
+            <li><strong>Imatrix (importance matrix):</strong> In llama.cpp you compute an activation-statistics file (<code>llama-imatrix</code>) from a representative calibration corpus and pass <code>--imatrix imatrix.gguf</code> during quantization. It tells the quantizer which weights matter most for real predictions, improving low-bit IQ and Q_K quants — especially on 2–3 bit builds. If you quantize your own models, never skip imatrix below Q4_K_M.</li>
+        </ul>
 
-                <div class="related-category">
-                    <h3>🏆 Model Rankings &amp; Comparisons</h3>
-                    <ul>
-                        <li><a href="best-ai-coding-assistant-models-ultimate-ranking-2025.html">Best Coding AI Models Ranking</a> - Coding models with excellent quantization performance</li>
-                        <li><a href="best-ai-research-assistant-models-ultimate-ranking.html">Best Research AI Models Ranking</a> - Research models optimized for quantized deployment</li>
-                        <li><a href="best-ai-analysis-models-ultimate-ranking-2025.html">Best Analysis AI Models Ranking</a> - Analysis models that maintain quality after quantization</li>
-                    </ul>
-                </div>
+        <h2 id="kv-quant">KV Cache Quantization vs Weight Quantization</h2>
+        <p>People confuse weight quant and KV cache quant — they are independent settings! Weight quant shrinks the model parameters on disk and VRAM; <strong>KV cache quant shrinks the per-conversation memory used by attention history</strong>.</p>
+        <p>In llama.cpp, use <code>-ctk q8_0 -ctv q8_0</code> (50% KV memory saved, almost lossless) or <code>-ctk q8_0 -ctv q4_0</code> (up to ~60% KV memory saved with minimal quality change on most GQA models). On models with tiny native KV caches already (like DeepSeek-V4.1 Flash at 890 bytes/token), KV quantization matters much less than on standard GQA models. Full details in our <a href="context-length-optimization-ultimate-guide-2025.html">Context Length Guide</a>.</p>
 
-                <div class="related-category">
-                    <h3>💡 Advanced Optimization</h3>
-                    <ul>
-                        <li><a href="ai-coding-prompts-master-techniques-2025.html">AI Coding Prompts Guide</a> - Optimize prompts for quantized coding models</li>
-                        <li><a href="ai-research-prompts-expert-strategies-2025.html">AI Research Prompts Guide</a> - Research prompting strategies for quantized models</li>
-                        <li><a href="../index.html">🏠 All AI Model Guides</a> - Explore our complete collection of AI model resources</li>
-                    </ul>
-                </div>
-            </div>
+        <h2 id="quality-by-task">Quant Choice by Task &amp; Model Size</h2>
+        <div style="overflow-x: auto;">
+<table>
+<thead><tr><th>Workload / situation</th><th>Recommended GGUF quant</th><th>Avoid</th></tr></thead>
+<tbody>
+<tr><td>Everyday 7B–14B local chat on 8–12GB GPU</td><td>Q4_K_M or Q5_K_M (or official QAT builds like Gemma 4 12B QAT)</td><td>Q3_K_S, IQ2</td></tr>
+<tr><td>27B–31B model on a 24GB RTX 3090/4090</td><td>Q4_K_M (~15.9–18.3GB) or Q5_K_M (~19GB) at moderate context; QAT when available</td><td>Going down to Q3 just to add 64K context you don't use</td></tr>
+<tr><td>Coding, math, SQL & tool-calling</td><td>Q5_K_M / Q6_K if it fits, otherwise Q4_K_M or UD-Q4_K_XL / UD-IQ4_XS</td><td>Sub-3-bit IQ2/IQ3 on &lt;30B models (hurts syntax &amp; variable names)</td></tr>
+<tr><td>Creative writing &amp; multilingual nuance</td><td>Q5_K_M or Q6_K (connotation &amp; rare words suffer at low bits)</td><td>IQ2/IQ3 on non-English heavy workloads</td></tr>
+<tr><td>Fitting a 748B+ giant model on 64–128GB RAM via SSD streaming</td><td>Unsloth UD-IQ1_S to UD-IQ3 / UD-Q4_K_XL depending on RAM + NVMe budget</td><td>Expecting 1-bit builds to match full Q8 reasoning</td></tr>
+<tr><td>Embedding models &amp; rerankers</td><td>F16 / Q8_0 (or Q6_K / F16 on tight setups); test recall before going lower</td><td>IQ2/Q2_K — small embedding distortions wreck vector search recall</td></tr>
+<tr><td>Ternary models (Bonsai 2.5)</td><td>Native official PTQ1_0 file (do not re-quantize a ternary GGUF into Q4_K_M!)</td><td>Converting a ternary model to Q4_K_M expecting better quality — it only inflates file size of already-rounded weights</td></tr>
+</tbody>
+</table>
+</div>
 
-            <div class="quick-comparison">
-                <h3>🚀 Quantization Quick Reference</h3>
-                <p><strong>For beginners:</strong> Start with Q4_K_M quantization for the best balance of quality and efficiency.</p>
-                <p><strong>For production:</strong> Use Q5_K_M for critical applications or Q4_K_M for cost-sensitive deployments.</p>
-                <p><strong>For experimentation:</strong> Try Q3_K_S or Q2_K for maximum compression and minimal resource usage.</p>
-            </div>
-        </section>
+        <h2 id="practical-files">Reading GGUF Filenames, Shards &amp; Downloading</h2>
+        <p>When browsing models on Local AI Zone, you will see filenames like these:</p>
+        <ul>
+            <li><code>Model-Name-Q4_K_M.gguf</code> — Single-file standard K-quant.</li>
+            <li><code>Model-Name-UD-Q4_K_XL.gguf</code> — Unsloth Dynamic quant with extended-precision layer mix.</li>
+            <li><code>Model-Name-Q4_K_M-00001-of-00003.gguf</code> — A <strong>sharded</strong> GGUF split into 3 files (typically used when one file exceeds Hugging Face's file size limits). <strong>Download ALL shards into the same folder</strong> and load llama.cpp/Ollama pointing to <code>...-00001-of-00003.gguf</code> — it finds the remaining shards automatically. Loading just shard 1 fails or loads partial weights!</li>
+            <li><code>mmproj-F16.gguf</code> (for vision models) — A multimodal projector file required alongside the language GGUF if you want image input on llama.cpp / llava-style servers. Text-only inference does not need mmproj.</li>
+        </ul>
+        <p>New to GGUF runtimes? Start with llama.cpp directly, Ollama or LM Studio — they handle sharded GGUF loading and Metal/CUDA/Vulkan offload automatically. For NVIDIA-only setups chasing maximum throughput per GB, compare GGUF with EXL2/AWQ using our <a href="../blog/quantization-formats-guide.html">format comparison article</a>.</p>
+
+        <h2 id="faq">Frequently Asked Questions</h2>
+        <p><strong>Is Q4_K_M still the best default in 2026?</strong><br>
+        Yes, for general-purpose llama.cpp use on 12–24GB GPUs, Q4_K_M remains the best default mix of quality, speed and file size. The main modern alternatives are UD-Q4_K_XL / IQ4_XS when you want slightly better size or quality, and QAT builds when the model publisher ships an official QAT quant.</p>
+        <p><strong>Does Q8_0 give double the quality of Q4_K_M?</strong><br>
+        No. Q4_K_M is already ~95–98% of FP16 quality on most benchmarks for models 14B+. Doubling memory from Q4 to Q8 usually buys only a tiny marginal gain, whereas spending that extra VRAM on more context or a bigger model yields far better real-world results.</p>
+        <p><strong>Can I convert a Q4_K_M model back to FP16 and re-quantize it?</strong><br>
+        Technically yes, practically never do it. Re-quantizing from an already-quantized model compounds quantization error — the lost precision is gone forever. Always quantize from the original FP16/BF16/FP8 checkpoint.</p>
+    
+        <hr>
+        <h2>Related Guides &amp; Further Reading</h2>
+        <p><strong>Model Rankings</strong>: <a href="best-ai-coding-assistant-models-ultimate-ranking-2025.html">Coding Models</a> | <a href="best-ai-research-assistant-models-ultimate-ranking.html">Research Assistants</a> | <a href="best-ai-analysis-models-ultimate-ranking-2025.html">Data Analysis</a> | <a href="best-ai-brainstorming-models-ultimate-ranking-2025.html">Brainstorming</a> | <a href="best-ai-multilingual-models-ultimate-ranking-2025.html">Multilingual</a> | <a href="best-ai-embedding-models-ultimate-ranking-2026.html">Embedding Models</a> | <a href="best-ai-reranker-models-ultimate-ranking-2026.html">Rerankers</a> | <a href="best-ai-ocr-models-ultimate-ranking-2026.html">OCR Models</a></p>
+        <p><strong>Core Concepts</strong>: <a href="what-is-ai-model-3b-7b-30b-parameters-guide-2025.html">Parameters &amp; MoE</a> | <a href="what-is-ai-quantization-q4-k-m-q8-gguf-guide-2025.html">GGUF Quantization</a> | <a href="context-length-optimization-ultimate-guide-2025.html">Context Length &amp; KV Cache</a> | <a href="ai-model-licensing-complete-legal-guide-2025.html">Model Licenses</a> | <a href="top-20-local-ai-models-mobile-ai-agents-guide-2025.html">Mobile &amp; Low-End PCs</a></p>
+        <p><strong>From the Blog</strong>: <a href="../blog/November_2026_AI_Model_Updates.html">November 2026 Model Updates</a> | <a href="../blog/migrate-claude-to-local-ai.html">Migrate from Claude to Local AI</a> | <a href="../blog/jynuu-getting-started.html">Run Jynuu on Qwen4 35B A3B</a> | <a href="../blog/quantization-formats-guide.html">GGUF vs EXL2 vs AWQ vs GPTQ</a> | <a href="../blog/top-embedding-reranker-ocr-models-2026.html">Top Embedding, Reranker &amp; OCR Models</a></p>
+        <p><em>Updated December 24, 2026. Local AI Zone indexes GGUF files with direct links to their publishers on Hugging Face &mdash; always check the upstream model card for the exact license and runtime requirements.</em></p>
     
                 </div>
             <!-- Need help with this post? -->
